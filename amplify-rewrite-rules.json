@@ -116,12 +116,12 @@
   },
   {
     "source": "/404",
-    "status": "404",
+    "status": "404-200",
     "target": "/404.html"
   },
   {
     "source": "/404/",
-    "status": "404",
+    "status": "404-200",
     "target": "/404.html"
   },
   {
@@ -141,7 +141,7 @@
   },
   {
     "source": "/<*>",
-    "status": "404",
+    "status": "404-200",
     "target": "/404.html"
   }
 ]

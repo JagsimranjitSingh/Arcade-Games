@@ -54,69 +54,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 	// ==========================================
-	// 2. GLOBAL AD ENGINE LOGIC
+	// 2. INTERACTIVE BLOG FILTERS & FULLSCREEN
 	// ==========================================
-	window.triggerInGameAd = function (currentLevel, resumeCallback) {
-		if (currentLevel > 0 && currentLevel % 5 === 0) {
-			const overlay = document.createElement('div');
-			overlay.className = 'fixed inset-0 bg-black z-[9999] flex flex-col items-center justify-center';
-			overlay.innerHTML = `
-                <div class="absolute top-4 right-6 text-[#64748b] font-mono text-xs">
-                    Ad closing in <span id="ad-timer" class="text-[#00234f] font-bold">15</span>s
-                </div>
-                <div class="text-[#48d1cc] font-mono text-xs tracking-widest uppercase mb-4">Sponsor Message</div>
-                <div class="w-full max-w-3xl aspect-video bg-white border border-[#333] flex items-center justify-center shadow-[0_0_50px_rgba(72,209,204,0.1)]">
-                    <svg class="w-16 h-16 text-[#3f3f46] animate-pulse" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z"></path></svg>
-                </div>
-            `;
-			document.body.appendChild(overlay);
-
-			let timeLeft = 15;
-			const timerEl = overlay.querySelector('#ad-timer');
-			const countdown = setInterval(() => {
-				timeLeft -= 1;
-				timerEl.textContent = timeLeft;
-				if (timeLeft <= 0) {
-					clearInterval(countdown);
-					document.body.removeChild(overlay);
-					if (typeof resumeCallback === 'function') resumeCallback();
+	const blogFilterBtns = document.querySelectorAll('.blog-filter-btn');
+	const blogCards = document.querySelectorAll('.blog-card, .blog-article-card');
+	const blogCountEl = document.getElementById('blog-visible-count');
+	if (blogFilterBtns.length > 0 && blogCards.length > 0) {
+		blogFilterBtns.forEach(btn => {
+			btn.addEventListener('click', () => {
+				const selected = btn.dataset.filter || 'all';
+				blogFilterBtns.forEach(b => {
+					const active = b === btn;
+					b.setAttribute('aria-pressed', active ? 'true' : 'false');
+					b.classList.toggle('bg-[#00234f]', active);
+					b.classList.toggle('text-[#c4e2f5]', active);
+					b.classList.toggle('border-[#00234f]', active);
+					b.classList.toggle('bg-white', !active);
+					b.classList.toggle('text-[#00234f]', !active);
+					b.classList.toggle('border-[#cbd5e1]', !active);
+				});
+				let visible = 0;
+				blogCards.forEach(card => {
+					const match = selected === 'all' || card.dataset.category === selected;
+					card.classList.toggle('hidden', !match);
+					if (match) visible += 1;
+				});
+				if (blogCountEl) {
+					blogCountEl.textContent = `Showing ${visible} ${visible === 1 ? 'Guide' : 'Guides'}`;
 				}
-			}, 1000);
-		} else {
-			if (typeof resumeCallback === 'function') resumeCallback();
-		}
-	};
+			});
+		});
+	}
 
-	window.triggerRewardAd = function (resumeCallback) {
-		const overlay = document.createElement('div');
-		overlay.className = 'fixed inset-0 bg-black z-[9999] flex flex-col items-center justify-center';
-		overlay.innerHTML = `
-			<div class="absolute top-4 right-6 text-[#64748b] font-mono text-xs">
-				Reward Ad closing in <span id="reward-ad-timer" class="text-[#00234f] font-bold">15</span>s
-			</div>
-			<div class="text-[#48d1cc] font-mono text-xs tracking-widest uppercase mb-4">Sponsor Message (Reward)</div>
-			<div class="w-full max-w-3xl aspect-video bg-white border border-[#333] flex items-center justify-center shadow-[0_0_50px_rgba(72,209,204,0.1)]">
-				<svg class="w-16 h-16 text-[#3f3f46] animate-pulse" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15.91 11.672a.375.375 0 010 .656l-5.603 3.113a.375.375 0 01-.557-.328V8.887c0-.286.307-.466.557-.327l5.603 3.112z"></path></svg>
-			</div>
-		`;
-		document.body.appendChild(overlay);
-
-		let timeLeft = 15;
-		const timerEl = overlay.querySelector('#reward-ad-timer');
-		const countdown = setInterval(() => {
-			timeLeft -= 1;
-			timerEl.textContent = timeLeft;
-			if (timeLeft <= 0) {
-				clearInterval(countdown);
-				document.body.removeChild(overlay);
-				if (typeof resumeCallback === 'function') resumeCallback();
+	const fullscreenBtn = document.getElementById('fullscreen-game-btn');
+	const playerFrame = document.getElementById('game-player-frame');
+	if (fullscreenBtn && playerFrame) {
+		fullscreenBtn.addEventListener('click', () => {
+			if (!document.fullscreenElement) {
+				if (playerFrame.requestFullscreen) {
+					playerFrame.requestFullscreen().catch(() => {});
+				}
+			} else if (document.exitFullscreen) {
+				document.exitFullscreen().catch(() => {});
 			}
-		}, 1000);
-	};
-
+		});
+	}
 
 	// ==========================================
-	// 3. CENTRALIZED DATA FETCH & INJECTION
+	// 3. CENTRALIZED DATA FETCH & ENHANCEMENT
 	// ==========================================
 	fetch('/data/games.json')
 		.then(r => r.json())
@@ -139,15 +124,11 @@ document.addEventListener('DOMContentLoaded', () => {
 		})
 		.catch(err => console.error("Error loading games.json:", err));
 
-
-	function parsePlayCount(countStr) {
-		if (!countStr) return 0;
-		let str = countStr.toString().toUpperCase();
-		let val = parseFloat(str.replace(/[^0-9.]/g, ''));
-		if (isNaN(val)) return 0;
-		if (str.includes('M')) return val * 1000000;
-		if (str.includes('K')) return val * 1000;
-		return val;
+	function getControlsLabel(g) {
+		if (g && Array.isArray(g.how_to_play) && g.how_to_play.length > 0 && Array.isArray(g.how_to_play[0].keys)) {
+			return g.how_to_play[0].keys.slice(0, 2).join(' / ');
+		}
+		return 'Keyboard & Touch';
 	}
 
 	function initSearch(games) {
@@ -193,9 +174,11 @@ document.addEventListener('DOMContentLoaded', () => {
 	}
 
 	function initHomepage(games) {
-		// 1. Trending Now (top, full width) — top 2 rated games
 		const trendingGrid = document.getElementById('trending-grid');
-		const trendingGames = [...games].sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating)).slice(0, 2);
+		if (trendingGrid && trendingGrid.dataset.staticRendered === 'true') {
+			return;
+		}
+		const trendingGames = games.slice(0, 2);
 		const trendingIds = new Set(trendingGames.map(g => g.id));
 
 		if (trendingGrid) {
@@ -205,17 +188,16 @@ document.addEventListener('DOMContentLoaded', () => {
 					<a href="${getGameUrl(g.id)}" class="flex bg-white border border-[#e2e8f0] rounded-[12px] overflow-hidden card-glow group transition-all">
 						<img src="${g.thumbnail_url}" alt="${g.title}" class="w-1/3 object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						<div class="w-2/3 p-4 md:p-5 flex flex-col justify-center">
-							<span class="text-[#48d1cc] text-[10px] font-mono uppercase mb-1 tracking-wider">${g.category}</span>
-							<h3 class="font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors truncate mb-1.5">${g.title}</h3>
-							<p class="text-xs text-[#00234f] line-clamp-2 mb-2 leading-relaxed">${g.description}</p>
-							<span class="text-[10px] font-mono text-[#94a3b8]">🔥 ${g.play_count} Playing Now</span>
+							<span class="text-[#0d9488] text-[10px] font-mono font-bold uppercase mb-1 tracking-wider">${g.category} · HTML5 60 FPS</span>
+							<h3 class="font-bold text-[#00234f] uppercase group-hover:text-[#0d9488] transition-colors truncate mb-1.5">${g.title}</h3>
+							<p class="text-xs text-[#334155] line-clamp-2 mb-2 leading-relaxed">${g.description}</p>
+							<span class="text-[10px] font-mono text-[#64748b] uppercase">Controls: ${getControlsLabel(g)} · Instant Play</span>
 						</div>
 					</a>
 				`;
 			});
 		}
 
-		// 2. All Games Grid (excluding trending)
 		const allGamesGrid = document.getElementById('all-games-grid');
 		const gameCountEl = document.getElementById('game-count');
 		const remainingGames = games.filter(g => !trendingIds.has(g.id));
@@ -246,52 +228,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
 			});
 		}
-
-		// 3. Hot Categories
-		const categoryCounts = games.reduce((acc, g) => {
-			acc[g.category] = (acc[g.category] || 0) + 1;
-			return acc;
-		}, {});
-
-		const categorySidebar = document.querySelectorAll('aside .bg-white')[0];
-		if (categorySidebar) {
-			const ul = categorySidebar.querySelector('ul');
-			ul.innerHTML = '';
-			for (const [category, count] of Object.entries(categoryCounts)) {
-				ul.innerHTML += `
-                    <li>
-                        <a href="${getCategoryUrl(category)}" class="flex justify-between items-center py-2 px-1 rounded hover:bg-[#e0f0fc] text-[#00234f] hover:text-[#00234f] transition-colors">
-                            <span class="uppercase">${category}</span>
-                            <span class="bg-[#00234f] text-[#f0f4f8] px-1.5 py-0.5 rounded text-[10px]">${count}</span>
-                        </a>
-                    </li>
-                `;
-			}
-		}
-
-		// 4. Top Played
-		const topPlayedSidebar = document.querySelectorAll('aside .bg-white')[1];
-		if (topPlayedSidebar) {
-			const container = topPlayedSidebar.querySelector('.space-y-4');
-			container.innerHTML = '';
-
-			const sortedGames = [...games].sort((a, b) => parsePlayCount(b.play_count) - parsePlayCount(a.play_count)).slice(0, 5);
-			const opacityClasses = ['', 'opacity-80 drop-shadow-[0_0_8px_rgba(72,209,204,0.3)]', 'opacity-60', 'opacity-40', 'opacity-20'];
-
-			sortedGames.forEach((g, index) => {
-				const shadowClass = index === 0 ? 'drop-shadow-[0_0_8px_rgba(72,209,204,0.5)]' : opacityClasses[index];
-				container.innerHTML += `
-                    <a href="${getGameUrl(g.id)}" class="flex items-center gap-4 group transition-colors hover:bg-[#c4e2f5]/50 p-1.5 rounded">
-                        <span class="text-3xl font-extrabold text-[#48d1cc] font-mono italic w-8 text-right ${shadowClass}">${index + 1}</span>
-                        <img src="${g.thumbnail_url}" alt="${g.title}" class="w-16 h-12 rounded object-cover border border-[#e2e8f0] group-hover:border-[#48d1cc]" loading="lazy">
-                        <div>
-                            <h4 class="text-xs font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors line-clamp-1">${g.title}</h4>
-                            <p class="text-[9px] text-[#94a3b8] font-mono uppercase tracking-wider mt-0.5">${g.category}</p>
-                        </div>
-                    </a>
-                `;
-			});
-		}
 	}
 
 	// --- Explore Page Injection ---
@@ -311,6 +247,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
 		function slugify(str) {
 			return str.toLowerCase().replace(/&/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+		}
+
+		function renderExploreCard(g) {
+			return `
+				<div class="bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 group">
+					<div class="aspect-[4/3] bg-[#c4e2f5] overflow-hidden relative">
+						<img src="${g.thumbnail_url}" alt="${g.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+						<span class="absolute top-2 right-2 bg-[#00234f]/90 text-[#c4e2f5] text-[10px] font-bold px-2 py-0.5 rounded font-mono uppercase">HTML5 · 60 FPS</span>
+					</div>
+					<div class="p-4">
+						<span class="text-[10px] font-bold text-[#0d9488] uppercase tracking-widest font-mono">${g.category}</span>
+						<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1 group-hover:text-[#0d9488] transition-colors">${g.title}</h3>
+						<p class="text-xs text-[#64748b] mt-1.5 line-clamp-2 leading-relaxed">${g.description}</p>
+						<div class="flex items-center justify-between mt-4 pt-3 border-t border-[#e2e8f0]">
+							<span class="text-[10px] text-[#64748b] font-mono uppercase">${getControlsLabel(g)}</span>
+							<a href="${getGameUrl(g.id)}" class="bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] font-bold text-xs px-3 py-1.5 rounded uppercase tracking-wider font-mono transition-colors">Play Now</a>
+						</div>
+					</div>
+				</div>
+			`;
 		}
 
 		function renderCategories(filter = 'all', searchQuery = '') {
@@ -334,23 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
 						</div>
 						${matchedGames.length === 0 ? `<p class="text-sm text-[#64748b] font-mono">No games matched your search. Browse all categories below.</p>` : `
 						<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-							${matchedGames.map(g => `
-								<div class="bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 group">
-									<div class="aspect-[4/3] bg-[#c4e2f5] overflow-hidden relative">
-										<img src="${g.thumbnail_url}" alt="${g.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-										<span class="absolute top-2 right-2 bg-[#00234f]/90 text-[#c4e2f5] text-[10px] font-bold px-2 py-0.5 rounded font-mono uppercase">${g.rating} ★</span>
-									</div>
-									<div class="p-4">
-										<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">${g.category}</span>
-										<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1 group-hover:text-[#48d1cc] transition-colors">${g.title}</h3>
-										<p class="text-xs text-[#64748b] mt-1.5 line-clamp-2 leading-relaxed">${g.description}</p>
-										<div class="flex items-center justify-between mt-4 pt-3 border-t border-[#e2e8f0]">
-											<span class="text-[10px] text-[#94a3b8] font-mono">${g.play_count} Plays</span>
-											<a href="${getGameUrl(g.id)}" class="bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] font-bold text-xs px-3 py-1.5 rounded uppercase tracking-wider font-mono transition-colors">Play Now</a>
-										</div>
-									</div>
-								</div>
-							`).join('')}
+							${matchedGames.map(renderExploreCard).join('')}
 						</div>`}
 					</section>
 				`;
@@ -379,23 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
 							<a href="/category/${catSlug}" class="text-xs font-bold text-[#00234f] hover:text-[#48d1cc] uppercase tracking-widest font-mono">View Category →</a>
 						</div>
 						<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-							${catGames.map(g => `
-								<div class="bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 group">
-									<div class="aspect-[4/3] bg-[#c4e2f5] overflow-hidden relative">
-										<img src="${g.thumbnail_url}" alt="${g.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-										<span class="absolute top-2 right-2 bg-[#00234f]/90 text-[#c4e2f5] text-[10px] font-bold px-2 py-0.5 rounded font-mono uppercase">${g.rating} ★</span>
-									</div>
-									<div class="p-4">
-										<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">${g.category}</span>
-										<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1 group-hover:text-[#48d1cc] transition-colors">${g.title}</h3>
-										<p class="text-xs text-[#64748b] mt-1.5 line-clamp-2 leading-relaxed">${g.description}</p>
-										<div class="flex items-center justify-between mt-4 pt-3 border-t border-[#e2e8f0]">
-											<span class="text-[10px] text-[#94a3b8] font-mono">${g.play_count} Plays</span>
-											<a href="${getGameUrl(g.id)}" class="bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] font-bold text-xs px-3 py-1.5 rounded uppercase tracking-wider font-mono transition-colors">Play Now</a>
-										</div>
-									</div>
-								</div>
-							`).join('')}
+							${catGames.map(renderExploreCard).join('')}
 						</div>
 					</section>
 				`;

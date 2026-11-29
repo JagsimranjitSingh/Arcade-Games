@@ -154,13 +154,6 @@ document.addEventListener('DOMContentLoaded', () => {
 								"price": "0",
 								"priceCurrency": "USD",
 								"availability": "https://schema.org/InStock"
-							},
-							"aggregateRating": {
-								"@type": "AggregateRating",
-								"ratingValue": game.rating || "4.7",
-								"ratingCount": "150",
-								"bestRating": "5",
-								"worstRating": "1"
 							}
 						};
 						schemaScript.textContent = JSON.stringify(schema);
@@ -175,40 +168,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	// --- SDK Event Listener (Listens for Iframe Messages) ---
 	window.addEventListener('message', (event) => {
-		// Security check: Only accept messages from our own domain
 		if (event.origin !== window.location.origin) return;
 
 		const data = event.data;
-		if (data && data.type) {
-			if (data.type === 'FP_LEVEL_COMPLETE') {
-				console.log(`[Portal] Level ${data.level} completed. Checking ad threshold...`);
-
-				// Pause the iframe game
-				const frame = document.getElementById('freshplay-game-frame');
-
-				// Trigger the existing ad logic from main.js
-				if (window.triggerInGameAd) {
-					window.triggerInGameAd(data.level, () => {
-						// Resume callback: You can send a message back to the iframe to unpause if needed
-						console.log("[Portal] Ad finished. Resuming game.");
-					});
-				}
-			}
-			else if (data.type === 'FP_GAME_OVER') {
-				console.log(`[Portal] Game Over. Score: ${data.finalScore}`);
-				// In the future, this is where you'd save high scores to a database
-			}
-			else if (data.type === 'FP_SHOW_REWARD_AD') {
-				console.log(`[Portal] Triggering reward ad...`);
-				if (window.triggerRewardAd) {
-					window.triggerRewardAd(() => {
-						console.log("[Portal] Reward ad finished.");
-						const frame = document.getElementById('freshplay-game-frame');
-						if (frame && frame.contentWindow) {
-							frame.contentWindow.postMessage({ type: 'FP_REWARD_AD_FINISHED' }, '*');
-						}
-					});
-				}
+		if (data && data.type === 'FP_SHOW_REWARD_AD') {
+			const frame = document.getElementById('freshplay-game-frame');
+			if (frame && frame.contentWindow) {
+				frame.contentWindow.postMessage({ type: 'FP_REWARD_AD_FINISHED' }, window.location.origin);
 			}
 		}
 	});

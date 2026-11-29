@@ -4,23 +4,25 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const games = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'games.json'), 'utf8'));
 const articles = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'articles.json'), 'utf8'));
+const LAST_UPDATED = '2026-11-28';
+
+const sortedArticles = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+const AUTHOR_BIOS = {
+  'Jashanjit Singh':
+    'Lead Developer & Founder of FreshPlay Studios (MyTopScore.com). Architects the HTML5 Canvas and Phaser 3 game engines powering all 20 browser titles and writes technical devlogs on 60 FPS web performance.',
+  'Maya Chen':
+    'Game Designer & Puzzle Editor at FreshPlay Studios. Designs handcrafted logic grids, wave difficulty curves, and algorithmic strategy guides across our puzzle, strategy, and survival catalog.',
+  'Devon Brooks':
+    'Physics & QA Lead at FreshPlay Studios. Tunes 2D collision responses, trajectory arcs, and mobile touch ergonomics across desktop and smartphone browsers.',
+};
 
 function slugify(str) {
-  return str
+  return String(str)
     .toLowerCase()
     .replace(/&/g, '')
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
-}
-
-function parsePlayCount(countStr) {
-  if (!countStr) return 0;
-  const str = countStr.toString().toUpperCase();
-  const val = parseFloat(str.replace(/[^0-9.]/g, ''));
-  if (isNaN(val)) return 0;
-  if (str.includes('M')) return val * 1000000;
-  if (str.includes('K')) return val * 1000;
-  return val;
 }
 
 function escapeHtml(str) {
@@ -29,6 +31,137 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function getControlsLabel(game) {
+  if (!game || !Array.isArray(game.how_to_play) || game.how_to_play.length === 0) {
+    return 'Keyboard & Touch';
+  }
+  const allKeys = game.how_to_play
+    .flatMap((item) => item.keys || [])
+    .map((k) => String(k).toUpperCase());
+  const hasTouch = allKeys.some((k) =>
+    ['TOUCH', 'TAP', 'SWIPE', 'DRAG', 'HOLD TOUCH', 'TAP SIDES', 'SWIPE UP', 'SWIPE DOWN'].includes(k)
+  );
+  const hasMouse = allKeys.some((k) => ['MOUSE', 'CLICK', 'DRAG'].includes(k));
+  const hasKeys = allKeys.some((k) =>
+    ['SPACE', 'ARROWS', 'A', 'D', 'LEFT', 'RIGHT', 'LEFT/RIGHT', 'UP', 'DOWN'].includes(k)
+  );
+  if (hasKeys && hasTouch) return 'Keyboard & Touch';
+  if (hasMouse && hasTouch) return 'Mouse & Touch';
+  if (hasKeys && hasMouse) return 'Keyboard & Mouse';
+  if (hasKeys) return 'Keyboard & Touch';
+  if (hasTouch) return 'Mouse & Touch';
+  return 'Keyboard & Touch';
+}
+
+function getEditorPicks() {
+  const preferredIds = [
+    'neon-blade-dash',
+    'chroma-sort',
+    'deep-dive',
+    'cannon-basketball',
+    'tower-defense-minimal',
+  ];
+  const byId = new Map(games.map((g) => [g.id, g]));
+  const picks = preferredIds.map((id) => byId.get(id)).filter(Boolean);
+  for (const g of games) {
+    if (picks.length >= 5) break;
+    if (!picks.includes(g)) picks.push(g);
+  }
+  return picks.slice(0, 5);
+}
+
+function getRelatedArticlesForGame(gameObj) {
+  if (!gameObj) return sortedArticles.slice(0, 3);
+  const titleLower = gameObj.title.toLowerCase();
+  const catLower = gameObj.category.toLowerCase();
+  const keywords = (gameObj.seo_keywords || []).map((k) => String(k).toLowerCase());
+
+  const scored = sortedArticles.map((a) => {
+    let score = 0;
+    if (Array.isArray(a.related_games) && a.related_games.includes(gameObj.id)) {
+      score += 100;
+      if (a.related_games[0] === gameObj.id) score += 25;
+    }
+    const haystack = `${a.title} ${a.excerpt} ${a.category}`.toLowerCase();
+    if (haystack.includes(titleLower)) score += 60;
+    if (haystack.includes(catLower.split(' ')[0])) score += 15;
+    for (const kw of keywords) {
+      if (kw.length > 3 && haystack.includes(kw)) score += 5;
+    }
+    return { article: a, score };
+  });
+
+  scored.sort((x, y) => {
+    if (y.score !== x.score) return y.score - x.score;
+    return String(y.article.date).localeCompare(String(x.article.date));
+  });
+
+  return scored.slice(0, 3).map((s) => s.article);
+}
+
+function getRelatedArticlesForArticle(article) {
+  const sameCat = sortedArticles.filter((a) => a.id !== article.id && a.category === article.category);
+  const sharedGame = sortedArticles.filter(
+    (a) =>
+      a.id !== article.id &&
+      !sameCat.includes(a) &&
+      Array.isArray(a.related_games) &&
+      Array.isArray(article.related_games) &&
+      a.related_games.some((gid) => article.related_games.includes(gid))
+  );
+  const others = sortedArticles.filter(
+    (a) => a.id !== article.id && !sameCat.includes(a) && !sharedGame.includes(a)
+  );
+  return [...sharedGame, ...sameCat, ...others].slice(0, 3);
+}
+
+function getInitials(name) {
+  return String(name || 'FP')
+    .split(/\s+/)
+    .map((part) => part[0] || '')
+    .join('')
+    .toUpperCase()
+    .slice(0, 2);
+}
+
+function stripAdSense(html) {
+  let out = html;
+  out = out.replace(
+    /\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*><\/script>/g,
+    ''
+  );
+  out = out.replace(
+    /\s*<link rel="preconnect" href="https:\/\/pagead2\.googlesyndication\.com">/g,
+    ''
+  );
+  out = out.replace(
+    /\s*<link rel="preconnect" href="https:\/\/googleads\.g\.doubleclick\.net">/g,
+    ''
+  );
+  // Remove ad-slot wrappers containing adsbygoogle
+  out = out.replace(
+    /\s*<div class="flex justify-center w-full[^"]*">\s*<div class="ad-slot[\s\S]*?<\/div>\s*<\/div>/g,
+    ''
+  );
+  out = out.replace(
+    /\s*<div class="ad-slot[\s\S]*?<\/script>\s*<\/div>/g,
+    ''
+  );
+  out = out.replace(/\s*<ins class="adsbygoogle"[\s\S]*?<\/ins>/g, '');
+  out = out.replace(
+    /\s*<script>\s*\(adsbygoogle\s*=\s*window\.adsbygoogle\s*\|\|\s*\[\]\)\.push\(\{\}\);\s*<\/script>/g,
+    ''
+  );
+  return out;
+}
+
+function ensureNoindex(html, robotsContent = 'noindex, follow') {
+  if (/<meta name="robots"[^>]*>/i.test(html)) {
+    return html.replace(/<meta name="robots"[^>]*>/i, `<meta name="robots" content="${robotsContent}">`);
+  }
+  return html.replace(/<title>/, `<meta name="robots" content="${robotsContent}">\n\t<title>`);
 }
 
 function renderHeader(activeNav = '') {
@@ -120,26 +253,26 @@ function renderFooter() {
 \t\t\t\t\t<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore / FreshPlay Arcade — Original HTML5 browser gaming portal by FreshPlay Studios. Free instant play across puzzle, action, survival, physics, and strategy genres with zero downloads.</p>
 \t\t\t\t</div>
 \t\t\t\t<div>
-\t\t\t\t\t<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Popular Games</h4>
+\t\t\t\t\t<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Featured Games</h4>
 \t\t\t\t\t<ul class="space-y-1.5 text-xs text-[#94a3b8]">
 \t\t\t\t\t\t<li><a href="/game/neon-blade-dash" class="hover:text-[#48d1cc] transition-colors">Neon Blade Dash</a></li>
 \t\t\t\t\t\t<li><a href="/game/orbit-striker" class="hover:text-[#48d1cc] transition-colors">Orbit Striker</a></li>
 \t\t\t\t\t\t<li><a href="/game/chroma-sort" class="hover:text-[#48d1cc] transition-colors">Chroma Sort</a></li>
 \t\t\t\t\t\t<li><a href="/game/block-unblock" class="hover:text-[#48d1cc] transition-colors">Block Unblock</a></li>
 \t\t\t\t\t\t<li><a href="/game/deep-dive" class="hover:text-[#48d1cc] transition-colors">Deep Dive</a></li>
-\t\t\t\t\t\t<li><a href="/game/clicker-miner" class="hover:text-[#48d1cc] transition-colors">Clicker Miner</a></li>
+\t\t\t\t\t\t<li><a href="/game/tower-defense-minimal" class="hover:text-[#48d1cc] transition-colors">Tower Defense Minimal</a></li>
 \t\t\t\t\t</ul>
 \t\t\t\t</div>
 \t\t\t\t<div>
 \t\t\t\t\t<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Categories &amp; Guides</h4>
 \t\t\t\t\t<ul class="space-y-1.5 text-xs text-[#94a3b8]">
-\t\t\t\t\t\t<li><a href="/category/all" class="hover:text-[#48d1cc] transition-colors">All Games Library (20)</a></li>
+\t\t\t\t\t\t<li><a href="/category/all" class="hover:text-[#48d1cc] transition-colors">All Games Library (${games.length})</a></li>
 \t\t\t\t\t\t<li><a href="/category/puzzle" class="hover:text-[#48d1cc] transition-colors">Brain &amp; Puzzle Games</a></li>
 \t\t\t\t\t\t<li><a href="/category/action" class="hover:text-[#48d1cc] transition-colors">Action &amp; Reflex Games</a></li>
 \t\t\t\t\t\t<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Adventures</a></li>
 \t\t\t\t\t\t<li><a href="/category/physics-skill" class="hover:text-[#48d1cc] transition-colors">Physics &amp; Skill Games</a></li>
 \t\t\t\t\t\t<li><a href="/category/strategy-idle" class="hover:text-[#48d1cc] transition-colors">Strategy &amp; Idle Games</a></li>
-\t\t\t\t\t\t<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Gaming Blog &amp; Guides</a></li>
+\t\t\t\t\t\t<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Strategy Guides (${articles.length})</a></li>
 \t\t\t\t\t</ul>
 \t\t\t\t</div>
 \t\t\t\t<div>
@@ -156,7 +289,7 @@ function renderFooter() {
 \t\t\t<div class="border-t border-[#003d7a] pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-[#c4e2f5] font-mono tracking-wider">
 \t\t\t\t<p>&copy; 2026 MyTopScore / FreshPlay Arcade (FreshPlay Studios). All rights reserved.</p>
 \t\t\t\t<div class="flex gap-6 mt-4 md:mt-0 items-center text-[11px] text-[#94a3b8]">
-\t\t\t\t\t<a href="/about" class="hover:text-[#48d1cc] transition-colors">Studio Info</a>
+\t\t\t\t\t<a href="/about" class="hover:text-[#48d1cc] transition-colors">Editorial Team</a>
 \t\t\t\t\t<a href="/blog" class="hover:text-[#48d1cc] transition-colors">Editorial Guides</a>
 \t\t\t\t\t<a href="/contact" class="hover:text-[#48d1cc] transition-colors">Report a Bug</a>
 \t\t\t\t</div>
@@ -169,22 +302,23 @@ function renderFooter() {
 // 1. GENERATE HOMEPAGE (/index.html)
 // ==========================================
 function generateHomepage() {
-  const trendingGames = [...games]
-    .sort((a, b) => parseFloat(b.rating) - parseFloat(a.rating))
-    .slice(0, 2);
-  const trendingIds = new Set(trendingGames.map((g) => g.id));
-  const remainingGames = games.filter((g) => !trendingIds.has(g.id));
+  const featuredIds = ['neon-blade-dash', 'chroma-sort'];
+  const featuredGames = featuredIds
+    .map((id) => games.find((g) => g.id === id))
+    .filter(Boolean);
+  const featuredSet = new Set(featuredGames.map((g) => g.id));
+  const remainingGames = games.filter((g) => !featuredSet.has(g.id));
 
-  const trendingHtml = trendingGames
+  const featuredHtml = featuredGames
     .map(
       (g) => `
 \t\t\t\t\t\t<a href="/game/${g.id}" class="flex bg-white border border-[#e2e8f0] rounded-[12px] overflow-hidden card-glow group transition-all">
 \t\t\t\t\t\t\t<img src="${g.thumbnail_url}" alt="${escapeHtml(g.title)}" class="w-1/3 object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 \t\t\t\t\t\t\t<div class="w-2/3 p-4 md:p-5 flex flex-col justify-center">
-\t\t\t\t\t\t\t\t<span class="text-[#48d1cc] text-[10px] font-mono uppercase mb-1 tracking-wider">${escapeHtml(g.category)}</span>
+\t\t\t\t\t\t\t\t<span class="text-[#0e7490] text-[10px] font-mono font-bold uppercase mb-1 tracking-wider">${escapeHtml(g.category)} · HTML5 60 FPS</span>
 \t\t\t\t\t\t\t\t<h3 class="font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors truncate mb-1.5">${escapeHtml(g.title)}</h3>
-\t\t\t\t\t\t\t\t<p class="text-xs text-[#00234f] line-clamp-2 mb-2 leading-relaxed">${escapeHtml(g.description)}</p>
-\t\t\t\t\t\t\t\t<span class="text-[10px] font-mono text-[#94a3b8]">🔥 ${g.play_count} Plays · ${g.rating} ★</span>
+\t\t\t\t\t\t\t\t<p class="text-xs text-[#475569] line-clamp-2 mb-2 leading-relaxed">${escapeHtml(g.description)}</p>
+\t\t\t\t\t\t\t\t<span class="text-[10px] font-mono text-[#64748b]">Controls: ${escapeHtml(getControlsLabel(g))} · Instant Play</span>
 \t\t\t\t\t\t\t</div>
 \t\t\t\t\t\t</a>`
     )
@@ -228,32 +362,30 @@ function generateHomepage() {
     )
     .join('\n');
 
-  const topPlayedGames = [...games]
-    .sort((a, b) => parsePlayCount(b.play_count) - parsePlayCount(a.play_count))
-    .slice(0, 5);
+  const editorPicks = getEditorPicks();
   const opacityClasses = [
     'drop-shadow-[0_0_8px_rgba(72,209,204,0.5)]',
-    'opacity-80 drop-shadow-[0_0_8px_rgba(72,209,204,0.3)]',
-    'opacity-60',
-    'opacity-40',
-    'opacity-20',
+    'opacity-85',
+    'opacity-70',
+    'opacity-55',
+    'opacity-45',
   ];
 
-  const topPlayedHtml = topPlayedGames
+  const editorPicksHtml = editorPicks
     .map(
       (g, index) => `
 \t\t\t\t\t\t\t<a href="/game/${g.id}" class="flex items-center gap-4 group transition-colors hover:bg-[#c4e2f5]/50 p-1.5 rounded">
-\t\t\t\t\t\t\t\t<span class="text-3xl font-extrabold text-[#48d1cc] font-mono italic w-8 text-right ${opacityClasses[index]}">${index + 1}</span>
+\t\t\t\t\t\t\t\t<span class="text-3xl font-extrabold text-[#0e7490] font-mono italic w-8 text-right ${opacityClasses[index]}">${index + 1}</span>
 \t\t\t\t\t\t\t\t<img src="${g.thumbnail_url}" alt="${escapeHtml(g.title)}" class="w-16 h-12 rounded object-cover border border-[#e2e8f0] group-hover:border-[#48d1cc]" loading="lazy">
 \t\t\t\t\t\t\t\t<div>
-\t\t\t\t\t\t\t\t\t<h4 class="text-xs font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors line-clamp-1">${escapeHtml(g.title)}</h4>
-\t\t\t\t\t\t\t\t\t<p class="text-[9px] text-[#94a3b8] font-mono uppercase tracking-wider mt-0.5">${escapeHtml(g.category)}</p>
+\t\t\t\t\t\t\t\t\t<h4 class="text-xs font-bold text-[#00234f] uppercase group-hover:text-[#0e7490] transition-colors line-clamp-1">${escapeHtml(g.title)}</h4>
+\t\t\t\t\t\t\t\t\t<p class="text-[9px] text-[#64748b] font-mono uppercase tracking-wider mt-0.5">${escapeHtml(g.category)}</p>
 \t\t\t\t\t\t\t\t</div>
 \t\t\t\t\t\t\t</a>`
     )
     .join('\n');
 
-  const latestArticlesHtml = articles
+  const latestArticlesHtml = sortedArticles
     .slice(0, 6)
     .map(
       (a) => `
@@ -262,10 +394,13 @@ function generateHomepage() {
 \t\t\t\t\t\t\t<img src="${a.thumbnail}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 \t\t\t\t\t\t</div>
 \t\t\t\t\t\t<div class="p-5 flex-1 flex flex-col">
-\t\t\t\t\t\t\t<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">${escapeHtml(a.category)} · ${a.date}</span>
-\t\t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#48d1cc] transition-colors">${escapeHtml(a.title)}</h3>
-\t\t\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed line-clamp-3 flex-1">${escapeHtml(a.excerpt)}</p>
-\t\t\t\t\t\t\t<span class="inline-block mt-4 text-[10px] font-bold text-[#00234f] uppercase tracking-widest font-mono group-hover:text-[#48d1cc] transition-colors">Read Full Guide →</span>
+\t\t\t\t\t\t\t<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">${escapeHtml(a.category)} · ${a.date} · ${escapeHtml(a.read_time || '6 min read')}</span>
+\t\t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#0e7490] transition-colors">${escapeHtml(a.title)}</h3>
+\t\t\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">${escapeHtml(a.excerpt)}</p>
+\t\t\t\t\t\t\t<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
+\t\t\t\t\t\t\t\t<span class="text-[#64748b]">By ${escapeHtml(a.author)}</span>
+\t\t\t\t\t\t\t\t<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
+\t\t\t\t\t\t\t</div>
 \t\t\t\t\t\t</div>
 \t\t\t\t\t</a>`
     )
@@ -277,16 +412,16 @@ function generateHomepage() {
 <head>
 \t<meta charset="UTF-8">
 \t<meta name="viewport" content="width=device-width, initial-scale=1.0">
-\t<title>FreshPlay Arcade — Play 20+ Free Original HTML5 Browser Games | MyTopScore</title>
+\t<title>MyTopScore (FreshPlay Arcade) — 20 Original HTML5 Browser Games &amp; Strategy Guides</title>
 \t<meta name="description"
-\t\tcontent="Play 20+ original HTML5 browser games instantly on FreshPlay Arcade (MyTopScore). Zero friction, no downloads or accounts needed. Explore Puzzle, Action, Survival, Physics, and Strategy games plus in-depth strategy guides.">
+\t\tcontent="Play 20 original HTML5 browser games built by FreshPlay Studios on MyTopScore. Instant 60 FPS gameplay across Puzzle, Action, Survival, Physics, and Strategy genres plus in-depth playtested guides.">
 \t<link rel="canonical" href="https://mytopscore.com/">
-\t<meta property="og:title" content="FreshPlay Arcade — Play 20+ Free Original HTML5 Browser Games | MyTopScore">
-\t<meta property="og:description" content="Play 20+ original HTML5 browser games instantly on FreshPlay Arcade. Zero friction, no downloads, and in-depth gaming guides.">
+\t<meta property="og:title" content="MyTopScore (FreshPlay Arcade) — 20 Original HTML5 Browser Games &amp; Guides">
+\t<meta property="og:description" content="Play 20 original HTML5 browser games instantly on MyTopScore. Zero downloads, handcrafted mechanics, and playtested strategy guides.">
 \t<meta property="og:image" content="https://mytopscore.com/assets/images/logo.png">
 \t<meta name="twitter:card" content="summary_large_image">
-\t<meta name="twitter:title" content="FreshPlay Arcade — Instant HTML5 Web Gaming | MyTopScore">
-\t<meta name="twitter:description" content="Play 20+ original HTML5 games instantly in your browser. Puzzle, Action, Survival, Physics & Strategy.">
+\t<meta name="twitter:title" content="MyTopScore — Original HTML5 Browser Games &amp; Strategy Guides">
+\t<meta name="twitter:description" content="Play 20 original HTML5 games instantly in your browser. Puzzle, Action, Survival, Physics &amp; Strategy.">
 \t<meta name="twitter:image" content="https://mytopscore.com/assets/images/logo.png">
 \t<meta property="og:type" content="website">
 \t<meta property="og:url" content="https://mytopscore.com/">
@@ -304,7 +439,6 @@ function generateHomepage() {
 \t\tmedia-src 'self';
 \t">
 \t<link rel="stylesheet" href="/assets/css/style.css">
-\t<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
 \t<script src="https://cdn.tailwindcss.com"></script>
 \t<link rel="icon" href="/assets/images/logo.png" type="image/png">
 \t<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717"
@@ -316,11 +450,11 @@ function generateHomepage() {
 \t\t"name": "FreshPlay Arcade",
 \t\t"alternateName": "MyTopScore",
 \t\t"url": "https://mytopscore.com/",
-\t\t"description": "Play 20+ original HTML5 games instantly on FreshPlay Arcade. Puzzle, Action, Survival, Physics, Endless Runner, and Strategy browser games with zero downloads.",
+\t\t"description": "Play 20 original HTML5 games instantly on MyTopScore (FreshPlay Arcade). Puzzle, Action, Survival, Physics, Endless Runner, and Strategy browser games with zero downloads and original player strategy guides.",
 \t\t"publisher": {
 \t\t\t"@type": "Organization",
 \t\t\t"name": "FreshPlay Studios",
-\t\t\t"url": "https://mytopscore.com/"
+\t\t\t"url": "https://mytopscore.com/about"
 \t\t},
 \t\t"potentialAction": {
 \t\t\t"@type": "SearchAction",
@@ -334,22 +468,34 @@ function generateHomepage() {
 <body class="flex flex-col min-h-screen fp-ready">
 ${renderHeader('')}
 \t<main class="flex-grow container mx-auto px-4 py-6">
+\t\t<!-- Clean Semantic Page Header (No Heavy Banner) -->
+\t\t<div class="mb-6 pb-4 border-b border-[#93c5fd]/60 flex flex-col md:flex-row md:items-end justify-between gap-3">
+\t\t\t<div>
+\t\t\t\t<h1 class="text-xl md:text-2xl font-bold text-[#00234f] uppercase tracking-wider font-liberation">MyTopScore — Original HTML5 Browser Games &amp; Strategy Guides</h1>
+\t\t\t\t<p class="text-xs text-[#334155] mt-1">20 handcrafted browser games by FreshPlay Studios with playtested strategy guides, full controls breakdowns, and zero downloads.</p>
+\t\t\t</div>
+\t\t\t<div class="flex items-center gap-2.5 shrink-0">
+\t\t\t\t<a href="/category/all" class="text-[11px] font-mono font-bold uppercase tracking-wider bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] px-3.5 py-2 rounded transition-colors">All ${games.length} Games</a>
+\t\t\t\t<a href="/blog" class="text-[11px] font-mono font-bold uppercase tracking-wider bg-white text-[#00234f] border border-[#cbd5e1] hover:border-[#48d1cc] px-3.5 py-2 rounded transition-colors">${articles.length} Strategy Guides</a>
+\t\t\t</div>
+\t\t</div>
+
 \t\t<!-- Main + Sidebar Layout -->
 \t\t<div class="flex flex-col lg:flex-row gap-6">
 \t\t\t<div class="w-full lg:w-3/4 flex flex-col gap-8">
-\t\t\t\t<!-- Trending Section -->
+\t\t\t\t<!-- Featured Picks Section -->
 \t\t\t\t<section>
 \t\t\t\t\t<div class="flex items-center justify-between mb-4 border-b border-[#e2e8f0] pb-2">
 \t\t\t\t\t\t<h2 class="text-lg font-bold flex items-center gap-2 uppercase tracking-widest text-[#00234f] font-liberation">
-\t\t\t\t\t\t\t<svg class="w-5 h-5 text-[#48d1cc]" fill="currentColor" viewBox="0 0 20 20">
-\t\t\t\t\t\t\t\t<path d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.214.33-.403.713-.57 1.116-.334.804-.614 1.768-.84 2.734a31.365 31.365 0 00-.613 3.58 2.64 2.64 0 01-.945-1.067c-.328-.68-.398-1.534-.398-2.654A1 1 0 005.05 6.05 6.981 6.981 0 003 11a7 7 0 0011.95 4.95c.592-.591.98-1.318 1.22-2.065.238-.74.34-1.556.271-2.432-.07-.873-.325-1.822-.794-2.867a1 1 0 00-.567-.567 7.003 7.003 0 00-2.685-.466z" />
+\t\t\t\t\t\t\t<svg class="w-5 h-5 text-[#0e7490]" fill="currentColor" viewBox="0 0 20 20">
+\t\t\t\t\t\t\t\t<path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
 \t\t\t\t\t\t\t</svg>
-\t\t\t\t\t\t\tTrending Now
+\t\t\t\t\t\t\tFeatured Games
 \t\t\t\t\t\t</h2>
-\t\t\t\t\t\t<a href="/category/all" class="text-[11px] font-mono text-[#00234f] hover:text-[#48d1cc] uppercase tracking-widest font-bold">Full Library →</a>
+\t\t\t\t\t\t<a href="/category/all" class="text-[11px] font-mono text-[#00234f] hover:text-[#0e7490] uppercase tracking-widest font-bold">Full Library →</a>
 \t\t\t\t\t</div>
-\t\t\t\t\t<div id="trending-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-${trendingHtml}
+\t\t\t\t\t<div id="trending-grid" data-static-rendered="true" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+${featuredHtml}
 \t\t\t\t\t</div>
 \t\t\t\t</section>
 
@@ -359,9 +505,9 @@ ${trendingHtml}
 \t\t\t\t\t\t<h2 class="text-lg font-bold flex items-center gap-2 uppercase tracking-widest text-[#00234f] font-liberation">
 \t\t\t\t\t\t\tAll Original Games
 \t\t\t\t\t\t</h2>
-\t\t\t\t\t\t<span id="game-count" class="text-[10px] font-mono text-[#64748b] uppercase tracking-widest">${remainingGames.length} Games</span>
+\t\t\t\t\t\t<span id="game-count" class="text-[10px] font-mono text-[#475569] uppercase tracking-widest">${remainingGames.length} More Titles</span>
 \t\t\t\t\t</div>
-\t\t\t\t\t<div id="all-games-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
+\t\t\t\t\t<div id="all-games-grid" data-static-rendered="true" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
 ${allGamesHtml}
 \t\t\t\t\t</div>
 \t\t\t\t</section>
@@ -382,16 +528,16 @@ ${allGamesHtml}
 \t\t\t\t<div class="flex flex-col gap-6 lg:sticky lg:top-20">
 \t\t\t\t\t<div class="bg-white border border-[#e2e8f0] rounded p-5">
 \t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-4 border-l-2 border-[#48d1cc] pl-3 font-liberation">
-\t\t\t\t\t\t\tHot Categories</h3>
+\t\t\t\t\t\t\tGame Categories</h3>
 \t\t\t\t\t\t<ul class="space-y-1 text-xs font-mono">
 ${hotCategoriesHtml}
 \t\t\t\t\t\t</ul>
 \t\t\t\t\t</div>
 \t\t\t\t\t<div class="bg-white border border-[#e2e8f0] rounded p-5">
 \t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-4 border-l-2 border-[#48d1cc] pl-3 font-liberation">
-\t\t\t\t\t\t\tTop Played</h3>
+\t\t\t\t\t\t\tEditor&apos;s Picks</h3>
 \t\t\t\t\t\t<div class="space-y-4">
-${topPlayedHtml}
+${editorPicksHtml}
 \t\t\t\t\t\t</div>
 \t\t\t\t\t</div>
 \t\t\t\t</div>
@@ -399,15 +545,15 @@ ${topPlayedHtml}
 \t\t</div>
 
 \t\t<!-- Latest Gaming Guides & Editorial Articles Section -->
-\t\t<section class="mt-14 pt-10 border-t border-[#e2e8f0]">
+\t\t<section class="mt-14 pt-10 border-t border-[#93c5fd]/60">
 \t\t\t<div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-2">
 \t\t\t\t<div>
 \t\t\t\t\t<h2 class="text-xl font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-3">
-\t\t\t\t\t\tLatest Gaming Guides, Reviews &amp; Strategy Articles
+\t\t\t\t\t\tLatest Strategy Guides, Devlogs &amp; Editorial Articles
 \t\t\t\t\t</h2>
-\t\t\t\t\t<p class="text-xs text-[#64748b] mt-1 pl-4">Original deep-dive guides, high-score strategies, and HTML5 technology insights written by the FreshPlay Editorial team.</p>
+\t\t\t\t\t<p class="text-xs text-[#334155] mt-1 pl-4">Original mechanics breakdowns, high-score strategies, and HTML5 engineering devlogs authored by the FreshPlay Studios team.</p>
 \t\t\t\t</div>
-\t\t\t\t<a href="/blog" class="text-xs font-bold text-[#00234f] hover:text-[#48d1cc] uppercase tracking-widest font-mono shrink-0">View All 10 Guides →</a>
+\t\t\t\t<a href="/blog" class="text-xs font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-widest font-mono shrink-0">View All ${articles.length} Guides →</a>
 \t\t\t</div>
 \t\t\t<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
 ${latestArticlesHtml}
@@ -415,12 +561,12 @@ ${latestArticlesHtml}
 \t\t</section>
 \t</main>
 
-\t<!-- SEO Content Section -->
+\t<!-- Studio & Platform Overview Section -->
 \t<section class="bg-[#f0f4f8] border-t border-[#e2e8f0] py-16 mt-12">
 \t\t<div class="container mx-auto px-4 max-w-5xl">
 \t\t\t<div class="text-center mb-12">
-\t\t\t\t<h2 class="text-2xl md:text-3xl font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-4">Welcome to FreshPlay Arcade</h2>
-\t\t\t\t<p class="text-[#64748b] text-sm md:text-base max-w-2xl mx-auto leading-relaxed">Your destination for original HTML5 browser games. No downloads, no sign-ups, no friction — just instant play across desktop and mobile devices.</p>
+\t\t\t\t<h2 class="text-2xl md:text-3xl font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-4">About MyTopScore &amp; FreshPlay Arcade</h2>
+\t\t\t\t<p class="text-[#475569] text-sm md:text-base max-w-2xl mx-auto leading-relaxed">An independent HTML5 browser gaming portal and strategy publication built by FreshPlay Studios — zero downloads, zero forced sign-ups, and transparent editorial craftsmanship.</p>
 \t\t\t</div>
 \t\t\t<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
 \t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
@@ -429,8 +575,8 @@ ${latestArticlesHtml}
 \t\t\t\t\t\t\t<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
 \t\t\t\t\t\t</svg>
 \t\t\t\t\t</div>
-\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Instant Play Technology</h3>
-\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed">Every game on FreshPlay Arcade is built with modern HTML5 Canvas, WebGL, and JavaScript technology. Play directly in your browser on desktop, tablet, or mobile phone without installing plugins, downloading apps, or creating accounts.</p>
+\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">60 FPS Browser Engine</h3>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed">Every game on MyTopScore is engineered in-house using HTML5 Canvas, WebGL, and Phaser 3. Play directly on desktop, tablet, or smartphone browsers without installing plugins, downloading apps, or creating accounts.</p>
 \t\t\t\t</div>
 \t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 \t\t\t\t\t<div class="w-10 h-10 bg-[#00234f] rounded flex items-center justify-center mb-4">
@@ -438,8 +584,8 @@ ${latestArticlesHtml}
 \t\t\t\t\t\t\t<path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
 \t\t\t\t\t\t</svg>
 \t\t\t\t\t</div>
-\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Original Game Library</h3>
-\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed">Our curated library features 20 original games developed by FreshPlay Studios. From logic puzzles like Chroma Sort and Block Unblock to high-speed action titles like Neon Blade Dash and Glitch Jumper, every game includes comprehensive controls and pro strategy guides.</p>
+\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Playtested Strategy Guides</h3>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed">Alongside our ${games.length} original titles, our <a href="/about" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">editorial &amp; engineering team</a> publishes ${articles.length} original strategy breakdowns, physics primers, and engineering devlogs with real controls tips and mechanics tables.</p>
 \t\t\t\t</div>
 \t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 \t\t\t\t\t<div class="w-10 h-10 bg-[#00234f] rounded flex items-center justify-center mb-4">
@@ -447,16 +593,15 @@ ${latestArticlesHtml}
 \t\t\t\t\t\t\t<path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
 \t\t\t\t\t\t</svg>
 \t\t\t\t\t</div>
-\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Safe &amp; Private Gaming</h3>
-\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed">FreshPlay Arcade is committed to a safe, family-friendly browser gaming experience. We do not require user registration or collect personal data to play. All games run inside sandboxed browser environments and save progress locally on your device.</p>
+\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Local Saves &amp; Transparency</h3>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed">MyTopScore requires no user accounts or passwords. High scores and upgrade progress stay locally in your browser via <code class="bg-[#f0f4f8] px-1 rounded">localStorage</code>, and our <a href="/privacy-policy" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Privacy Policy</a> clearly documents how ad cookies work.</p>
 \t\t\t\t</div>
 \t\t\t</div>
 \t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-8">
-\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-4 font-liberation">About FreshPlay Arcade</h3>
-\t\t\t\t<div class="text-[#64748b] text-xs leading-relaxed space-y-4">
-\t\t\t\t\t<p>FreshPlay Arcade (MyTopScore.com) is an online gaming portal dedicated to delivering original HTML5 browser games and in-depth player guides. Founded by a team of game designers and web engineers at FreshPlay Studios, our mission is to provide instant access to polished, original games that anyone can enjoy on any modern device.</p>
-\t\t\t\t\t<p>Unlike traditional gaming platforms that require large downloads or dedicated hardware, FreshPlay Arcade leverages HTML5 Canvas, WebGL, and the Phaser game engine to deliver 60 FPS gameplay directly in your browser. Whether you are taking a quick break at your desk or playing on a smartphone or tablet, our games adapt automatically to your screen size and input method.</p>
-\t\t\t\t\t<p>Our library spans six major genres: <a href="/category/puzzle" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Puzzle</a> games that challenge spatial reasoning and logic, <a href="/category/action" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Action</a> titles that test reflexes and timing, <a href="/category/survival" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Survival</a> adventures focused on hazard avoidance and resource management, <a href="/category/endless-runner" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Endless Runner</a> courses for fast-paced sessions, <a href="/category/physics-skill" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Physics &amp; Skill</a> challenges that reward precision trajectories, and <a href="/category/strategy-idle" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Strategy &amp; Idle</a> games for players who love building and optimizing systems.</p>
+\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-4 font-liberation">Explore Our Six Gameplay Genres</h3>
+\t\t\t\t<div class="text-[#475569] text-xs leading-relaxed space-y-4">
+\t\t\t\t\t<p>FreshPlay Arcade (<strong class="text-[#00234f]">MyTopScore.com</strong>) is built and maintained by FreshPlay Studios to give players fast, reliable web games backed by substantive documentation. Every title is playtested across desktop and mobile browsers before release.</p>
+\t\t\t\t\t<p>Our library spans six genres: <a href="/category/puzzle" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Puzzle</a> games that challenge spatial reasoning and logic, <a href="/category/action" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Action</a> titles that reward clean reflex timing, <a href="/category/survival" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Survival</a> adventures focused on hazard navigation and resource management, <a href="/category/endless-runner" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Endless Runner</a> courses for fast-paced runs, <a href="/category/physics-skill" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Physics &amp; Skill</a> challenges built around deterministic trajectories, and <a href="/category/strategy-idle" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Strategy &amp; Idle</a> games for players who enjoy compounding upgrades and wave tactics.</p>
 \t\t\t\t</div>
 \t\t\t</div>
 \t\t</div>
@@ -565,21 +710,21 @@ function renderGameCard(g) {
   return `\t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 group">
 \t\t\t\t\t<div class="aspect-[4/3] bg-[#c4e2f5] overflow-hidden relative">
 \t\t\t\t\t\t<img src="${g.thumbnail_url}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
-\t\t\t\t\t\t<span class="absolute top-2 right-2 bg-[#00234f]/90 text-[#c4e2f5] text-[10px] font-bold px-2 py-0.5 rounded font-mono uppercase">${g.rating} ★</span>
+\t\t\t\t\t\t<span class="absolute top-2 right-2 bg-[#00234f]/90 text-[#c4e2f5] text-[10px] font-bold px-2 py-0.5 rounded font-mono uppercase">HTML5 · 60 FPS</span>
 \t\t\t\t\t</div>
 \t\t\t\t\t<div class="p-4">
-\t\t\t\t\t\t<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">${escapeHtml(g.category)}</span>
-\t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1 group-hover:text-[#48d1cc] transition-colors">${escapeHtml(g.title)}</h3>
-\t\t\t\t\t\t<p class="text-xs text-[#64748b] mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(g.description)}</p>
+\t\t\t\t\t\t<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">${escapeHtml(g.category)}</span>
+\t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1 group-hover:text-[#0e7490] transition-colors">${escapeHtml(g.title)}</h3>
+\t\t\t\t\t\t<p class="text-xs text-[#475569] mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(g.description)}</p>
 \t\t\t\t\t\t<div class="flex items-center justify-between mt-4 pt-3 border-t border-[#e2e8f0]">
-\t\t\t\t\t\t\t<span class="text-[10px] text-[#94a3b8] font-mono">${g.play_count} Plays</span>
+\t\t\t\t\t\t\t<span class="text-[10px] text-[#64748b] font-mono">${escapeHtml(getControlsLabel(g))}</span>
 \t\t\t\t\t\t\t<a href="/game/${g.id}" class="bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] font-bold text-xs px-3 py-1.5 rounded uppercase tracking-wider font-mono transition-colors">Play Now</a>
 \t\t\t\t\t\t</div>
 \t\t\t\t\t</div>
 \t\t\t\t</div>`;
 }
 
-function buildCategoryPageHtml(catKey) {
+function buildCategoryPageHtml(catKey, { isFallbackExplore = false } = {}) {
   const meta = CATEGORY_META[catKey];
   const canonicalUrl = `https://mytopscore.com/category/${meta.slug}`;
 
@@ -603,7 +748,7 @@ function buildCategoryPageHtml(catKey) {
 \t\t\t<section class="mb-12 explore-category-section" id="category-${sec.slug}" data-category="${escapeHtml(sec.name.toLowerCase())}">
 \t\t\t\t<div class="flex justify-between items-center mb-6 pb-2 border-b border-[#cbd5e1]">
 \t\t\t\t\t<h2 class="text-xl font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-3">${escapeHtml(sec.name)} Games (${sec.list.length})</h2>
-\t\t\t\t\t${catKey === 'all' ? `<a href="/category/${sec.slug}" class="text-xs font-bold text-[#00234f] hover:text-[#48d1cc] uppercase tracking-widest font-mono">Category Guide →</a>` : `<a href="/category/all" class="text-xs font-bold text-[#00234f] hover:text-[#48d1cc] uppercase tracking-widest font-mono">View All 20 Games →</a>`}
+\t\t\t\t\t${catKey === 'all' ? `<a href="/category/${sec.slug}" class="text-xs font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-widest font-mono">Category Guide →</a>` : `<a href="/category/all" class="text-xs font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-widest font-mono">View All ${games.length} Games →</a>`}
 \t\t\t\t</div>
 \t\t\t\t<div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
 ${sec.list.map(renderGameCard).join('\n')}
@@ -625,10 +770,10 @@ ${Object.values(categoriesMap)
     (c) => `
 \t\t\t\t\t<a href="/category/${c.slug}" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:border-[#48d1cc] hover:shadow-md transition-all group">
 \t\t\t\t\t\t<div class="flex items-center justify-between mb-2">
-\t\t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase font-liberation group-hover:text-[#48d1cc] transition-colors">${escapeHtml(c.name)} Games</h3>
+\t\t\t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase font-liberation group-hover:text-[#0e7490] transition-colors">${escapeHtml(c.name)} Games</h3>
 \t\t\t\t\t\t\t<span class="bg-[#00234f] text-[#c4e2f5] text-[10px] font-mono px-2 py-0.5 rounded">${c.list.length} Games</span>
 \t\t\t\t\t\t</div>
-\t\t\t\t\t\t<p class="text-xs text-[#64748b] line-clamp-2">${escapeHtml(CATEGORY_META[c.slug].description)}</p>
+\t\t\t\t\t\t<p class="text-xs text-[#475569] line-clamp-2">${escapeHtml(CATEGORY_META[c.slug].description)}</p>
 \t\t\t\t\t</a>`
   )
   .join('\n')}
@@ -668,7 +813,7 @@ ${Object.values(categoriesMap)
       description: meta.description,
       publisher: {
         '@type': 'Organization',
-        name: 'FreshPlay Arcade',
+        name: 'FreshPlay Studios',
         url: 'https://mytopscore.com/',
       },
       mainEntity: {
@@ -685,13 +830,20 @@ ${Object.values(categoriesMap)
     2
   );
 
+  const adsScript = isFallbackExplore
+    ? ''
+    : `\t<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717" crossorigin="anonymous"></script>\n`;
+  const robotsTag = isFallbackExplore
+    ? `\t<meta name="robots" content="noindex, follow">\n`
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="en">
 
 <head>
 \t<meta charset="UTF-8">
 \t<meta name="viewport" content="width=device-width, initial-scale=1.0">
-\t<title>${escapeHtml(meta.title)}</title>
+${robotsTag}\t<title>${escapeHtml(meta.title)}</title>
 \t<meta name="description" content="${escapeHtml(meta.description)}">
 \t<link rel="canonical" href="${canonicalUrl}">
 \t<meta property="og:title" content="${escapeHtml(meta.title)}">
@@ -704,8 +856,6 @@ ${Object.values(categoriesMap)
 \t<meta name="twitter:description" content="${escapeHtml(meta.description)}">
 \t<meta name="twitter:image" content="https://mytopscore.com/assets/images/logo.png">
 \t<link rel="preconnect" href="https://cdn.tailwindcss.com">
-\t<link rel="preconnect" href="https://pagead2.googlesyndication.com">
-\t<link rel="preconnect" href="https://googleads.g.doubleclick.net">
 \t<meta http-equiv="Content-Security-Policy" content="
 \t\tdefault-src 'self'; 
 \t\tscript-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://*.googlesyndication.com https://*.googleadservices.com https://*.adtrafficquality.google https://*.google.com https://*.doubleclick.net; 
@@ -719,8 +869,7 @@ ${Object.values(categoriesMap)
 \t<link rel="stylesheet" href="/assets/css/style.css">
 \t<script src="https://cdn.tailwindcss.com"></script>
 \t<link rel="icon" href="/assets/images/logo.png" type="image/png">
-\t<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717" crossorigin="anonymous"></script>
-\t<script type="application/ld+json">
+${adsScript}\t<script type="application/ld+json">
 ${schemaJson}
 \t</script>
 </head>
@@ -728,7 +877,7 @@ ${schemaJson}
 <body class="flex flex-col min-h-screen fp-ready">
 ${renderHeader(catKey)}
 \t<main class="flex-grow container mx-auto px-4 py-8">
-\t\t<nav class="text-xs text-[#64748b] mb-4 font-mono" aria-label="Breadcrumb">
+\t\t<nav class="text-xs text-[#475569] mb-4 font-mono" aria-label="Breadcrumb">
 \t\t\t<a href="/" class="hover:text-[#00234f]">Home</a>
 \t\t\t<span class="mx-2">/</span>
 \t\t\t<a href="/category/all" class="hover:text-[#00234f]">Categories</a>
@@ -738,7 +887,7 @@ ${renderHeader(catKey)}
 
 \t\t<div class="bg-white rounded-xl border border-[#e2e8f0] p-6 md:p-8 mb-8">
 \t\t\t<h1 class="text-2xl md:text-3xl font-bold text-[#00234f] uppercase tracking-widest mb-4 font-liberation">${escapeHtml(meta.heading)}</h1>
-\t\t\t<div class="space-y-3 text-xs md:text-sm text-[#64748b] leading-relaxed">
+\t\t\t<div class="space-y-3 text-xs md:text-sm text-[#475569] leading-relaxed">
 ${meta.intro.map((p) => `\t\t\t\t<p>${escapeHtml(p)}</p>`).join('\n')}
 \t\t\t</div>
 \t\t</div>
@@ -749,7 +898,7 @@ ${meta.intro.map((p) => `\t\t\t\t<p>${escapeHtml(p)}</p>`).join('\n')}
 ${categoryTabsHtml}
 \t\t\t</div>
 \t\t\t<div class="flex items-center gap-3 w-full lg:w-auto justify-end">
-\t\t\t\t<label for="category-filter" class="text-[#64748b] font-mono text-xs uppercase tracking-widest shrink-0">Quick Jump:</label>
+\t\t\t\t<label for="category-filter" class="text-[#475569] font-mono text-xs uppercase tracking-widest shrink-0">Quick Jump:</label>
 \t\t\t\t<select id="category-filter" title="Filter games by category"
 \t\t\t\t\tclass="bg-[#c4e2f5] border border-[#cbd5e1] text-[#00234f] text-xs rounded px-3 py-2 outline-none focus:border-[#48d1cc] font-mono cursor-pointer uppercase">
 ${selectOptionsHtml}
@@ -764,31 +913,31 @@ ${sectionsHtml}
 ${otherCategoriesHtml}
 \t</main>
 
-\t<!-- Category Guides Section for SEO & Editorial Value -->
+\t<!-- Category Guides Section for Editorial Value -->
 \t<section class="bg-[#f0f4f8] border-t border-[#e2e8f0] py-16">
 \t\t<div class="container mx-auto px-4 max-w-5xl">
-\t\t\t<h2 class="text-xl font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-4 text-center">FreshPlay Arcade Genre Guide &amp; Player Resources</h2>
-\t\t\t<p class="text-[#64748b] text-sm text-center max-w-2xl mx-auto mb-10 leading-relaxed">Every game on FreshPlay Arcade is engineered for instant browser execution with zero downloads. Learn how our genres are structured and explore our strategy articles below.</p>
+\t\t\t<h2 class="text-xl font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-4 text-center">FreshPlay Arcade Genre Guides &amp; Player Resources</h2>
+\t\t\t<p class="text-[#475569] text-sm text-center max-w-2xl mx-auto mb-10 leading-relaxed">Every game on MyTopScore is engineered for instant browser execution with zero downloads. Dive deeper into mechanics and high-score tactics with our editorial guides.</p>
 \t\t\t<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
 \t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 \t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-3 border-l-2 border-[#48d1cc] pl-3">Puzzle &amp; Brain Games</h3>
-\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed mb-3">Our puzzle games challenge your logic, spatial reasoning, and pattern recognition. From color-sorting challenges like <a href="/game/chroma-sort" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Chroma Sort</a> to sliding block puzzles like <a href="/game/block-unblock" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Block Unblock</a> and hexagonal number merges in <a href="/game/hexa-merge" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Hexa Merge</a>, every level is handcrafted.</p>
-\t\t\t\t\t<a href="/blog/puzzle-games-that-challenge-your-brain" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">Read Guide: Puzzle Games That Challenge Your Brain →</a>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed mb-3">Our puzzle games challenge your logic, spatial reasoning, and pattern recognition. From color-sorting challenges like <a href="/game/chroma-sort" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Chroma Sort</a> to sliding block puzzles like <a href="/game/block-unblock" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Block Unblock</a> and hexagonal number merges in <a href="/game/hexa-merge" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Hexa Merge</a>, every level is handcrafted.</p>
+\t\t\t\t\t<a href="/blog/chroma-sort-algorithmic-solving-guide" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">Read Guide: Chroma Sort Algorithmic Solving Guide →</a>
 \t\t\t\t</div>
 \t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 \t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-3 border-l-2 border-[#48d1cc] pl-3">Action &amp; Reflex Games</h3>
-\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed mb-3">Test your reaction speed with 60 FPS arcade action. Slice glowing geometric waves in <a href="/game/neon-blade-dash" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Neon Blade Dash</a>, deflect dual-color lasers in <a href="/game/orbit-striker" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Orbit Striker</a>, or navigate collapsing walls in <a href="/game/hyper-hexagon" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Hyper Hexagon</a>.</p>
-\t\t\t\t\t<a href="/blog/best-action-games-for-quick-sessions" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">Read Guide: Best Action Games for Quick Sessions →</a>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed mb-3">Test your reaction speed with 60 FPS arcade action. Slice glowing geometric waves in <a href="/game/neon-blade-dash" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Neon Blade Dash</a>, deflect dual-color lasers in <a href="/game/orbit-striker" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Orbit Striker</a>, or navigate collapsing walls in <a href="/game/hyper-hexagon" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Hyper Hexagon</a>.</p>
+\t\t\t\t\t<a href="/blog/tips-to-master-neon-blade-dash" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">Read Guide: 5 Tips to Master Neon Blade Dash →</a>
 \t\t\t\t</div>
 \t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 \t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-3 border-l-2 border-[#48d1cc] pl-3">Survival &amp; Endless Runners</h3>
-\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed mb-3">Push your endurance in <a href="/game/deep-dive" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Deep Dive</a> and <a href="/game/space-scavenger" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Space Scavenger</a>, or race across procedural cyberpunk tracks in <a href="/game/neon-rider" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Neon Rider</a> and <a href="/game/rooftop-cyber-punk" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Rooftop Cyber Punk</a>.</p>
-\t\t\t\t\t<a href="/blog/survival-games-strategy-guide" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">Read Guide: Survival Games Strategy Guide →</a>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed mb-3">Push your endurance in <a href="/game/deep-dive" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Deep Dive</a> and <a href="/game/space-scavenger" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Space Scavenger</a>, or race across procedural cyberpunk tracks in <a href="/game/neon-rider" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Neon Rider</a> and <a href="/game/rooftop-cyber-punk" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Rooftop Cyber Punk</a>.</p>
+\t\t\t\t\t<a href="/blog/survival-games-strategy-guide" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">Read Guide: Survival Games Strategy Guide →</a>
 \t\t\t\t</div>
 \t\t\t\t<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 \t\t\t\t\t<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-3 border-l-2 border-[#48d1cc] pl-3">Physics, Strategy &amp; Idle Games</h3>
-\t\t\t\t\t<p class="text-[#64748b] text-xs leading-relaxed mb-3">Master momentum in <a href="/game/sling-drift" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Sling Drift</a> and <a href="/game/cannon-basketball" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Cannon Basketball</a>, or build automated empires in <a href="/game/clicker-miner" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Clicker Miner</a> and <a href="/game/idle-arcade-tycoon" class="text-[#00234f] font-bold hover:text-[#48d1cc] underline">Idle Arcade Tycoon</a>.</p>
-\t\t\t\t\t<a href="/blog/idle-games-explained" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">Read Guide: Idle Games Explained →</a>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed mb-3">Master momentum in <a href="/game/sling-drift" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Sling Drift</a> and <a href="/game/cannon-basketball" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Cannon Basketball</a>, or optimize wave layouts in <a href="/game/tower-defense-minimal" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Tower Defense Minimal</a> and <a href="/game/clicker-miner" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Clicker Miner</a>.</p>
+\t\t\t\t\t<a href="/blog/tower-defense-minimal-wave-economy-guide" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">Read Guide: Tower Defense Minimal Wave Economy →</a>
 \t\t\t\t</div>
 \t\t\t</div>
 \t\t</div>
@@ -807,13 +956,13 @@ function generateCategoryPages() {
     fs.mkdirSync(categoryDir, { recursive: true });
   }
   for (const catKey of Object.keys(CATEGORY_META)) {
-    const html = buildCategoryPageHtml(catKey);
+    const html = buildCategoryPageHtml(catKey, { isFallbackExplore: false });
     fs.writeFileSync(path.join(categoryDir, `${catKey}.html`), html, 'utf8');
   }
-  // Also keep /explore.html identical to /category/all.html for fallback
+  // /explore.html is a non-indexed fallback shell (canonical is /category/all) — no AdSense!
   fs.writeFileSync(
     path.join(ROOT, 'explore.html'),
-    buildCategoryPageHtml('all'),
+    buildCategoryPageHtml('all', { isFallbackExplore: true }),
     'utf8'
   );
 }
@@ -844,7 +993,31 @@ function updateGamePages() {
       renderHeader(catSlug)
     );
 
-    // 3. Extract FAQs from the page to build FAQPage JSON-LD alongside VideoGame + BreadcrumbList
+    // 3. Add id="game-player-frame" to player frame for fullscreen toggle
+    html = html.replace(
+      /<div (?:id="game-player-frame" )?class="relative aspect-video bg-\[#0a0a0a\] rounded-lg overflow-hidden border border-\[#1a1a2e\]">/,
+      '<div id="game-player-frame" class="relative aspect-video bg-[#0a0a0a] rounded-lg overflow-hidden border border-[#1a1a2e]">'
+    );
+
+    // 4. Replace fabricated rating subtitle & fake play count badges with authentic controls + Fullscreen button
+    if (gameObj) {
+      const controlsLabel = getControlsLabel(gameObj);
+      html = html.replace(
+        /<p class="text-xs text-\[#(?:48d1cc|0e7490)\] font-mono mt-1 uppercase tracking-widest font-bold">By FreshPlay Studios[\s\S]*?<\/p>/,
+        `<p class="text-xs text-[#0e7490] font-mono mt-1 uppercase tracking-widest font-bold">By FreshPlay Studios · ${escapeHtml(gameObj.category)} Category · HTML5 / Phaser</p>`
+      );
+
+      html = html.replace(
+        /<div class="flex items-center gap-2(?: flex-wrap)?">\s*<span class="bg-\[#c4e2f5\][\s\S]*?<\/div>/,
+        `<div class="flex items-center gap-2 flex-wrap">
+\t\t\t\t\t\t\t<span class="bg-[#c4e2f5] text-[#00234f] text-xs font-mono font-bold px-3 py-1.5 rounded">${escapeHtml(controlsLabel)}</span>
+\t\t\t\t\t\t\t<span class="bg-[#e2e8f0] text-[#00234f] text-xs font-mono px-3 py-1.5 rounded">60 FPS · Free</span>
+\t\t\t\t\t\t\t<button id="fullscreen-game-btn" type="button" class="bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] text-xs font-mono font-bold px-3 py-1.5 rounded transition-colors cursor-pointer" aria-label="Toggle Fullscreen">Fullscreen</button>
+\t\t\t\t\t\t</div>`
+      );
+    }
+
+    // 5. Build clean VideoGame + FAQPage JSON-LD WITHOUT fabricated aggregateRating
     const faqMatches = [
       ...html.matchAll(
         /<h3 class="font-bold text-\[#00234f\] mb-1\.5 text-sm">([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g
@@ -865,7 +1038,7 @@ function updateGamePages() {
           author: {
             '@type': 'Organization',
             name: 'FreshPlay Studios',
-            url: 'https://mytopscore.com/',
+            url: 'https://mytopscore.com/about',
           },
           publisher: {
             '@type': 'Organization',
@@ -874,13 +1047,6 @@ function updateGamePages() {
           },
           url: `https://mytopscore.com/game/${gameObj.id}`,
           image: `https://mytopscore.com${gameObj.thumbnail_url}`,
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: String(gameObj.rating || '4.8'),
-            bestRating: '5',
-            worstRating: '1',
-            ratingCount: '1250',
-          },
           offers: {
             '@type': 'Offer',
             price: '0',
@@ -908,36 +1074,41 @@ function updateGamePages() {
       );
     }
 
-    // 4. Add Related Strategy Guides section before footer if not already present
+    // 6. Dynamically match 3 related articles for THIS specific game
+    const matchedGuides = getRelatedArticlesForGame(gameObj);
     const relatedGuidesHtml = `\t\t<!-- Related Editorial Guides -->
 \t\t<section class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] p-8 mb-12">
 \t\t\t<div class="flex items-center justify-between mb-6">
-\t\t\t\t<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-3 border-[#48d1cc] pl-4">Related Gaming Guides &amp; Articles</h2>
-\t\t\t\t<a href="/blog" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">All Guides →</a>
+\t\t\t\t<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-4">Related Gaming Guides &amp; Articles</h2>
+\t\t\t\t<a href="/blog" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">All ${articles.length} Guides →</a>
 \t\t\t</div>
 \t\t\t<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-${articles
-  .slice(0, 3)
+${matchedGuides
   .map(
-    (a) => `\t\t\t\t<a href="/blog/${a.id}" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group">
-\t\t\t\t\t<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">${escapeHtml(a.category)} · ${a.date}</span>
-\t\t\t\t\t<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#48d1cc] transition-colors">${escapeHtml(a.title)}</h3>
-\t\t\t\t\t<p class="text-[11px] text-[#64748b] line-clamp-2 leading-relaxed">${escapeHtml(a.excerpt)}</p>
+    (a) => `\t\t\t\t<a href="/blog/${a.id}" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group flex flex-col">
+\t\t\t\t\t<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">${escapeHtml(a.category)} · ${a.date} · ${escapeHtml(a.read_time || '6 min read')}</span>
+\t\t\t\t\t<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">${escapeHtml(a.title)}</h3>
+\t\t\t\t\t<p class="text-[11px] text-[#475569] line-clamp-2 leading-relaxed flex-1">${escapeHtml(a.excerpt)}</p>
+\t\t\t\t\t<span class="text-[10px] font-mono text-[#64748b] mt-3">By ${escapeHtml(a.author)}</span>
 \t\t\t\t</a>`
   )
   .join('\n')}
 \t\t\t</div>
-\t\t</section>
-\t</div>`;
+\t\t</section>`;
 
-    if (!html.includes('Related Gaming Guides &amp; Articles')) {
+    if (/<!-- Related Editorial Guides -->[\s\S]*?<\/section>/.test(html)) {
+      html = html.replace(
+        /\t*<!-- Related Editorial Guides -->[\s\S]*?<\/section>/,
+        relatedGuidesHtml
+      );
+    } else {
       html = html.replace(
         /<\/section>\s*<\/div>\s*(?:<!-- HTML Sitemap Footer -->\s*)?<footer/,
-        `</section>\n${relatedGuidesHtml}\n\n\t<!-- HTML Sitemap Footer -->\n\t<footer`
+        `</section>\n${relatedGuidesHtml}\n\t</div>\n\n\t<!-- HTML Sitemap Footer -->\n\t<footer`
       );
     }
 
-    // 5. Replace footer with clean unified footer and ensure main.js is loaded
+    // 7. Replace footer with clean unified footer and ensure main.js is loaded
     html = html.replace(/<footer[\s\S]*?<\/footer>/, renderFooter());
 
     if (!html.includes('/assets/js/main.js')) {
@@ -952,92 +1123,469 @@ ${articles
 }
 
 // ==========================================
-// 4. ENHANCE /blog.html, /article.html, AND ALL 10 /blog/*.html PAGES
+// 4. GENERATE ALL 16 /blog/*.html, /blog.html, AND CLEAN /article.html
 // ==========================================
-function updateBlogPages() {
-  // Update /blog/*.html
-  const blogDir = path.join(ROOT, 'blog');
-  const files = fs.readdirSync(blogDir).filter((f) => f.endsWith('.html'));
+function buildArticlePageHtml(article) {
+  const canonicalUrl = `https://mytopscore.com/blog/${article.id}`;
+  const authorName = article.author || 'Jashanjit Singh';
+  const authorRole = article.author_role || 'Editorial Team, FreshPlay Studios';
+  const authorBio =
+    AUTHOR_BIOS[authorName] ||
+    'Writer and game designer at FreshPlay Studios covering HTML5 browser game mechanics, performance engineering, and player strategy.';
+  const readTime = article.read_time || '6 min read';
 
-  const featuredGamesSlice = games.slice(0, 6);
-  const featuredGamesBlock = `\t\t<!-- Featured Playable Games Section -->
+  const takeawaysHtml =
+    Array.isArray(article.key_takeaways) && article.key_takeaways.length > 0
+      ? `\t\t\t\t\t<!-- Key Takeaways Callout -->
+\t\t\t\t\t<div class="bg-[#f0f4f8] border-l-4 border-[#48d1cc] rounded-r-lg p-5 mb-8">
+\t\t\t\t\t\t<h2 class="text-xs font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-3">Key Takeaways</h2>
+\t\t\t\t\t\t<ul class="space-y-2 text-xs md:text-sm text-[#334155] list-disc pl-5 leading-relaxed">
+${article.key_takeaways.map((t) => `\t\t\t\t\t\t\t<li>${escapeHtml(t)}</li>`).join('\n')}
+\t\t\t\t\t\t</ul>
+\t\t\t\t\t</div>`
+      : '';
+
+  const relatedGameObjs = (Array.isArray(article.related_games) ? article.related_games : [])
+    .map((gid) => games.find((g) => g.id === gid))
+    .filter(Boolean);
+  const featuredGamesList =
+    relatedGameObjs.length > 0 ? relatedGameObjs.slice(0, 6) : getEditorPicks().slice(0, 4);
+
+  const featuredGamesHtml = featuredGamesList
+    .map(
+      (g) => `\t\t\t\t\t<a href="/game/${g.id}" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] hover:shadow-md transition-all group">
+\t\t\t\t\t\t<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
+\t\t\t\t\t\t\t<img src="${g.thumbnail_url}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
+\t\t\t\t\t\t</div>
+\t\t\t\t\t\t<div class="p-3">
+\t\t\t\t\t\t\t<h3 class="text-xs font-bold text-[#00234f] uppercase truncate group-hover:text-[#0e7490]">${escapeHtml(g.title)}</h3>
+\t\t\t\t\t\t\t<span class="text-[10px] font-mono text-[#64748b] uppercase">${escapeHtml(g.category)} · Play Free</span>
+\t\t\t\t\t\t</div>
+\t\t\t\t\t</a>`
+    )
+    .join('\n');
+
+  const moreArticles = getRelatedArticlesForArticle(article);
+  const moreArticlesHtml = moreArticles
+    .map(
+      (a) => `\t\t\t\t\t<a href="/blog/${a.id}" class="group bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
+\t\t\t\t\t\t<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
+\t\t\t\t\t\t\t<img src="${a.thumbnail}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+\t\t\t\t\t\t</div>
+\t\t\t\t\t\t<div class="p-4 flex-1 flex flex-col">
+\t\t\t\t\t\t\t<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">${escapeHtml(a.category)} · ${a.date}</span>
+\t\t\t\t\t\t\t<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">${escapeHtml(a.title)}</h3>
+\t\t\t\t\t\t\t<span class="text-[10px] font-mono text-[#64748b] mt-auto">By ${escapeHtml(a.author)} · ${escapeHtml(a.read_time || '6 min read')}</span>
+\t\t\t\t\t\t</div>
+\t\t\t\t\t</a>`
+    )
+    .join('\n');
+
+  const schemaJson = JSON.stringify(
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: article.title,
+      description: article.excerpt,
+      author: {
+        '@type': 'Person',
+        name: authorName,
+        jobTitle: authorRole,
+        url: 'https://mytopscore.com/about',
+      },
+      publisher: {
+        '@type': 'Organization',
+        name: 'FreshPlay Studios',
+        url: 'https://mytopscore.com/',
+        logo: {
+          '@type': 'ImageObject',
+          url: 'https://mytopscore.com/assets/images/logo.png',
+        },
+      },
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalUrl,
+      },
+      datePublished: article.date,
+      dateModified: article.date,
+      image: `https://mytopscore.com${article.thumbnail}`,
+    },
+    null,
+    2
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+
+<head>
+\t<meta charset="UTF-8">
+\t<meta name="viewport" content="width=device-width, initial-scale=1.0">
+\t<title>${escapeHtml(article.title)} — FreshPlay Arcade Blog | MyTopScore</title>
+\t<meta name="description" content="${escapeHtml(article.excerpt)}">
+\t<link rel="canonical" href="${canonicalUrl}">
+\t<meta property="og:title" content="${escapeHtml(article.title)} — FreshPlay Arcade">
+\t<meta property="og:description" content="${escapeHtml(article.excerpt)}">
+\t<meta property="og:type" content="article">
+\t<meta property="og:url" content="${canonicalUrl}">
+\t<meta property="og:image" content="https://mytopscore.com${article.thumbnail}">
+\t<meta name="twitter:card" content="summary_large_image">
+\t<meta name="twitter:title" content="${escapeHtml(article.title)}">
+\t<meta name="twitter:description" content="${escapeHtml(article.excerpt)}">
+\t<meta name="twitter:image" content="https://mytopscore.com${article.thumbnail}">
+\t<link rel="preconnect" href="https://cdn.tailwindcss.com">
+\t<link rel="preconnect" href="https://pagead2.googlesyndication.com">
+\t<link rel="stylesheet" href="/assets/css/style.css">
+\t<script src="https://cdn.tailwindcss.com"></script>
+\t<link rel="icon" href="/assets/images/logo.png" type="image/png">
+\t<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717" crossorigin="anonymous"></script>
+\t<script type="application/ld+json">
+${schemaJson}
+\t</script>
+\t<style>
+\t\t.prose-article h3 {
+\t\t\tfont-size: 1.15rem;
+\t\t\tfont-weight: 700;
+\t\t\tcolor: #00234f;
+\t\t\ttext-transform: uppercase;
+\t\t\tletter-spacing: 0.04em;
+\t\t\tmargin-top: 2rem;
+\t\t\tmargin-bottom: 0.75rem;
+\t\t\tpadding-left: 0.85rem;
+\t\t\tborder-left: 3px solid #48d1cc;
+\t\t}
+\t\t.prose-article p {
+\t\t\tmargin-bottom: 1.15rem;
+\t\t\tline-height: 1.85;
+\t\t\tcolor: #334155;
+\t\t}
+\t\t.prose-article a {
+\t\t\tcolor: #00234f;
+\t\t\tfont-weight: 700;
+\t\t\ttext-decoration: underline;
+\t\t\ttext-decoration-color: #48d1cc;
+\t\t\ttext-underline-offset: 3px;
+\t\t}
+\t\t.prose-article a:hover {
+\t\t\tcolor: #0e7490;
+\t\t}
+\t\t.prose-article ul, .prose-article ol {
+\t\t\tpadding-left: 1.5rem;
+\t\t\tmargin-bottom: 1.25rem;
+\t\t\tcolor: #334155;
+\t\t}
+\t\t.prose-article ul { list-style: disc; }
+\t\t.prose-article ol { list-style: decimal; }
+\t\t.prose-article li {
+\t\t\tmargin-bottom: 0.5rem;
+\t\t\tline-height: 1.75;
+\t\t}
+\t\t.prose-article code {
+\t\t\tbackground: #f0f4f8;
+\t\t\tcolor: #00234f;
+\t\t\tpadding: 0.1rem 0.35rem;
+\t\t\tborder-radius: 0.25rem;
+\t\t\tfont-size: 0.85em;
+\t\t}
+\t\t.prose-article table {
+\t\t\twidth: 100%;
+\t\t\tborder-collapse: collapse;
+\t\t\tmargin: 1.5rem 0;
+\t\t\tfont-size: 0.85rem;
+\t\t\tborder: 1px solid #cbd5e1;
+\t\t}
+\t\t.prose-article th {
+\t\t\tbackground: #00234f;
+\t\t\tcolor: #c4e2f5;
+\t\t\ttext-align: left;
+\t\t\tpadding: 0.65rem 0.85rem;
+\t\t\tfont-weight: 700;
+\t\t\ttext-transform: uppercase;
+\t\t\tfont-size: 0.75rem;
+\t\t\tletter-spacing: 0.05em;
+\t\t}
+\t\t.prose-article td {
+\t\t\tpadding: 0.65rem 0.85rem;
+\t\t\tborder-top: 1px solid #e2e8f0;
+\t\t\tcolor: #334155;
+\t\t}
+\t\t.prose-article tr:nth-child(even) td {
+\t\t\tbackground: #f8fafc;
+\t\t}
+\t</style>
+</head>
+
+<body class="flex flex-col min-h-screen fp-ready">
+${renderHeader('blog')}
+\t<main class="flex-grow">
+\t\t<!-- Breadcrumb -->
+\t\t<div class="bg-[#f0f4f8] border-b border-[#e2e8f0]">
+\t\t\t<div class="container mx-auto px-4 max-w-4xl py-3">
+\t\t\t\t<nav class="text-[11px] font-mono uppercase tracking-widest text-[#64748b]" aria-label="Breadcrumb">
+\t\t\t\t\t<a href="/" class="hover:text-[#00234f]">Home</a>
+\t\t\t\t\t<span class="mx-2">›</span>
+\t\t\t\t\t<a href="/blog" class="hover:text-[#00234f]">Blog</a>
+\t\t\t\t\t<span class="mx-2">›</span>
+\t\t\t\t\t<span class="text-[#00234f] font-bold">${escapeHtml(article.title)}</span>
+\t\t\t\t</nav>
+\t\t\t</div>
+\t\t</div>
+
+\t\t<!-- Main Reading Surface -->
+\t\t<article class="py-10">
+\t\t\t<div class="container mx-auto px-4 max-w-4xl">
+\t\t\t\t<div class="bg-white rounded-xl border border-[#e2e8f0] p-6 md:p-10 shadow-sm">
+\t\t\t\t\t<!-- Article Header -->
+\t\t\t\t\t<header class="mb-8 border-b border-[#e2e8f0] pb-6">
+\t\t\t\t\t\t<div class="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-widest mb-3">
+\t\t\t\t\t\t\t<span class="bg-[#00234f] text-[#c4e2f5] font-bold px-2.5 py-1 rounded">${escapeHtml(article.category)}</span>
+\t\t\t\t\t\t\t<time datetime="${article.date}" class="text-[#64748b]">Published ${article.date}</time>
+\t\t\t\t\t\t\t<span class="text-[#94a3b8]">·</span>
+\t\t\t\t\t\t\t<span class="text-[#0e7490] font-bold">${escapeHtml(readTime)}</span>
+\t\t\t\t\t\t</div>
+\t\t\t\t\t\t<h1 class="text-2xl md:text-4xl font-bold text-[#00234f] uppercase tracking-wide font-liberation leading-tight mb-4">${escapeHtml(article.title)}</h1>
+\t\t\t\t\t\t<p class="text-sm text-[#475569] leading-relaxed mb-4">${escapeHtml(article.excerpt)}</p>
+\t\t\t\t\t\t<div class="flex items-center gap-3 text-xs font-mono text-[#475569]">
+\t\t\t\t\t\t\t<span class="w-8 h-8 rounded-full bg-[#00234f] text-[#48d1cc] font-bold flex items-center justify-center text-[11px]">${escapeHtml(getInitials(authorName))}</span>
+\t\t\t\t\t\t\t<div>
+\t\t\t\t\t\t\t\t<div class="font-bold text-[#00234f]">By ${escapeHtml(authorName)}</div>
+\t\t\t\t\t\t\t\t<div class="text-[10px] text-[#64748b] uppercase tracking-wider">${escapeHtml(authorRole)}</div>
+\t\t\t\t\t\t\t</div>
+\t\t\t\t\t\t</div>
+\t\t\t\t\t</header>
+
+\t\t\t\t\t<!-- Article Hero Image -->
+\t\t\t\t\t<div class="aspect-video bg-[#c4e2f5] rounded-lg overflow-hidden mb-8 border border-[#e2e8f0]">
+\t\t\t\t\t\t<img src="${article.thumbnail}" alt="${escapeHtml(article.title)}" class="w-full h-full object-cover">
+\t\t\t\t\t</div>
+
+${takeawaysHtml}
+
+\t\t\t\t\t<!-- Article Body -->
+\t\t\t\t\t<div class="prose-article text-sm md:text-[15px] leading-relaxed">
+\t\t\t\t\t\t${article.content}
+\t\t\t\t\t</div>
+
+\t\t\t\t\t<!-- Author Bio Box -->
+\t\t\t\t\t<div class="mt-10 pt-8 border-t border-[#e2e8f0]">
+\t\t\t\t\t\t<div class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] p-5 flex flex-col sm:flex-row items-start gap-4">
+\t\t\t\t\t\t\t<div class="w-12 h-12 rounded-full bg-[#00234f] text-[#48d1cc] font-bold flex items-center justify-center font-mono text-sm shrink-0">${escapeHtml(getInitials(authorName))}</div>
+\t\t\t\t\t\t\t<div>
+\t\t\t\t\t\t\t\t<div class="flex flex-wrap items-center gap-2 mb-1">
+\t\t\t\t\t\t\t\t\t<h2 class="text-sm font-bold text-[#00234f] uppercase font-liberation">${escapeHtml(authorName)}</h2>
+\t\t\t\t\t\t\t\t\t<span class="text-[10px] font-mono text-[#0e7490] uppercase font-bold">· ${escapeHtml(authorRole)}</span>
+\t\t\t\t\t\t\t\t</div>
+\t\t\t\t\t\t\t\t<p class="text-xs text-[#475569] leading-relaxed mb-2">${escapeHtml(authorBio)}</p>
+\t\t\t\t\t\t\t\t<a href="/about" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-wider">Meet the FreshPlay Editorial Team →</a>
+\t\t\t\t\t\t\t</div>
+\t\t\t\t\t\t</div>
+\t\t\t\t\t</div>
+
+\t\t\t\t\t<!-- Article Footer Nav -->
+\t\t\t\t\t<div class="border-t border-[#e2e8f0] mt-8 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+\t\t\t\t\t\t<a href="/blog" class="text-xs font-bold text-[#00234f] uppercase tracking-widest font-liberation hover:text-[#0e7490] transition-colors">← Back to All ${articles.length} Guides</a>
+\t\t\t\t\t\t<a href="/category/all" class="text-xs font-bold text-[#00234f] uppercase tracking-widest font-liberation hover:text-[#0e7490] transition-colors">Explore All ${games.length} Games →</a>
+\t\t\t\t\t</div>
+\t\t\t\t</div>
+
+\t\t\t\t<!-- Single Non-Intrusive Ad Slot Below Full Article -->
+\t\t\t\t<div class="flex justify-center w-full mt-8">
+\t\t\t\t\t<div class="ad-slot ad-leaderboard w-full max-w-3xl" aria-label="Advertisement">
+\t\t\t\t\t\t<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7922397649195717"
+\t\t\t\t\t\t\tdata-ad-slot="3136452347" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+\t\t\t\t\t\t<script>
+\t\t\t\t\t\t\t(adsbygoogle = window.adsbygoogle || []).push({});
+\t\t\t\t\t\t</script>
+\t\t\t\t\t</div>
+\t\t\t\t</div>
+\t\t\t</div>
+\t\t</article>
+
+\t\t<!-- Games Featured in This Guide -->
 \t\t<section class="bg-white border-t border-[#e2e8f0] py-12">
 \t\t\t<div class="container mx-auto px-4 max-w-5xl">
 \t\t\t\t<div class="flex items-center justify-between mb-6">
-\t\t\t\t\t<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-3">Play Featured Games Mentioned in Our Guides</h2>
-\t\t\t\t\t<a href="/category/all" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">View All 20 Games →</a>
+\t\t\t\t\t<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-3">Games Featured in This Guide</h2>
+\t\t\t\t\t<a href="/category/all" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">View All ${games.length} Games →</a>
 \t\t\t\t</div>
-\t\t\t\t<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-${featuredGamesSlice
-  .map(
-    (g) => `\t\t\t\t\t<a href="/game/${g.id}" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] transition-all group">
-\t\t\t\t\t\t<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-\t\t\t\t\t\t\t<img src="${g.thumbnail_url}" alt="${escapeHtml(g.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
-\t\t\t\t\t\t</div>
-\t\t\t\t\t\t<div class="p-2.5">
-\t\t\t\t\t\t\t<h3 class="text-[11px] font-bold text-[#00234f] uppercase truncate group-hover:text-[#48d1cc]">${escapeHtml(g.title)}</h3>
-\t\t\t\t\t\t\t<span class="text-[9px] font-mono text-[#64748b] uppercase">${escapeHtml(g.category)}</span>
-\t\t\t\t\t\t</div>
-\t\t\t\t\t</a>`
-  )
-  .join('\n')}
+\t\t\t\t<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${Math.min(Math.max(featuredGamesList.length, 3), 4)} gap-4">
+${featuredGamesHtml}
 \t\t\t\t</div>
 \t\t\t</div>
-\t\t</section>`;
+\t\t</section>
 
-  for (const file of files) {
-    const filePath = path.join(blogDir, file);
-    let html = fs.readFileSync(filePath, 'utf8');
+\t\t<!-- More Articles -->
+\t\t<section class="bg-[#f0f4f8] border-t border-[#e2e8f0] py-12">
+\t\t\t<div class="container mx-auto px-4 max-w-5xl">
+\t\t\t\t<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-8 text-center">More Guides &amp; Articles</h2>
+\t\t\t\t<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+${moreArticlesHtml}
+\t\t\t\t</div>
+\t\t\t</div>
+\t\t</section>
+\t</main>
+${renderFooter()}
+\t<script src="/assets/js/main.js" defer></script>
+</body>
 
-    html = html.replace(
-      /<body class="flex flex-col min-h-screen(?:\s+fp-ready)?">/,
-      '<body class="flex flex-col min-h-screen fp-ready">'
-    );
+</html>
+`;
+}
 
-    html = html.replace(
-      /<header class="bg-\[#00234f\][\s\S]*?<\/header>(?:\s*<div id="mobile-menu-backdrop"[\s\S]*?<\/nav>)?/,
-      renderHeader('blog')
-    );
-
-    if (!html.includes('Play Featured Games Mentioned in Our Guides')) {
-      html = html.replace(
-        /<\/main>/,
-        `${featuredGamesBlock}\n\t</main>`
-      );
-    }
-
-    html = html.replace(/<footer[\s\S]*?<\/footer>/, renderFooter());
-
-    if (!html.includes('/assets/js/main.js')) {
-      html = html.replace(
-        /<\/body>/,
-        `\t<script src="/assets/js/main.js" defer></script>\n</body>`
-      );
-    }
-
-    fs.writeFileSync(filePath, html, 'utf8');
+function buildBlogIndexHtml() {
+  const categoryOrder = ['Guide', 'Tips', 'Technology', 'Roundup', 'Industry'];
+  const counts = {};
+  for (const a of sortedArticles) {
+    counts[a.category] = (counts[a.category] || 0) + 1;
   }
 
-  // Update /blog.html
-  let blogHtml = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8');
-  blogHtml = blogHtml.replace(
-    /<body class="flex flex-col min-h-screen(?:\s+fp-ready)?">/,
-    '<body class="flex flex-col min-h-screen fp-ready">'
-  );
-  blogHtml = blogHtml.replace(
-    /<header class="bg-\[#00234f\][\s\S]*?<\/header>(?:\s*<div id="mobile-menu-backdrop"[\s\S]*?<\/nav>)?/,
-    renderHeader('blog')
-  );
-  blogHtml = blogHtml.replace(/<footer[\s\S]*?<\/footer>/, renderFooter());
-  // Replace inline articles fetch script with main.js so static articles stay intact
-  blogHtml = blogHtml.replace(
-    /<script>\s*document\.addEventListener\('DOMContentLoaded'[\s\S]*?<\/script>/,
-    '\t<script src="/assets/js/main.js" defer></script>'
-  );
-  fs.writeFileSync(path.join(ROOT, 'blog.html'), blogHtml, 'utf8');
+  const filterButtonsHtml = [
+    `\t\t\t\t<button type="button" data-filter="all" aria-pressed="true" class="blog-filter-btn bg-[#00234f] text-[#c4e2f5] border border-[#00234f] px-3.5 py-2 rounded text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer">All Guides (${sortedArticles.length})</button>`,
+    ...categoryOrder
+      .filter((cat) => counts[cat])
+      .map(
+        (cat) =>
+          `\t\t\t\t<button type="button" data-filter="${slugify(cat)}" aria-pressed="false" class="blog-filter-btn bg-white text-[#00234f] border border-[#cbd5e1] hover:border-[#48d1cc] px-3.5 py-2 rounded text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer">${escapeHtml(cat)} (${counts[cat]})</button>`
+      ),
+  ].join('\n');
 
-  // Update /article.html
+  const cardsHtml = sortedArticles
+    .map(
+      (a) => `\t\t\t<a href="/blog/${a.id}" data-category="${slugify(a.category)}" class="blog-card group bg-white rounded-xl border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
+\t\t\t\t<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
+\t\t\t\t\t<img src="${a.thumbnail}" alt="${escapeHtml(a.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+\t\t\t\t</div>
+\t\t\t\t<div class="p-6 flex-1 flex flex-col">
+\t\t\t\t\t<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">${escapeHtml(a.category)} · ${a.date} · ${escapeHtml(a.read_time || '6 min read')}</span>
+\t\t\t\t\t<h2 class="text-base font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2.5 group-hover:text-[#0e7490] transition-colors">${escapeHtml(a.title)}</h2>
+\t\t\t\t\t<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">${escapeHtml(a.excerpt)}</p>
+\t\t\t\t\t<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
+\t\t\t\t\t\t<span class="text-[#64748b]">By ${escapeHtml(a.author)}</span>
+\t\t\t\t\t\t<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
+\t\t\t\t\t</div>
+\t\t\t\t</div>
+\t\t\t</a>`
+    )
+    .join('\n');
+
+  const schemaJson = JSON.stringify(
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Blog',
+      name: 'FreshPlay Arcade Gaming Blog & Strategy Guides',
+      url: 'https://mytopscore.com/blog',
+      description:
+        'Original browser game strategy guides, physics breakdowns, puzzle solving algorithms, and HTML5 engineering devlogs authored by FreshPlay Studios.',
+      publisher: {
+        '@type': 'Organization',
+        name: 'FreshPlay Studios',
+        url: 'https://mytopscore.com/about',
+      },
+      blogPost: sortedArticles.map((a) => ({
+        '@type': 'BlogPosting',
+        headline: a.title,
+        url: `https://mytopscore.com/blog/${a.id}`,
+        datePublished: a.date,
+        author: {
+          '@type': 'Person',
+          name: a.author,
+        },
+      })),
+    },
+    null,
+    2
+  );
+
+  return `<!DOCTYPE html>
+<html lang="en">
+
+<head>
+\t<meta charset="UTF-8">
+\t<meta name="viewport" content="width=device-width, initial-scale=1.0">
+\t<title>Gaming Blog, Strategy Guides &amp; HTML5 Devlogs — FreshPlay Arcade | MyTopScore</title>
+\t<meta name="description" content="Read ${sortedArticles.length} original strategy guides, puzzle walkthroughs, physics primers, and Phaser HTML5 engineering devlogs written by the FreshPlay Studios team.">
+\t<link rel="canonical" href="https://mytopscore.com/blog">
+\t<meta property="og:title" content="Gaming Blog &amp; Strategy Guides — FreshPlay Arcade | MyTopScore">
+\t<meta property="og:description" content="${sortedArticles.length} original browser game strategy guides, mechanics breakdowns, and HTML5 devlogs by FreshPlay Studios.">
+\t<meta property="og:type" content="website">
+\t<meta property="og:url" content="https://mytopscore.com/blog">
+\t<meta property="og:image" content="https://mytopscore.com/assets/images/logo.png">
+\t<link rel="preconnect" href="https://cdn.tailwindcss.com">
+\t<link rel="preconnect" href="https://pagead2.googlesyndication.com">
+\t<link rel="stylesheet" href="/assets/css/style.css">
+\t<script src="https://cdn.tailwindcss.com"></script>
+\t<link rel="icon" href="/assets/images/logo.png" type="image/png">
+\t<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717" crossorigin="anonymous"></script>
+\t<script type="application/ld+json">
+${schemaJson}
+\t</script>
+</head>
+
+<body class="flex flex-col min-h-screen fp-ready">
+${renderHeader('blog')}
+\t<main class="flex-grow container mx-auto px-4 py-10 max-w-6xl">
+\t\t<nav class="text-xs text-[#475569] mb-4 font-mono" aria-label="Breadcrumb">
+\t\t\t<a href="/" class="hover:text-[#00234f]">Home</a>
+\t\t\t<span class="mx-2">/</span>
+\t\t\t<span class="text-[#00234f] font-bold">Gaming Blog &amp; Strategy Guides</span>
+\t\t</nav>
+
+\t\t<div class="bg-white rounded-xl border border-[#e2e8f0] p-6 md:p-8 mb-8">
+\t\t\t<span class="text-[11px] font-mono font-bold text-[#0e7490] uppercase tracking-widest">FreshPlay Editorial · ${sortedArticles.length} Original Guides</span>
+\t\t\t<h1 class="text-2xl md:text-4xl font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-3">Gaming Blog, Strategy Guides &amp; HTML5 Devlogs</h1>
+\t\t\t<p class="text-sm text-[#475569] leading-relaxed max-w-3xl">Every guide on MyTopScore is written and playtested directly by the developers and designers at <a href="/about" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">FreshPlay Studios</a>. Explore high-score strategies, puzzle algorithms, trajectory physics, and behind-the-scenes Phaser 3 engineering notes.</p>
+\t\t</div>
+
+\t\t<!-- Interactive Category Filter -->
+\t\t<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white rounded-lg border border-[#e2e8f0] p-4 mb-8">
+\t\t\t<div class="flex flex-wrap gap-2" role="group" aria-label="Filter articles by category">
+${filterButtonsHtml}
+\t\t\t</div>
+\t\t\t<span id="blog-visible-count" class="text-xs font-mono text-[#475569] uppercase tracking-wider shrink-0">Showing ${sortedArticles.length} Guides</span>
+\t\t</div>
+
+\t\t<!-- Articles Grid -->
+\t\t<div id="blog-articles-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+${cardsHtml}
+\t\t</div>
+
+\t\t<!-- Single Ad Slot Below Editorial Grid -->
+\t\t<div class="flex justify-center w-full mt-12">
+\t\t\t<div class="ad-slot ad-leaderboard w-full max-w-3xl" aria-label="Advertisement">
+\t\t\t\t<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7922397649195717"
+\t\t\t\t\tdata-ad-slot="3136452347" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+\t\t\t\t<script>
+\t\t\t\t\t(adsbygoogle = window.adsbygoogle || []).push({});
+\t\t\t\t</script>
+\t\t\t</div>
+\t\t</div>
+\t</main>
+${renderFooter()}
+\t<script src="/assets/js/main.js" defer></script>
+</body>
+
+</html>
+`;
+}
+
+function updateBlogPages() {
+  const blogDir = path.join(ROOT, 'blog');
+  if (!fs.existsSync(blogDir)) {
+    fs.mkdirSync(blogDir, { recursive: true });
+  }
+
+  // Generate ALL 16 /blog/<id>.html pages cleanly from data/articles.json
+  for (const article of articles) {
+    const html = buildArticlePageHtml(article);
+    fs.writeFileSync(path.join(blogDir, `${article.id}.html`), html, 'utf8');
+  }
+
+  // Generate /blog.html
+  fs.writeFileSync(path.join(ROOT, 'blog.html'), buildBlogIndexHtml(), 'utf8');
+
+  // Clean /article.html fallback shell: no AdSense + noindex
   let articleHtml = fs.readFileSync(path.join(ROOT, 'article.html'), 'utf8');
+  articleHtml = stripAdSense(articleHtml);
+  articleHtml = ensureNoindex(articleHtml, 'noindex, follow');
   articleHtml = articleHtml.replace(
     /<body class="flex flex-col min-h-screen(?:\s+fp-ready)?">/,
     '<body class="flex flex-col min-h-screen fp-ready">'
@@ -1060,9 +1608,8 @@ ${featuredGamesSlice
 // 5. UPDATE /contact.html, /about.html, /privacy.html, /terms.html, /404.html, /play.html
 // ==========================================
 function updateTrustAndUtilityPages() {
-  // 5A. /contact.html
+  // 5A. /contact.html (no ads)
   let contactHtml = fs.readFileSync(path.join(ROOT, 'contact.html'), 'utf8');
-  // Add https://api.web3forms.com to connect-src CSP
   contactHtml = contactHtml.replace(
     /connect-src 'self'([^;]*);/,
     (match, rest) =>
@@ -1070,11 +1617,7 @@ function updateTrustAndUtilityPages() {
         ? match
         : `connect-src 'self' https://api.web3forms.com${rest};`
   );
-  // Remove adsbygoogle.js from contact page
-  contactHtml = contactHtml.replace(
-    /\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*><\/script>/g,
-    ''
-  );
+  contactHtml = stripAdSense(contactHtml);
   contactHtml = contactHtml.replace(
     /<body class="flex flex-col min-h-screen[^"]*">/,
     '<body class="flex flex-col min-h-screen bg-[#c4e2f5] fp-ready">'
@@ -1083,7 +1626,6 @@ function updateTrustAndUtilityPages() {
     /<header class="bg-\[#00234f\][\s\S]*?<\/header>(?:\s*<div id="mobile-menu-backdrop"[\s\S]*?<\/nav>)?/,
     renderHeader('contact')
   );
-  // Replace fake address ("123 Arcade Lane, Level 2, Neo City, Cyber State 90210") with authentic digital studio support info
   contactHtml = contactHtml.replace(
     /<h3 class="text-\[#00234f\] font-bold mb-2 font-liberation tracking-widest uppercase">Office<\/h3>[\s\S]*?<\/p>/,
     `<h3 class="text-[#00234f] font-bold mb-2 font-liberation tracking-widest uppercase">Digital Studio &amp; Support Hours</h3>
@@ -1097,12 +1639,9 @@ function updateTrustAndUtilityPages() {
   );
   fs.writeFileSync(path.join(ROOT, 'contact.html'), contactHtml, 'utf8');
 
-  // 5B. /about.html
+  // 5B. /about.html (no ads)
   let aboutHtml = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
-  aboutHtml = aboutHtml.replace(
-    /\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*><\/script>/g,
-    ''
-  );
+  aboutHtml = stripAdSense(aboutHtml);
   aboutHtml = aboutHtml.replace(
     /<body class="flex flex-col min-h-screen[^"]*">/,
     '<body class="flex flex-col min-h-screen fp-ready">'
@@ -1120,12 +1659,9 @@ function updateTrustAndUtilityPages() {
   }
   fs.writeFileSync(path.join(ROOT, 'about.html'), aboutHtml, 'utf8');
 
-  // 5C. /privacy.html
+  // 5C. /privacy.html (no ads)
   let privacyHtml = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
-  privacyHtml = privacyHtml.replace(
-    /\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*><\/script>/g,
-    ''
-  );
+  privacyHtml = stripAdSense(privacyHtml);
   privacyHtml = privacyHtml.replace(
     /<body class="flex flex-col min-h-screen[^"]*">/,
     '<body class="flex flex-col min-h-screen fp-ready">'
@@ -1139,14 +1675,17 @@ function updateTrustAndUtilityPages() {
     /\s*<script src="\/assets\/js\/skeleton\.js" defer><\/script>/g,
     ''
   );
+  if (!privacyHtml.includes('/assets/js/main.js')) {
+    privacyHtml = privacyHtml.replace(
+      /<\/body>/,
+      `\t<script src="/assets/js/main.js" defer></script>\n</body>`
+    );
+  }
   fs.writeFileSync(path.join(ROOT, 'privacy.html'), privacyHtml, 'utf8');
 
-  // 5D. /terms.html
+  // 5D. /terms.html (no ads)
   let termsHtml = fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8');
-  termsHtml = termsHtml.replace(
-    /\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*><\/script>/g,
-    ''
-  );
+  termsHtml = stripAdSense(termsHtml);
   termsHtml = termsHtml.replace(
     /<body class="flex flex-col min-h-screen[^"]*">/,
     '<body class="flex flex-col min-h-screen fp-ready">'
@@ -1164,18 +1703,10 @@ function updateTrustAndUtilityPages() {
   }
   fs.writeFileSync(path.join(ROOT, 'terms.html'), termsHtml, 'utf8');
 
-  // 5E. /404.html (No AdSense allowed on 404 pages, add noindex)
+  // 5E. /404.html (No AdSense allowed on 404 pages, add noindex, nofollow)
   let notFoundHtml = fs.readFileSync(path.join(ROOT, '404.html'), 'utf8');
-  notFoundHtml = notFoundHtml.replace(
-    /\s*<script async src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js[^>]*><\/script>/g,
-    ''
-  );
-  if (!notFoundHtml.includes('name="robots"')) {
-    notFoundHtml = notFoundHtml.replace(
-      /<title>/,
-      '<meta name="robots" content="noindex, nofollow">\n\t<title>'
-    );
-  }
+  notFoundHtml = stripAdSense(notFoundHtml);
+  notFoundHtml = ensureNoindex(notFoundHtml, 'noindex, nofollow');
   notFoundHtml = notFoundHtml.replace(
     /<body class="flex flex-col min-h-screen[^"]*">/,
     '<body class="flex flex-col min-h-screen bg-[#c4e2f5] fp-ready">'
@@ -1195,8 +1726,10 @@ function updateTrustAndUtilityPages() {
   );
   fs.writeFileSync(path.join(ROOT, '404.html'), notFoundHtml, 'utf8');
 
-  // 5F. /play.html
+  // 5F. /play.html (redirect fallback shell — strip ALL AdSense scripts & slots, keep noindex)
   let playHtml = fs.readFileSync(path.join(ROOT, 'play.html'), 'utf8');
+  playHtml = stripAdSense(playHtml);
+  playHtml = ensureNoindex(playHtml, 'noindex, follow');
   playHtml = playHtml.replace(
     /<body class="flex flex-col min-h-screen[^"]*">/,
     '<body class="flex flex-col min-h-screen fp-ready">'
@@ -1217,10 +1750,62 @@ function updateTrustAndUtilityPages() {
   fs.writeFileSync(path.join(ROOT, 'play.html'), playHtml, 'utf8');
 }
 
+// ==========================================
+// 6. GENERATE /sitemap.xml (ALL 49 CANONICAL URLS)
+// ==========================================
+function generateSitemap() {
+  const urls = [];
+
+  const addUrl = (loc, lastmod, changefreq, priority) => {
+    urls.push(
+      `\t<url>\n\t\t<loc>${loc}</loc>\n\t\t<lastmod>${lastmod}</lastmod>\n\t\t<changefreq>${changefreq}</changefreq>\n\t\t<priority>${priority}</priority>\n\t</url>`
+    );
+  };
+
+  // Core pages
+  addUrl('https://mytopscore.com/', LAST_UPDATED, 'weekly', '1.0');
+  addUrl('https://mytopscore.com/blog', LAST_UPDATED, 'weekly', '0.9');
+  addUrl('https://mytopscore.com/about', LAST_UPDATED, 'monthly', '0.7');
+  addUrl('https://mytopscore.com/contact', LAST_UPDATED, 'monthly', '0.6');
+  addUrl('https://mytopscore.com/privacy-policy', LAST_UPDATED, 'monthly', '0.4');
+  addUrl('https://mytopscore.com/terms', LAST_UPDATED, 'monthly', '0.4');
+
+  // Category pages
+  for (const catKey of Object.keys(CATEGORY_META)) {
+    addUrl(
+      `https://mytopscore.com/category/${catKey}`,
+      LAST_UPDATED,
+      'weekly',
+      catKey === 'all' ? '0.9' : '0.8'
+    );
+  }
+
+  // All 16 Blog articles (using each article's publication date)
+  for (const a of sortedArticles) {
+    addUrl(`https://mytopscore.com/blog/${a.id}`, a.date, 'monthly', '0.8');
+  }
+
+  // All 20 Games
+  for (const g of games) {
+    addUrl(`https://mytopscore.com/game/${g.id}`, LAST_UPDATED, 'monthly', '0.85');
+  }
+
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls.join('\n')}
+</urlset>
+`;
+
+  fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), xml, 'utf8');
+}
+
 generateHomepage();
 generateCategoryPages();
 updateGamePages();
 updateBlogPages();
 updateTrustAndUtilityPages();
+generateSitemap();
 
-console.log('Successfully pre-rendered FreshPlay Arcade portal pages.');
+console.log(
+  `Successfully pre-rendered FreshPlay Arcade portal (${games.length} games, ${articles.length} guides, 7 categories, sitemap.xml).`
+);
