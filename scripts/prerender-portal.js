@@ -8,14 +8,8 @@ const LAST_UPDATED = '2026-11-28';
 
 const sortedArticles = [...articles].sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-const AUTHOR_BIOS = {
-  'Jashanjit Singh':
-    'Lead Developer & Founder of FreshPlay Studios (MyTopScore.com). Architects the HTML5 Canvas and Phaser 3 game engines powering all 20 browser titles and writes technical devlogs on 60 FPS web performance.',
-  'Maya Chen':
-    'Game Designer & Puzzle Editor at FreshPlay Studios. Designs handcrafted logic grids, wave difficulty curves, and algorithmic strategy guides across our puzzle, strategy, and survival catalog.',
-  'Devon Brooks':
-    'Physics & QA Lead at FreshPlay Studios. Tunes 2D collision responses, trajectory arcs, and mobile touch ergonomics across desktop and smartphone browsers.',
-};
+const STUDIO_BIO =
+  'Independent HTML5 game studio and editorial desk behind MyTopScore.com (FreshPlay Arcade). Builds all 20 original browser titles in-house and publishes playtested strategy guides, controls breakdowns, and engineering devlogs.';
 
 function slugify(str) {
   return String(str)
@@ -289,7 +283,7 @@ function renderFooter() {
 \t\t\t<div class="border-t border-[#003d7a] pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-[#c4e2f5] font-mono tracking-wider">
 \t\t\t\t<p>&copy; 2026 MyTopScore / FreshPlay Arcade (FreshPlay Studios). All rights reserved.</p>
 \t\t\t\t<div class="flex gap-6 mt-4 md:mt-0 items-center text-[11px] text-[#94a3b8]">
-\t\t\t\t\t<a href="/about" class="hover:text-[#48d1cc] transition-colors">Editorial Team</a>
+\t\t\t\t\t<a href="/about" class="hover:text-[#48d1cc] transition-colors">Studio Info</a>
 \t\t\t\t\t<a href="/blog" class="hover:text-[#48d1cc] transition-colors">Editorial Guides</a>
 \t\t\t\t\t<a href="/contact" class="hover:text-[#48d1cc] transition-colors">Report a Bug</a>
 \t\t\t\t</div>
@@ -1127,11 +1121,9 @@ ${matchedGuides
 // ==========================================
 function buildArticlePageHtml(article) {
   const canonicalUrl = `https://mytopscore.com/blog/${article.id}`;
-  const authorName = article.author || 'Jashanjit Singh';
-  const authorRole = article.author_role || 'Editorial Team, FreshPlay Studios';
-  const authorBio =
-    AUTHOR_BIOS[authorName] ||
-    'Writer and game designer at FreshPlay Studios covering HTML5 browser game mechanics, performance engineering, and player strategy.';
+  const authorName = article.author || 'FreshPlay Studios';
+  const authorRole = article.author_role || 'Editorial & Game Design Team';
+  const authorBio = STUDIO_BIO;
   const readTime = article.read_time || '6 min read';
 
   const takeawaysHtml =
@@ -1188,9 +1180,8 @@ ${article.key_takeaways.map((t) => `\t\t\t\t\t\t\t<li>${escapeHtml(t)}</li>`).jo
       headline: article.title,
       description: article.excerpt,
       author: {
-        '@type': 'Person',
+        '@type': 'Organization',
         name: authorName,
-        jobTitle: authorRole,
         url: 'https://mytopscore.com/about',
       },
       publisher: {
@@ -1375,7 +1366,7 @@ ${takeawaysHtml}
 \t\t\t\t\t\t\t\t\t<span class="text-[10px] font-mono text-[#0e7490] uppercase font-bold">· ${escapeHtml(authorRole)}</span>
 \t\t\t\t\t\t\t\t</div>
 \t\t\t\t\t\t\t\t<p class="text-xs text-[#475569] leading-relaxed mb-2">${escapeHtml(authorBio)}</p>
-\t\t\t\t\t\t\t\t<a href="/about" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-wider">Meet the FreshPlay Editorial Team →</a>
+\t\t\t\t\t\t\t\t<a href="/about" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-wider">About FreshPlay Studios →</a>
 \t\t\t\t\t\t\t</div>
 \t\t\t\t\t\t</div>
 \t\t\t\t\t</div>
@@ -1486,7 +1477,7 @@ function buildBlogIndexHtml() {
         url: `https://mytopscore.com/blog/${a.id}`,
         datePublished: a.date,
         author: {
-          '@type': 'Person',
+          '@type': 'Organization',
           name: a.author,
         },
       })),

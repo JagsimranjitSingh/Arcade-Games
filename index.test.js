@@ -111,7 +111,8 @@ test('all 20 game pages, 16 blog pages, and 7 category pages exist with authenti
     assert.doesNotMatch(html, /href="#"/);
     assert.match(html, /bg-white rounded-xl/, `${a.id} should use high-contrast white reading card`);
     assert.match(html, /Key Takeaways/, `${a.id} should include Key Takeaways callout`);
-    assert.match(html, /"@type":\s*"Person"/, `${a.id} should attribute article to a named Person author`);
+    assert.match(html, /"@type":\s*"Organization"/, `${a.id} should attribute article to FreshPlay Studios Organization`);
+    assert.doesNotMatch(html, /Jashanjit|Maya Chen|Devon Brooks/i, `${a.id} must not mention any personal names`);
     assert.match(html, /href="\/game\//, `${a.id} should interlink to playable games`);
   }
 
@@ -187,9 +188,13 @@ test('trust, legal, error, and fallback utility pages contain zero AdSense code 
 
   const aboutHtml = fs.readFileSync(path.join(ROOT, 'about.html'), 'utf8');
   assert.doesNotMatch(aboutHtml, /Hex Match/, 'about.html typo Hex Match should be fixed to Hexa Merge');
-  assert.match(aboutHtml, /Jashanjit Singh/);
-  assert.match(aboutHtml, /Maya Chen/);
-  assert.match(aboutHtml, /Devon Brooks/);
+  assert.doesNotMatch(aboutHtml, /Editorial Team &amp; Quality Standards/, 'Removed Editorial Team section must not exist in about.html');
+  assert.doesNotMatch(aboutHtml, /Jashanjit|Maya Chen|Devon Brooks/i, 'about.html must not mention any personal names');
+
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const blogHtml = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8');
+  assert.doesNotMatch(indexHtml, /Jashanjit|Maya Chen|Devon Brooks/i, 'index.html must not mention any personal names');
+  assert.doesNotMatch(blogHtml, /Jashanjit|Maya Chen|Devon Brooks/i, 'blog.html must not mention any personal names');
 
   const privacyHtml = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
   assert.doesNotMatch(privacyHtml, /third-party developers/i, 'privacy.html should not falsely claim third-party game developers');
