@@ -1,55 +1,131 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Idle Games Explained: Why They're So Addictive — FreshPlay Arcade Blog | MyTopScore</title>
-	<meta name="description" content="From Cookie Clicker to Clicker Miner: why idle games have become one of the most popular genres in gaming, and the psychology behind their addictive loops.">
+	<title>Idle Games Explained: Progression Math &amp; Why Incremental Loops Hook Players — FreshPlay Arcade Blog | MyTopScore</title>
+	<meta name="description" content="Explore the progression math, upgrade loops, and prestige timing strategies behind Clicker Miner, Idle Arcade Tycoon, and Merge Weapons.">
 	<link rel="canonical" href="https://mytopscore.com/blog/idle-games-explained">
-	<meta property="og:title" content="Idle Games Explained: Why They're So Addictive — FreshPlay Arcade Blog">
-	<meta property="og:description" content="From Cookie Clicker to Clicker Miner: why idle games have become one of the most popular genres in gaming, and the psychology behind their addictive loops.">
+	<meta property="og:title" content="Idle Games Explained: Progression Math &amp; Why Incremental Loops Hook Players — FreshPlay Arcade">
+	<meta property="og:description" content="Explore the progression math, upgrade loops, and prestige timing strategies behind Clicker Miner, Idle Arcade Tycoon, and Merge Weapons.">
 	<meta property="og:type" content="article">
 	<meta property="og:url" content="https://mytopscore.com/blog/idle-games-explained">
 	<meta property="og:image" content="https://mytopscore.com/assets/images/clicker-miner-ci.png">
 	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="Idle Games Explained: Why They're So Addictive — FreshPlay Arcade Blog">
-	<meta name="twitter:description" content="From Cookie Clicker to Clicker Miner: why idle games have become one of the most popular genres in gaming, and the psychology behind their addictive loops.">
+	<meta name="twitter:title" content="Idle Games Explained: Progression Math &amp; Why Incremental Loops Hook Players">
+	<meta name="twitter:description" content="Explore the progression math, upgrade loops, and prestige timing strategies behind Clicker Miner, Idle Arcade Tycoon, and Merge Weapons.">
 	<meta name="twitter:image" content="https://mytopscore.com/assets/images/clicker-miner-ci.png">
 	<link rel="preconnect" href="https://cdn.tailwindcss.com">
+	<link rel="preconnect" href="https://pagead2.googlesyndication.com">
 	<link rel="stylesheet" href="/assets/css/style.css">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<link rel="icon" href="/assets/images/logo.png" type="image/png">
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717" crossorigin="anonymous"></script>
 	<script type="application/ld+json">
-	{
-		"@context": "https://schema.org",
-		"@type": "BlogPosting",
-		"headline": "Idle Games Explained: Why They're So Addictive",
-		"description": "From Cookie Clicker to Clicker Miner: why idle games have become one of the most popular genres in gaming, and the psychology behind their addictive loops.",
-		"author": {
-			"@type": "Organization",
-			"name": "FreshPlay Editorial",
-			"url": "https://mytopscore.com/"
-		},
-		"publisher": {
-			"@type": "Organization",
-			"name": "FreshPlay Arcade",
-			"url": "https://mytopscore.com/",
-			"logo": {
-				"@type": "ImageObject",
-				"url": "https://mytopscore.com/assets/images/logo.png"
-			}
-		},
-		"datePublished": "2026-06-10",
-		"dateModified": "2026-06-10",
-		"mainEntityOfPage": "https://mytopscore.com/blog/idle-games-explained",
-		"image": "https://mytopscore.com/assets/images/clicker-miner-ci.png"
-	}
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Idle Games Explained: Progression Math & Why Incremental Loops Hook Players",
+  "description": "Explore the progression math, upgrade loops, and prestige timing strategies behind Clicker Miner, Idle Arcade Tycoon, and Merge Weapons.",
+  "author": {
+    "@type": "Organization",
+    "name": "FreshPlay Studios",
+    "url": "https://mytopscore.com/about"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "FreshPlay Studios",
+    "url": "https://mytopscore.com/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://mytopscore.com/assets/images/logo.png"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://mytopscore.com/blog/idle-games-explained"
+  },
+  "datePublished": "2026-06-10",
+  "dateModified": "2026-06-10",
+  "image": "https://mytopscore.com/assets/images/clicker-miner-ci.png"
+}
 	</script>
+	<style>
+		.prose-article h3 {
+			font-size: 1.15rem;
+			font-weight: 700;
+			color: #00234f;
+			text-transform: uppercase;
+			letter-spacing: 0.04em;
+			margin-top: 2rem;
+			margin-bottom: 0.75rem;
+			padding-left: 0.85rem;
+			border-left: 3px solid #48d1cc;
+		}
+		.prose-article p {
+			margin-bottom: 1.15rem;
+			line-height: 1.85;
+			color: #334155;
+		}
+		.prose-article a {
+			color: #00234f;
+			font-weight: 700;
+			text-decoration: underline;
+			text-decoration-color: #48d1cc;
+			text-underline-offset: 3px;
+		}
+		.prose-article a:hover {
+			color: #0e7490;
+		}
+		.prose-article ul, .prose-article ol {
+			padding-left: 1.5rem;
+			margin-bottom: 1.25rem;
+			color: #334155;
+		}
+		.prose-article ul { list-style: disc; }
+		.prose-article ol { list-style: decimal; }
+		.prose-article li {
+			margin-bottom: 0.5rem;
+			line-height: 1.75;
+		}
+		.prose-article code {
+			background: #f0f4f8;
+			color: #00234f;
+			padding: 0.1rem 0.35rem;
+			border-radius: 0.25rem;
+			font-size: 0.85em;
+		}
+		.prose-article table {
+			width: 100%;
+			border-collapse: collapse;
+			margin: 1.5rem 0;
+			font-size: 0.85rem;
+			border: 1px solid #cbd5e1;
+		}
+		.prose-article th {
+			background: #00234f;
+			color: #c4e2f5;
+			text-align: left;
+			padding: 0.65rem 0.85rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			font-size: 0.75rem;
+			letter-spacing: 0.05em;
+		}
+		.prose-article td {
+			padding: 0.65rem 0.85rem;
+			border-top: 1px solid #e2e8f0;
+			color: #334155;
+		}
+		.prose-article tr:nth-child(even) td {
+			background: #f8fafc;
+		}
+	</style>
 </head>
 
 <body class="flex flex-col min-h-screen fp-ready">
-			<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
+	<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
 		<div class="container mx-auto px-4 h-20 md:h-20 flex items-center justify-between">
 			<a href="/" class="flex items-center group" aria-label="mytopscore Home">
 				<img src="/assets/images/logo.png" alt="FreshPlay Arcade - MyTopScore logo" class="h-16 md:h-20 w-auto object-contain py-2">
@@ -119,166 +195,186 @@
 			<a href="/contact" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Contact</a>
 		</div>
 	</nav>
-
 	<main class="flex-grow">
 		<!-- Breadcrumb -->
 		<div class="bg-[#f0f4f8] border-b border-[#e2e8f0]">
 			<div class="container mx-auto px-4 max-w-4xl py-3">
-				<nav class="text-[10px] font-mono uppercase tracking-widest text-[#94a3b8]" aria-label="Breadcrumb">
-					<a href="/" class="hover:text-[#48d1cc]">Home</a>
+				<nav class="text-[11px] font-mono uppercase tracking-widest text-[#64748b]" aria-label="Breadcrumb">
+					<a href="/" class="hover:text-[#00234f]">Home</a>
 					<span class="mx-2">›</span>
-					<a href="/blog" class="hover:text-[#48d1cc]">Blog</a>
+					<a href="/blog" class="hover:text-[#00234f]">Blog</a>
 					<span class="mx-2">›</span>
-					<span class="text-[#00234f]">Idle Games Explained: Why They're So Addictive</span>
+					<span class="text-[#00234f] font-bold">Idle Games Explained: Progression Math &amp; Why Incremental Loops Hook Players</span>
 				</nav>
 			</div>
 		</div>
 
-		<!-- Article Content -->
-		<article class="py-12">
+		<!-- Main Reading Surface -->
+		<article class="py-10">
 			<div class="container mx-auto px-4 max-w-4xl">
-				<!-- Article Header -->
-				<header class="mb-8">
-					<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">Guide</span>
-					<h1 class="text-2xl md:text-4xl font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-4">Idle Games Explained: Why They're So Addictive</h1>
-					<div class="flex items-center gap-4 text-[#94a3b8] text-xs font-mono uppercase tracking-widest">
-						<span>By FreshPlay Editorial</span>
-						<span>·</span>
-						<time datetime="2026-06-10">2026-06-10</time>
+				<div class="bg-white rounded-xl border border-[#e2e8f0] p-6 md:p-10 shadow-sm">
+					<!-- Article Header -->
+					<header class="mb-8 border-b border-[#e2e8f0] pb-6">
+						<div class="flex flex-wrap items-center gap-3 text-[11px] font-mono uppercase tracking-widest mb-3">
+							<span class="bg-[#00234f] text-[#c4e2f5] font-bold px-2.5 py-1 rounded">Guide</span>
+							<time datetime="2026-06-10" class="text-[#64748b]">Published 2026-06-10</time>
+							<span class="text-[#94a3b8]">·</span>
+							<span class="text-[#0e7490] font-bold">6 min read</span>
+						</div>
+						<h1 class="text-2xl md:text-4xl font-bold text-[#00234f] uppercase tracking-wide font-liberation leading-tight mb-4">Idle Games Explained: Progression Math &amp; Why Incremental Loops Hook Players</h1>
+						<p class="text-sm text-[#475569] leading-relaxed mb-4">Explore the progression math, upgrade loops, and prestige timing strategies behind Clicker Miner, Idle Arcade Tycoon, and Merge Weapons.</p>
+						<div class="flex items-center gap-3 text-xs font-mono text-[#475569]">
+							<span class="w-8 h-8 rounded-full bg-[#00234f] text-[#48d1cc] font-bold flex items-center justify-center text-[11px]">FS</span>
+							<div>
+								<div class="font-bold text-[#00234f]">By FreshPlay Studios</div>
+								<div class="text-[10px] text-[#64748b] uppercase tracking-wider">Puzzle &amp; Strategy Desk</div>
+							</div>
+						</div>
+					</header>
+
+					<!-- Article Hero Image -->
+					<div class="aspect-video bg-[#c4e2f5] rounded-lg overflow-hidden mb-8 border border-[#e2e8f0]">
+						<img src="/assets/images/clicker-miner-ci.png" alt="Idle Games Explained: Progression Math &amp; Why Incremental Loops Hook Players" class="w-full h-full object-cover">
 					</div>
-				</header>
 
-				<!-- Article Hero Image -->
-				<div class="aspect-video bg-[#c4e2f5] rounded-lg overflow-hidden mb-8 border border-[#e2e8f0]">
-					<img src="/assets/images/clicker-miner-ci.png" alt="Idle Games Explained: Why They're So Addictive" class="w-full h-full object-cover">
+					<!-- Key Takeaways Callout -->
+					<div class="bg-[#f0f4f8] border-l-4 border-[#48d1cc] rounded-r-lg p-5 mb-8">
+						<h2 class="text-xs font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-3">Key Takeaways</h2>
+						<ul class="space-y-2 text-xs md:text-sm text-[#334155] list-disc pl-5 leading-relaxed">
+							<li>Smart idle play revolves around comparing payback time (upgrade cost divided by income per second) rather than buying the cheapest item.</li>
+							<li>Prestige resets convert diminishing late-game returns into permanent compounding multipliers.</li>
+							<li>Browser-based idle games excel because they stay accessible in a tab with local auto-saving.</li>
+						</ul>
+					</div>
+
+					<!-- Article Body -->
+					<div class="prose-article text-sm md:text-[15px] leading-relaxed">
+						<p>On the surface, idle and incremental games look deceptively minimal: tap to earn currency, buy an upgrade, watch numbers climb. Beneath that simplicity lies a surprisingly deep optimization puzzle centered on compounding growth curves and payback-period math. Here is how to get the most out of incremental games like <a href="/game/clicker-miner">Clicker Miner</a>, <a href="/game/idle-arcade-tycoon">Idle Arcade Tycoon</a>, and <a href="/game/merge-weapons">Merge Weapons</a>.</p><h3>The Payback-Time Formula</h3><p>Every upgrade has a cost and a rate increase (income per second). Divide the cost by the added income per second to calculate its payback period. In <a href="/game/clicker-miner">Clicker Miner</a> and <a href="/game/idle-arcade-tycoon">Idle Arcade Tycoon</a>, the smartest purchase is rarely the cheapest button available — it is the upgrade with the shortest payback time, which accelerates your next milestone fastest.</p><h3>Balancing Active Clicks vs. Automation</h3><p>Early in any incremental run, manual clicking or merging outperforms automated income. Shift your spending toward automated bots and high-tier cabinets as soon as their per-second output rivals your active tapping pace so your economy continues compounding effortlessly.</p><h3>When to Trigger a Prestige Reset</h3><p>Prestige systems trade current run progress for permanent global multipliers. Trigger a reset when the time needed to unlock the next tier exceeds the time it would take to rebuild from zero using your new multiplier bonus. All progress across our <a href="/category/strategy-idle">Strategy &amp; Idle library</a> saves automatically via browser localStorage so you can check in whenever you like.</p>
+					</div>
+
+					<!-- Author Bio Box -->
+					<div class="mt-10 pt-8 border-t border-[#e2e8f0]">
+						<div class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] p-5 flex flex-col sm:flex-row items-start gap-4">
+							<div class="w-12 h-12 rounded-full bg-[#00234f] text-[#48d1cc] font-bold flex items-center justify-center font-mono text-sm shrink-0">FS</div>
+							<div>
+								<div class="flex flex-wrap items-center gap-2 mb-1">
+									<h2 class="text-sm font-bold text-[#00234f] uppercase font-liberation">FreshPlay Studios</h2>
+									<span class="text-[10px] font-mono text-[#0e7490] uppercase font-bold">· Puzzle &amp; Strategy Desk</span>
+								</div>
+								<p class="text-xs text-[#475569] leading-relaxed mb-2">Independent HTML5 game studio and editorial desk behind MyTopScore.com (FreshPlay Arcade). Builds all 20 original browser titles in-house and publishes playtested strategy guides, controls breakdowns, and engineering devlogs.</p>
+								<a href="/about" class="text-[11px] font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-wider">About FreshPlay Studios →</a>
+							</div>
+						</div>
+					</div>
+
+					<!-- Article Footer Nav -->
+					<div class="border-t border-[#e2e8f0] mt-8 pt-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+						<a href="/blog" class="text-xs font-bold text-[#00234f] uppercase tracking-widest font-liberation hover:text-[#0e7490] transition-colors">← Back to All 16 Guides</a>
+						<a href="/category/all" class="text-xs font-bold text-[#00234f] uppercase tracking-widest font-liberation hover:text-[#0e7490] transition-colors">Explore All 20 Games →</a>
+					</div>
 				</div>
 
-				<!-- Article Body (Fully Static Server-Rendered for Crawlers) -->
-				<div class="prose-article text-[#334155] text-sm leading-relaxed space-y-4">
-					<p>Idle games, also known as incremental or clicker games, are one of gaming's most fascinating paradoxes. On the surface, they seem like the simplest possible games — click a button, watch a number go up. Yet they've become one of the most popular and engaging genres across all platforms. Games like Cookie Clicker have attracted millions of players, and the genre continues to evolve with titles like Clicker Miner on FreshPlay Arcade. Let's explore why these seemingly simple games are so compelling.</p><h3>The Psychology of Number Growth</h3><p>At the heart of every idle game is a fundamental psychological hook: the satisfaction of watching numbers grow. This taps into our brain's reward system in a very direct way. When we see numbers increasing — whether it's coins, resources, or power levels — our brain releases small doses of dopamine, the neurotransmitter associated with pleasure and reward. Unlike more complex games where rewards are sporadic and uncertain, idle games provide a constant, reliable stream of positive feedback. Every click produces visible progress, and every upgrade makes future progress faster. This creates a predictable yet satisfying cycle that our brains find deeply engaging.</p><h3>The Upgrade Loop</h3><p>The core mechanic that separates idle games from simple clicking applications is the upgrade system. In Clicker Miner, for example, you start by clicking to mine basic resources. But as you accumulate resources, you can purchase upgrades: automated miners that generate resources without clicking, deeper mine levels that yield more valuable minerals, processing equipment that multiplies your output. Each upgrade creates a noticeable acceleration in your progress, which triggers another dopamine release and motivates you to work toward the next upgrade. This loop of earn, upgrade, accelerate is the engine that drives idle game engagement.</p><h3>The Prestige Mechanic</h3><p>One of the most brilliant innovations in idle game design is the prestige system. Once you've reached a certain point in the game, you're offered the option to reset all your progress in exchange for a permanent multiplier that makes your next run faster. This might sound counterintuitive — why would anyone willingly lose their progress? But the prestige mechanic serves several important purposes. It provides a long-term goal beyond simply accumulating more resources, it gives experienced players a fresh challenge with new strategic decisions, and it creates an additional layer of optimization as players try to determine the ideal moment to prestige for maximum efficiency.</p><h3>Clicker Miner: A Case Study</h3><p>Clicker Miner on FreshPlay Arcade exemplifies modern idle game design. The game starts with simple clicking to mine surface-level minerals. As you accumulate resources, you unlock progressively deeper layers of the mine, each containing more valuable and exotic minerals. The upgrade tree branches into multiple paths: you can invest in mining speed, mining power, automated systems, or mineral processing. Each path offers distinct advantages, and finding the optimal balance is a genuine strategic challenge. The game also features prestige mechanics through the 'Core Reset' system, where reaching the planet's core allows you to start fresh with permanent bonuses that make subsequent runs significantly more productive.</p><h3>Why Idle Games Work in a Browser</h3><p>Browser-based idle games have a unique advantage over their mobile and desktop counterparts: they can run in a background tab. While you work, study, or browse other websites, your idle game continues to accumulate resources. This 'set it and forget it' aspect removes the guilt that sometimes comes with gaming — you're not sitting idle watching a screen, you're multitasking. When you switch back to the game tab, you're greeted with a satisfying pile of accumulated resources that you can invest in upgrades, continuing the cycle.</p><h3>The Social Dimension</h3><p>Modern idle games have also developed a strong community aspect. Players share optimal strategies, debate the best upgrade paths, and compete for the fastest prestige times. This social layer adds depth to what might otherwise feel like a solitary experience. The math behind idle games can be surprisingly complex, and community-driven optimization guides often read like academic papers, with spreadsheets, formulas, and statistical analyses. This unexpected depth is part of what makes idle games so enduring — beneath the simple surface lies a genuine strategic challenge.</p>
-				</div>
-
-				<!-- Article Footer -->
-				<div class="border-t border-[#e2e8f0] mt-12 pt-8">
-					<div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-						<a href="/blog" class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation hover:text-[#48d1cc] transition-colors">← Back to All Articles</a>
-						<a href="/category/all" class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation hover:text-[#48d1cc] transition-colors">Play Games Now →</a>
+				<!-- Single Non-Intrusive Ad Slot Below Full Article -->
+				<div class="flex justify-center w-full mt-8">
+					<div class="ad-slot ad-leaderboard w-full max-w-3xl" aria-label="Advertisement">
+						<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7922397649195717"
+							data-ad-slot="3136452347" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+						<script>
+							(adsbygoogle = window.adsbygoogle || []).push({});
+						</script>
 					</div>
 				</div>
 			</div>
 		</article>
 
-		<!-- Related Articles Section -->
-		<section class="bg-[#f0f4f8] border-t border-[#e2e8f0] py-12">
-			<div class="container mx-auto px-4 max-w-5xl">
-				<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-8 text-center">Related Articles & Guides</h2>
-				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-					
-            <a href="/blog/top-10-free-browser-games" class="group bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1">
-                <div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-                    <img src="/assets/images/neon-blade-ci.png" alt="Top 10 Free Browser Games You Can Play Right Now" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                </div>
-                <div class="p-5">
-                    <span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">Roundup</span>
-                    <h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 group-hover:text-[#48d1cc] transition-colors">Top 10 Free Browser Games You Can Play Right Now</h3>
-                    <p class="text-xs text-[#64748b] mt-2 line-clamp-2 leading-relaxed">Discover the best free HTML5 browser games available today. From fast-paced action to brain-teasing puzzles, these games deliver premium experiences without downloads.</p>
-                </div>
-            </a>
-            
-            <a href="/blog/puzzle-games-that-challenge-your-brain" class="group bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1">
-                <div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-                    <img src="/assets/images/chroma-sort-ci.png" alt="Puzzle Games That Actually Challenge Your Brain" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                </div>
-                <div class="p-5">
-                    <span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">Guide</span>
-                    <h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 group-hover:text-[#48d1cc] transition-colors">Puzzle Games That Actually Challenge Your Brain</h3>
-                    <p class="text-xs text-[#64748b] mt-2 line-clamp-2 leading-relaxed">Move beyond simple match-three puzzles. These browser-based puzzle games require genuine problem-solving, spatial reasoning, and strategic thinking.</p>
-                </div>
-            </a>
-            
-            <a href="/blog/rise-of-html5-gaming" class="group bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1">
-                <div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-                    <img src="/assets/images/glitch-jumper-ci.png" alt="The Rise of HTML5 Gaming: Why Browser Games Are Back" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
-                </div>
-                <div class="p-5">
-                    <span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">Industry</span>
-                    <h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 group-hover:text-[#48d1cc] transition-colors">The Rise of HTML5 Gaming: Why Browser Games Are Back</h3>
-                    <p class="text-xs text-[#64748b] mt-2 line-clamp-2 leading-relaxed">Flash is dead, but browser gaming is thriving. Learn how HTML5, WebGL, and modern JavaScript have created a new golden age of instant, accessible gaming.</p>
-                </div>
-            </a>
-            
-				</div>
-			</div>
-		</section>
-			<!-- Featured Playable Games Section -->
+		<!-- Games Featured in This Guide -->
 		<section class="bg-white border-t border-[#e2e8f0] py-12">
 			<div class="container mx-auto px-4 max-w-5xl">
 				<div class="flex items-center justify-between mb-6">
-					<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-3">Play Featured Games Mentioned in Our Guides</h2>
-					<a href="/category/all" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">View All 20 Games →</a>
+					<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-3">Games Featured in This Guide</h2>
+					<a href="/category/all" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">View All 20 Games →</a>
 				</div>
-				<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-					<a href="/game/neon-blade-dash" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] transition-all group">
+				<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+					<a href="/game/clicker-miner" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] hover:shadow-md transition-all group">
 						<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-							<img src="/assets/images/neon-blade-ci.png" alt="Neon Blade Dash" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+							<img src="/assets/images/clicker-miner-ci.png" alt="Clicker Miner" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
 						</div>
-						<div class="p-2.5">
-							<h3 class="text-[11px] font-bold text-[#00234f] uppercase truncate group-hover:text-[#48d1cc]">Neon Blade Dash</h3>
-							<span class="text-[9px] font-mono text-[#64748b] uppercase">Action</span>
+						<div class="p-3">
+							<h3 class="text-xs font-bold text-[#00234f] uppercase truncate group-hover:text-[#0e7490]">Clicker Miner</h3>
+							<span class="text-[10px] font-mono text-[#64748b] uppercase">Strategy &amp; Idle · Play Free</span>
 						</div>
 					</a>
-					<a href="/game/orbit-striker" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] transition-all group">
+					<a href="/game/idle-arcade-tycoon" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] hover:shadow-md transition-all group">
 						<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-							<img src="/assets/images/orbit-striker-ci.png" alt="Orbit Striker" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+							<img src="/assets/images/idle-arcade-ci.png" alt="Idle Arcade Tycoon" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
 						</div>
-						<div class="p-2.5">
-							<h3 class="text-[11px] font-bold text-[#00234f] uppercase truncate group-hover:text-[#48d1cc]">Orbit Striker</h3>
-							<span class="text-[9px] font-mono text-[#64748b] uppercase">Action</span>
+						<div class="p-3">
+							<h3 class="text-xs font-bold text-[#00234f] uppercase truncate group-hover:text-[#0e7490]">Idle Arcade Tycoon</h3>
+							<span class="text-[10px] font-mono text-[#64748b] uppercase">Strategy &amp; Idle · Play Free</span>
 						</div>
 					</a>
-					<a href="/game/hyper-hexagon" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] transition-all group">
+					<a href="/game/merge-weapons" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] hover:shadow-md transition-all group">
 						<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-							<img src="/assets/images/hyper-hexagon-ci.png" alt="Hyper Hexagon" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+							<img src="/assets/images/merge-wepons-ci.png" alt="Merge Weapons" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
 						</div>
-						<div class="p-2.5">
-							<h3 class="text-[11px] font-bold text-[#00234f] uppercase truncate group-hover:text-[#48d1cc]">Hyper Hexagon</h3>
-							<span class="text-[9px] font-mono text-[#64748b] uppercase">Action</span>
+						<div class="p-3">
+							<h3 class="text-xs font-bold text-[#00234f] uppercase truncate group-hover:text-[#0e7490]">Merge Weapons</h3>
+							<span class="text-[10px] font-mono text-[#64748b] uppercase">Strategy &amp; Idle · Play Free</span>
 						</div>
 					</a>
-					<a href="/game/glitch-jumper" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] transition-all group">
+					<a href="/game/tower-defense-minimal" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] hover:shadow-md transition-all group">
 						<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-							<img src="/assets/images/glitch-jumper-ci.png" alt="Glitch Jumper" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+							<img src="/assets/images/tower-defense-ci.png" alt="Tower Defense Minimal" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy">
 						</div>
-						<div class="p-2.5">
-							<h3 class="text-[11px] font-bold text-[#00234f] uppercase truncate group-hover:text-[#48d1cc]">Glitch Jumper</h3>
-							<span class="text-[9px] font-mono text-[#64748b] uppercase">Action</span>
+						<div class="p-3">
+							<h3 class="text-xs font-bold text-[#00234f] uppercase truncate group-hover:text-[#0e7490]">Tower Defense Minimal</h3>
+							<span class="text-[10px] font-mono text-[#64748b] uppercase">Strategy &amp; Idle · Play Free</span>
 						</div>
 					</a>
-					<a href="/game/hexa-merge" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] transition-all group">
+				</div>
+			</div>
+		</section>
+
+		<!-- More Articles -->
+		<section class="bg-[#f0f4f8] border-t border-[#e2e8f0] py-12">
+			<div class="container mx-auto px-4 max-w-5xl">
+				<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-8 text-center">More Guides &amp; Articles</h2>
+				<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+					<a href="/blog/phaser-html5-60fps-architecture-devlog" class="group bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
 						<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-							<img src="/assets/images/hexa-merge-ci.png" alt="Hexa Merge" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+							<img src="/assets/images/glitch-jumper-ci.png" alt="Engineering 20 HTML5 Browser Games at 60 FPS: Object Pooling, Fixed Timesteps &amp; Touch Calibration" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
-						<div class="p-2.5">
-							<h3 class="text-[11px] font-bold text-[#00234f] uppercase truncate group-hover:text-[#48d1cc]">Hexa Merge</h3>
-							<span class="text-[9px] font-mono text-[#64748b] uppercase">Puzzle</span>
+						<div class="p-4 flex-1 flex flex-col">
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Technology · 2026-11-24</span>
+							<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">Engineering 20 HTML5 Browser Games at 60 FPS: Object Pooling, Fixed Timesteps &amp; Touch Calibration</h3>
+							<span class="text-[10px] font-mono text-[#64748b] mt-auto">By FreshPlay Studios · 7 min read</span>
 						</div>
 					</a>
-					<a href="/game/light-linker" class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] overflow-hidden hover:border-[#48d1cc] transition-all group">
+					<a href="/blog/tower-defense-minimal-wave-economy-guide" class="group bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
 						<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
-							<img src="/assets/images/light-linker-ci.png" alt="Light Linker" class="w-full h-full object-cover group-hover:scale-105 transition-transform" loading="lazy">
+							<img src="/assets/images/tower-defense-ci.png" alt="Tower Defense Minimal: Wave Economy, Choke-Point Geometry &amp; Laser Upgrade Math" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
-						<div class="p-2.5">
-							<h3 class="text-[11px] font-bold text-[#00234f] uppercase truncate group-hover:text-[#48d1cc]">Light Linker</h3>
-							<span class="text-[9px] font-mono text-[#64748b] uppercase">Puzzle</span>
+						<div class="p-4 flex-1 flex flex-col">
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-11-05</span>
+							<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">Tower Defense Minimal: Wave Economy, Choke-Point Geometry &amp; Laser Upgrade Math</h3>
+							<span class="text-[10px] font-mono text-[#64748b] mt-auto">By FreshPlay Studios · 6 min read</span>
+						</div>
+					</a>
+					<a href="/blog/rise-of-html5-gaming" class="group bg-white rounded-lg border border-[#e2e8f0] overflow-hidden hover:shadow-lg transition-all hover:-translate-y-1 flex flex-col">
+						<div class="aspect-video bg-[#c4e2f5] overflow-hidden">
+							<img src="/assets/images/glitch-jumper-ci.png" alt="The Rise of HTML5 Gaming: Why Browser Games Are Back" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+						</div>
+						<div class="p-4 flex-1 flex flex-col">
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Industry · 2026-07-05</span>
+							<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">The Rise of HTML5 Gaming: Why Browser Games Are Back</h3>
+							<span class="text-[10px] font-mono text-[#64748b] mt-auto">By FreshPlay Studios · 5 min read</span>
 						</div>
 					</a>
 				</div>
 			</div>
 		</section>
 	</main>
-
-	<!-- Comprehensive HTML Sitemap Footer for Crawlers -->
-			<footer class="bg-[#00234f] border-t border-[#003d7a] pt-12 pb-6 mt-auto">
+	<footer class="bg-[#00234f] border-t border-[#003d7a] pt-12 pb-6 mt-auto">
 		<div class="container mx-auto px-4">
 			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-[#c4e2f5] text-sm">
 				<div class="md:col-span-1 flex flex-col items-start gap-4">
@@ -288,14 +384,14 @@
 					<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore / FreshPlay Arcade — Original HTML5 browser gaming portal by FreshPlay Studios. Free instant play across puzzle, action, survival, physics, and strategy genres with zero downloads.</p>
 				</div>
 				<div>
-					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Popular Games</h4>
+					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Featured Games</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
 						<li><a href="/game/neon-blade-dash" class="hover:text-[#48d1cc] transition-colors">Neon Blade Dash</a></li>
 						<li><a href="/game/orbit-striker" class="hover:text-[#48d1cc] transition-colors">Orbit Striker</a></li>
 						<li><a href="/game/chroma-sort" class="hover:text-[#48d1cc] transition-colors">Chroma Sort</a></li>
 						<li><a href="/game/block-unblock" class="hover:text-[#48d1cc] transition-colors">Block Unblock</a></li>
 						<li><a href="/game/deep-dive" class="hover:text-[#48d1cc] transition-colors">Deep Dive</a></li>
-						<li><a href="/game/clicker-miner" class="hover:text-[#48d1cc] transition-colors">Clicker Miner</a></li>
+						<li><a href="/game/tower-defense-minimal" class="hover:text-[#48d1cc] transition-colors">Tower Defense Minimal</a></li>
 					</ul>
 				</div>
 				<div>
@@ -307,7 +403,7 @@
 						<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Adventures</a></li>
 						<li><a href="/category/physics-skill" class="hover:text-[#48d1cc] transition-colors">Physics &amp; Skill Games</a></li>
 						<li><a href="/category/strategy-idle" class="hover:text-[#48d1cc] transition-colors">Strategy &amp; Idle Games</a></li>
-						<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Gaming Blog &amp; Guides</a></li>
+						<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Strategy Guides (16)</a></li>
 					</ul>
 				</div>
 				<div>
@@ -331,34 +427,7 @@
 			</div>
 		</div>
 	</footer>
-
-	<style>
-		.prose-article h3 {
-			font-size: 1.15rem;
-			font-weight: 700;
-			color: #00234f;
-			text-transform: uppercase;
-			letter-spacing: 0.05em;
-			margin-top: 2rem;
-			margin-bottom: 0.75rem;
-			padding-left: 1rem;
-			border-left: 3px solid #48d1cc;
-		}
-		.prose-article p {
-			margin-bottom: 1.25rem;
-			line-height: 1.85;
-			color: #334155;
-		}
-		.prose-article ul {
-			list-style: disc;
-			padding-left: 1.5rem;
-			margin-bottom: 1.25rem;
-		}
-		.prose-article li {
-			margin-bottom: 0.5rem;
-			line-height: 1.7;
-		}
-	</style>
 	<script src="/assets/js/main.js" defer></script>
 </body>
+
 </html>

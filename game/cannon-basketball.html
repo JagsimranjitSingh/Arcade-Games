@@ -38,7 +38,7 @@
     "author": {
       "@type": "Organization",
       "name": "FreshPlay Studios",
-      "url": "https://mytopscore.com/"
+      "url": "https://mytopscore.com/about"
     },
     "publisher": {
       "@type": "Organization",
@@ -47,13 +47,6 @@
     },
     "url": "https://mytopscore.com/game/cannon-basketball",
     "image": "https://mytopscore.com/assets/images/cannon-ball-ci.png",
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "bestRating": "5",
-      "worstRating": "1",
-      "ratingCount": "1250"
-    },
     "offers": {
       "@type": "Offer",
       "price": "0",
@@ -104,7 +97,7 @@
 </head>
 
 <body class="flex flex-col min-h-screen fp-ready">
-			<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
+				<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
 		<div class="container mx-auto px-4 h-20 md:h-20 flex items-center justify-between">
 			<a href="/" class="flex items-center group" aria-label="mytopscore Home">
 				<img src="/assets/images/logo.png" alt="FreshPlay Arcade - MyTopScore logo" class="h-16 md:h-20 w-auto object-contain py-2">
@@ -186,7 +179,7 @@
 
 		<main class="flex flex-col lg:flex-row gap-8">
 			<div class="w-full lg:w-3/4">
-				<div class="relative aspect-video bg-[#0a0a0a] rounded-lg overflow-hidden border border-[#1a1a2e]">
+				<div id="game-player-frame" class="relative aspect-video bg-[#0a0a0a] rounded-lg overflow-hidden border border-[#1a1a2e]">
 					<img id="game-hero-img" src="/assets/images/cannon-ball-ci.png" alt="Cannon Basketball game screenshot" class="absolute inset-0 w-full h-full object-cover opacity-60">
 					<div id="game-start-overlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/30">
 						<h1 class="text-xl md:text-3xl font-bold text-white uppercase tracking-widest font-liberation drop-shadow-lg">Cannon Basketball</h1>
@@ -204,11 +197,12 @@
 					<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#e2e8f0] pb-6 mb-6 gap-4">
 						<div>
 							<h2 class="text-2xl font-bold text-[#00234f] uppercase font-liberation tracking-wider">Cannon Basketball</h2>
-							<p class="text-xs text-[#48d1cc] font-mono mt-1 uppercase tracking-widest font-bold">By FreshPlay Studios · Physics & Skill Category · Rating: 4.9 ★</p>
+							<p class="text-xs text-[#0e7490] font-mono mt-1 uppercase tracking-widest font-bold">By FreshPlay Studios · Physics &amp; Skill Category · HTML5 / Phaser</p>
 						</div>
-						<div class="flex items-center gap-2">
-							<span class="bg-[#c4e2f5] text-[#00234f] text-xs font-mono font-bold px-3 py-1.5 rounded">1.7M Plays</span>
-							<span class="bg-[#e2e8f0] text-[#00234f] text-xs font-mono px-3 py-1.5 rounded">60 FPS</span>
+						<div class="flex items-center gap-2 flex-wrap">
+							<span class="bg-[#c4e2f5] text-[#00234f] text-xs font-mono font-bold px-3 py-1.5 rounded">Mouse &amp; Touch</span>
+							<span class="bg-[#e2e8f0] text-[#00234f] text-xs font-mono px-3 py-1.5 rounded">60 FPS · Free</span>
+							<button id="fullscreen-game-btn" type="button" class="bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] text-xs font-mono font-bold px-3 py-1.5 rounded transition-colors cursor-pointer" aria-label="Toggle Fullscreen">Fullscreen</button>
 						</div>
 					</div>
 
@@ -363,31 +357,34 @@
 		<!-- Related Editorial Guides -->
 		<section class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] p-8 mb-12">
 			<div class="flex items-center justify-between mb-6">
-				<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-3 border-[#48d1cc] pl-4">Related Gaming Guides &amp; Articles</h2>
-				<a href="/blog" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#48d1cc] uppercase">All Guides →</a>
+				<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-4">Related Gaming Guides &amp; Articles</h2>
+				<a href="/blog" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">All 16 Guides →</a>
 			</div>
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-				<a href="/blog/top-10-free-browser-games" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group">
-					<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">Roundup · 2026-07-15</span>
-					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#48d1cc] transition-colors">Top 10 Free Browser Games You Can Play Right Now</h3>
-					<p class="text-[11px] text-[#64748b] line-clamp-2 leading-relaxed">Discover the best free HTML5 browser games available today. From fast-paced action to brain-teasing puzzles, these games deliver premium experiences without downloads.</p>
+				<a href="/blog/physics-trajectory-math-cannon-basketball-sling-drift" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group flex flex-col">
+					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-11-16 · 6 min read</span>
+					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">Mastering Trajectory Physics &amp; Centripetal Force in Cannon Basketball and Sling Drift</h3>
+					<p class="text-[11px] text-[#475569] line-clamp-2 leading-relaxed flex-1">Break down the exact 2D physics rules behind Cannon Basketball bank shots and Sling Drift apex releases so you can turn lucky bounces into repeatable high scores.</p>
+					<span class="text-[10px] font-mono text-[#64748b] mt-3">By FreshPlay Studios</span>
 				</a>
-				<a href="/blog/puzzle-games-that-challenge-your-brain" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group">
-					<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">Guide · 2026-07-10</span>
-					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#48d1cc] transition-colors">Puzzle Games That Actually Challenge Your Brain</h3>
-					<p class="text-[11px] text-[#64748b] line-clamp-2 leading-relaxed">Move beyond simple match-three puzzles. These browser-based puzzle games require genuine problem-solving, spatial reasoning, and strategic thinking.</p>
+				<a href="/blog/neon-pinball-flipper-physics-combo-guide" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group flex flex-col">
+					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-10-22 · 5 min read</span>
+					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">Neon Pinball Strategy Guide: Flipper Timing, Dead Passes &amp; Multi-Ball Triggers</h3>
+					<p class="text-[11px] text-[#475569] line-clamp-2 leading-relaxed flex-1">Stop frantic double-flipping. Learn real arcade pinball techniques — cradling, tip-aiming, and bumper-loop control — adapted specifically for Neon Pinball.</p>
+					<span class="text-[10px] font-mono text-[#64748b] mt-3">By FreshPlay Studios</span>
 				</a>
-				<a href="/blog/rise-of-html5-gaming" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group">
-					<span class="text-[10px] font-bold text-[#48d1cc] uppercase tracking-widest font-mono">Industry · 2026-07-05</span>
-					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#48d1cc] transition-colors">The Rise of HTML5 Gaming: Why Browser Games Are Back</h3>
-					<p class="text-[11px] text-[#64748b] line-clamp-2 leading-relaxed">Flash is dead, but browser gaming is thriving. Learn how HTML5, WebGL, and modern JavaScript have created a new golden age of instant, accessible gaming.</p>
+				<a href="/blog/chroma-sort-algorithmic-solving-guide" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group flex flex-col">
+					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-10-09 · 6 min read</span>
+					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">How to Solve Hard Chroma Sort Levels Every Time: Buffer Tube Theory &amp; Lookahead Heuristics</h3>
+					<p class="text-[11px] text-[#475569] line-clamp-2 leading-relaxed flex-1">Master late-game Chroma Sort puzzles using a repeatable four-step solving heuristic inspired by stack sorting algorithms.</p>
+					<span class="text-[10px] font-mono text-[#64748b] mt-3">By FreshPlay Studios</span>
 				</a>
 			</div>
 		</section>
 	</div>
 
 	<!-- HTML Sitemap Footer -->
-			<footer class="bg-[#00234f] border-t border-[#003d7a] pt-12 pb-6 mt-auto">
+				<footer class="bg-[#00234f] border-t border-[#003d7a] pt-12 pb-6 mt-auto">
 		<div class="container mx-auto px-4">
 			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-[#c4e2f5] text-sm">
 				<div class="md:col-span-1 flex flex-col items-start gap-4">
@@ -397,14 +394,14 @@
 					<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore / FreshPlay Arcade — Original HTML5 browser gaming portal by FreshPlay Studios. Free instant play across puzzle, action, survival, physics, and strategy genres with zero downloads.</p>
 				</div>
 				<div>
-					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Popular Games</h4>
+					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Featured Games</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
 						<li><a href="/game/neon-blade-dash" class="hover:text-[#48d1cc] transition-colors">Neon Blade Dash</a></li>
 						<li><a href="/game/orbit-striker" class="hover:text-[#48d1cc] transition-colors">Orbit Striker</a></li>
 						<li><a href="/game/chroma-sort" class="hover:text-[#48d1cc] transition-colors">Chroma Sort</a></li>
 						<li><a href="/game/block-unblock" class="hover:text-[#48d1cc] transition-colors">Block Unblock</a></li>
 						<li><a href="/game/deep-dive" class="hover:text-[#48d1cc] transition-colors">Deep Dive</a></li>
-						<li><a href="/game/clicker-miner" class="hover:text-[#48d1cc] transition-colors">Clicker Miner</a></li>
+						<li><a href="/game/tower-defense-minimal" class="hover:text-[#48d1cc] transition-colors">Tower Defense Minimal</a></li>
 					</ul>
 				</div>
 				<div>
@@ -416,7 +413,7 @@
 						<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Adventures</a></li>
 						<li><a href="/category/physics-skill" class="hover:text-[#48d1cc] transition-colors">Physics &amp; Skill Games</a></li>
 						<li><a href="/category/strategy-idle" class="hover:text-[#48d1cc] transition-colors">Strategy &amp; Idle Games</a></li>
-						<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Gaming Blog &amp; Guides</a></li>
+						<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Strategy Guides (16)</a></li>
 					</ul>
 				</div>
 				<div>
