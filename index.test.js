@@ -62,6 +62,8 @@ test('style.css sets body opacity to 1 so pages never render blank to crawlers',
   const bodyRuleMatch = css.match(/body\s*\{([^}]*)\}/);
   assert.ok(bodyRuleMatch, 'body rule should exist in style.css');
   assert.match(bodyRuleMatch[1], /opacity:\s*1\s*;/);
+  assert.doesNotMatch(css, /#phaser-game-container\s*,\s*#phaser-game-container\s+iframe\s*\{[^}]*display\s*:\s*block/s, '#phaser-game-container must not unconditionally force display:block over .hidden');
+  assert.match(css, /#phaser-game-container\.hidden\s*\{\s*display:\s*none;\s*\}/, '#phaser-game-container.hidden must stay hidden');
 });
 
 test('robots.txt allows Mediapartners-Google and Googlebot without blocking /games/, /explore.html, or /blog.html', () => {
@@ -72,12 +74,12 @@ test('robots.txt allows Mediapartners-Google and Googlebot without blocking /gam
   assert.doesNotMatch(robots, /Disallow:\s*\/blog\.html/);
 });
 
-test('all 20 game pages, 16 blog pages, and 7 category pages exist with authentic metadata and zero fabricated ratings/play counts', () => {
+test('all 21 game pages, 16 blog pages, and 7 category pages exist with authentic metadata and zero fabricated ratings/play counts', () => {
   const games = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'games.json'), 'utf8'));
   const articles = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'articles.json'), 'utf8'));
   const categories = ['all', 'puzzle', 'action', 'survival', 'physics-skill', 'endless-runner', 'strategy-idle'];
 
-  assert.equal(games.length, 20);
+  assert.equal(games.length, 21);
   assert.equal(articles.length, 16);
 
   const relatedGuideSets = new Set();
@@ -93,6 +95,15 @@ test('all 20 game pages, 16 blog pages, and 7 category pages exist with authenti
     assert.doesNotMatch(html, /\d+(\.\d+)?[MK]\s+Plays/, `${g.id} must not display fabricated play counts`);
     assert.match(html, /id="fullscreen-game-btn"/, `${g.id} should include Fullscreen toggle button`);
     assert.match(html, /id="game-player-frame"/, `${g.id} should include game-player-frame wrapper`);
+    assert.match(html, /id="game-player-root"/, `${g.id} should include mobile fullscreen root wrapper`);
+    assert.match(html, /mts-mobile-fullscreen-bar/, `${g.id} should include mobile fullscreen top bar`);
+    assert.match(html, /id="play-game-btn"/, `${g.id} should include Play Now button`);
+    assert.match(html, /id="game-start-overlay"/, `${g.id} should include start overlay`);
+    assert.match(html, /id="phaser-game-container"[^>]*\bhidden\b/, `${g.id} #phaser-game-container must start hidden`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'games', g.id, 'index.html')), `${g.id} iframe target must exist`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'games', g.id, 'game.js')), `${g.id} game.js must exist`);
+    assert.match(html, /mts-share-score-btn/, `${g.id} should include Beat My Score share button`);
+    assert.doesNotMatch(html, /300 levels|Blade Storm|most popular|120\+|Overclocked|Act III|heated tubes|frozen tubes/i, `${g.id} must not contain exaggerated claims`);
 
     const guideLinks = [...html.matchAll(/href="\/blog\/([^"]+)"/g)].map((m) => m[1]);
     assert.ok(guideLinks.length >= 3, `${g.id} should link to related guides`);
@@ -111,7 +122,8 @@ test('all 20 game pages, 16 blog pages, and 7 category pages exist with authenti
     assert.doesNotMatch(html, /href="#"/);
     assert.match(html, /bg-white rounded-xl/, `${a.id} should use high-contrast white reading card`);
     assert.match(html, /Key Takeaways/, `${a.id} should include Key Takeaways callout`);
-    assert.match(html, /"@type":\s*"Organization"/, `${a.id} should attribute article to FreshPlay Studios Organization`);
+    assert.match(html, /"@type":\s*"Organization"/, `${a.id} should attribute article to MyTopScore Organization`);
+    assert.match(a.date, /^2026-12-(0[1-9]|1[0-9]|2[0-5])$/, `${a.id} should carry a Dec 2026 launch date`);
     assert.doesNotMatch(html, /Jashanjit|Maya Chen|Devon Brooks/i, `${a.id} must not mention any personal names`);
     assert.match(html, /href="\/game\//, `${a.id} should interlink to playable games`);
   }
@@ -190,6 +202,12 @@ test('trust, legal, error, and fallback utility pages contain zero AdSense code 
   assert.doesNotMatch(aboutHtml, /Hex Match/, 'about.html typo Hex Match should be fixed to Hexa Merge');
   assert.doesNotMatch(aboutHtml, /Editorial Team &amp; Quality Standards/, 'Removed Editorial Team section must not exist in about.html');
   assert.doesNotMatch(aboutHtml, /Jashanjit|Maya Chen|Devon Brooks/i, 'about.html must not mention any personal names');
+  assert.match(aboutHtml, /Golocale Media AI LLP/i, 'about.html must name Golocale Media AI LLP');
+
+  const termsHtml = fs.readFileSync(path.join(ROOT, 'terms.html'), 'utf8');
+  assert.match(termsHtml, /Golocale Media AI LLP/i, 'terms.html must name Golocale Media AI LLP');
+  assert.match(termsHtml, /Mumbai/i, 'terms.html must specify Mumbai jurisdiction');
+  assert.match(termsHtml, /laws of India/i, 'terms.html must specify Indian governing law');
 
   const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const blogHtml = fs.readFileSync(path.join(ROOT, 'blog.html'), 'utf8');
@@ -198,14 +216,66 @@ test('trust, legal, error, and fallback utility pages contain zero AdSense code 
 
   const privacyHtml = fs.readFileSync(path.join(ROOT, 'privacy.html'), 'utf8');
   assert.doesNotMatch(privacyHtml, /third-party developers/i, 'privacy.html should not falsely claim third-party game developers');
+  assert.match(privacyHtml, /Golocale Media AI LLP/i, 'privacy.html must name Golocale Media AI LLP');
   assert.match(privacyHtml, /adssettings\.google\.com/);
   assert.match(privacyHtml, /Web3Forms/i);
 });
 
-test('sitemap.xml includes all 20 games and 16 blog articles, and amplify-rewrite-rules.json uses 404-200', () => {
+test('brand consistency, 6 genres in desktop and mobile nav, and PWA assets exist', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const genres = ['puzzle', 'action', 'survival', 'endless-runner', 'physics-skill', 'strategy-idle'];
+
+  const desktopPanel = indexHtml.match(/id="genres-menu-panel"[\s\S]*?<\/div>/);
+  assert.ok(desktopPanel, 'desktop Genres dropdown panel should exist');
+  const mobileMenu = indexHtml.match(/id="mobile-menu"[\s\S]*?<\/nav>/);
+  assert.ok(mobileMenu, 'mobile navigation menu should exist');
+
+  for (const slug of genres) {
+    assert.match(desktopPanel[0], new RegExp(`href="/category/${slug}"`), `desktop menu missing ${slug}`);
+    assert.match(mobileMenu[0], new RegExp(`href="/category/${slug}"`), `mobile menu missing ${slug}`);
+  }
+
+  for (const asset of [
+    'manifest.json',
+    'sw.js',
+    'daily.html',
+    'assets/images/pwa-192x192.png',
+    'assets/images/pwa-512x512.png',
+    'assets/images/pwa-maskable-512x512.png',
+    'assets/images/apple-touch-icon.png',
+    'assets/images/quick-cricket-ci.jpg',
+    'games/quick-cricket/game.js',
+  ]) {
+    assert.ok(fs.existsSync(path.join(ROOT, asset)), `Missing required asset: ${asset}`);
+  }
+
+  const htmlFiles = [
+    'index.html', 'daily.html', 'blog.html', 'about.html', 'privacy.html',
+    'terms.html', 'contact.html', '404.html', 'play.html', 'explore.html', 'article.html',
+    ...fs.readdirSync(path.join(ROOT, 'category')).filter((f) => f.endsWith('.html')).map((f) => path.join('category', f)),
+    ...fs.readdirSync(path.join(ROOT, 'game')).filter((f) => f.endsWith('.html')).map((f) => path.join('game', f)),
+    ...fs.readdirSync(path.join(ROOT, 'blog')).filter((f) => f.endsWith('.html')).map((f) => path.join('blog', f)),
+  ];
+
+  for (const rel of htmlFiles) {
+    const lines = fs.readFileSync(path.join(ROOT, rel), 'utf8').split(/\r?\n/);
+    for (const line of lines) {
+      if (/freshplay/i.test(line) && !/id="freshplay-game-frame"|window\.FreshPlay|fp-sdk\.js/i.test(line)) {
+        assert.fail(`${rel} contains visible FreshPlay brand string: ${line.trim().slice(0, 120)}`);
+      }
+    }
+  }
+});
+
+test('sitemap.xml includes all 51 canonical URLs (incl. /daily and /game/quick-cricket), and amplify-rewrite-rules.json uses 404-200', () => {
   const sitemap = fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8');
   const games = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'games.json'), 'utf8'));
   const articles = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'articles.json'), 'utf8'));
+  const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+
+  assert.equal(locs.length, 51, `expected 51 sitemap URLs, got ${locs.length}`);
+  assert.ok(locs.includes('https://mytopscore.com/daily'), 'sitemap must include /daily');
+  assert.ok(locs.includes('https://mytopscore.com/game/quick-cricket'), 'sitemap must include /game/quick-cricket');
 
   for (const g of games) {
     assert.match(sitemap, new RegExp(`<loc>https://mytopscore.com/game/${g.id}</loc>`));

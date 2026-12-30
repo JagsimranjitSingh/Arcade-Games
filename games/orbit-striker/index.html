@@ -4,7 +4,7 @@
 
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-		<title>Orbit Striker — FreshPlay Arcade</title>
+		<title>Orbit Striker — MyTopScore</title>
 		<style>
 			*,
 			*::before,
@@ -18,7 +18,7 @@
 			body {
 				width: 100%;
 				height: 100%;
-				background: #c4e2f5;
+				background: #0a0e1a;
 				overflow: hidden;
 				touch-action: none;
 				user-select: none;
@@ -36,7 +36,7 @@
 			#loading-screen {
 				position: fixed;
 				inset: 0;
-				background: #c4e2f5;
+				background: #0a0e1a;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
@@ -284,7 +284,7 @@
 				<div class="orbit-dot-b"></div>
 			</div>
 
-			<div class="load-brand">FreshPlay Arcade</div>
+			<div class="load-brand">MyTopScore</div>
 			<div class="load-title">Orbit Striker</div>
 			<div class="load-sub">Match · Deflect · Survive</div>
 
@@ -309,10 +309,10 @@
 					{ background: 0x1a0a1a, playerCore: 0x00e5ff, fxAccent: 0xff00ff, interface: 0x0f172a, hostile: 0xffaa00 },
 					{ background: 0x101a0f, playerCore: 0xffaa00, fxAccent: 0x7c3aed, interface: 0x0f172a, hostile: 0x00ff00 },
 					{ background: 0x0a1526, playerCore: 0xff00ff, fxAccent: 0x00ffff, interface: 0x0f172a, hostile: 0xffaa00 },
-					{ background: 0x1a0505, playerCore: 0x0f172a, fxAccent: 0xff5500, interface: 0xa1a1aa, hostile: 0xff0000 },
+					{ background: 0x1a0505, playerCore: 0x00e5ff, fxAccent: 0xff5500, interface: 0xa1a1aa, hostile: 0xff0000 },
 					{ background: 0x000a14, playerCore: 0x00ffcc, fxAccent: 0xff3366, interface: 0x0f172a, hostile: 0x3366ff },
 					{ background: 0x1a1300, playerCore: 0xffd700, fxAccent: 0xcc00ff, interface: 0x0f172a, hostile: 0x0f172a },
-					{ background: 0x000000, playerCore: 0x0f172a, fxAccent: 0xff0000, interface: 0x00ff00, hostile: 0x333333 },
+					{ background: 0x000000, playerCore: 0x00e5ff, fxAccent: 0xff0000, interface: 0x00ff00, hostile: 0x333333 },
 				],
 				getCurrentPalette() {
 					const idx = Math.floor((this.currentLevel - 1) / 5) % this.palettes.length;
@@ -330,7 +330,7 @@
 
 		<!-- Attempt to load the real SDK if on portal -->
 		<script src="../../assets/js/fp-sdk.js"
-			onerror="console.warn('[FreshPlay] Standalone mode — using inline SDK.')"></script>
+			onerror="console.warn('[MyTopScore] Standalone mode — using inline SDK.')"></script>
 
 		<!-- Game -->
 		<script src="game.js"></script>

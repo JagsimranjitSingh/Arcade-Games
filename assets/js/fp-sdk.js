@@ -1,6 +1,6 @@
 /**
- * FreshPlay Arcade - Game SDK (Production v1.0)
- * Secure Parent/Iframe communication, Ad triggers, and Theme Management.
+ * MyTopScore — Game SDK
+ * Secure same-origin Parent/Iframe communication and Theme Management.
  */
 class FreshPlaySDK {
 	constructor() {
@@ -77,18 +77,27 @@ class FreshPlaySDK {
 		];
 	}
 
+	_getGameId() {
+		try {
+			const parts = window.location.pathname.split('/').filter(Boolean);
+			const idx = parts.indexOf('games');
+			if (idx >= 0 && parts[idx + 1]) return parts[idx + 1];
+		} catch (_) {}
+		return '';
+	}
+
 	/**
 	 * Executes when a player finishes a level.
-	 * Securely messages the parent portal to handle the AdSense logic.
+	 * Securely messages the parent portal to handle progress logic.
 	 */
 	levelComplete(callback) {
 		this.currentLevel++;
 
-		// SECURITY: Ensure we only message our own domain origin, preventing cross-site scripting
 		const targetOrigin = window.location.origin;
 
 		window.parent.postMessage({
 			type: 'FP_LEVEL_COMPLETE',
+			gameId: this._getGameId(),
 			level: this.currentLevel
 		}, targetOrigin);
 
@@ -111,6 +120,7 @@ class FreshPlaySDK {
 
 		window.parent.postMessage({
 			type: 'FP_GAME_OVER',
+			gameId: this._getGameId(),
 			finalScore: score
 		}, targetOrigin);
 	}

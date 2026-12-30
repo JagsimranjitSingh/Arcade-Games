@@ -88,8 +88,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
 	const fullscreenBtn = document.getElementById('fullscreen-game-btn');
 	const playerFrame = document.getElementById('game-player-frame');
+	const playerShell = document.getElementById('game-player-root');
+	const exitMobileBtn = document.getElementById('mobile-exit-game-btn');
+	const restartGameBtn = document.getElementById('mobile-restart-game-btn');
+	const mobileLaunchBtn = document.getElementById('mobile-play-fullscreen-btn');
+
+	function enterMobileGameOverlay() {
+		if (!playerShell || !playerFrame) return;
+		playerShell.classList.add('mts-mobile-fullscreen');
+		document.body.classList.add('mts-playing-fullscreen');
+		if (playerShell.requestFullscreen && window.innerWidth < 768) {
+			playerShell.requestFullscreen().catch(() => {});
+		}
+		const iframe = playerFrame.querySelector('iframe');
+		if (iframe && iframe.contentWindow) {
+			try { iframe.contentWindow.focus(); } catch (_) {}
+		}
+	}
+
+	function exitMobileGameOverlay() {
+		if (!playerShell) return;
+		playerShell.classList.remove('mts-mobile-fullscreen');
+		document.body.classList.remove('mts-playing-fullscreen');
+		if (document.fullscreenElement && document.exitFullscreen) {
+			document.exitFullscreen().catch(() => {});
+		}
+	}
+
 	if (fullscreenBtn && playerFrame) {
 		fullscreenBtn.addEventListener('click', () => {
+			if (window.innerWidth < 768 && playerShell) {
+				if (playerShell.classList.contains('mts-mobile-fullscreen')) {
+					exitMobileGameOverlay();
+				} else {
+					enterMobileGameOverlay();
+				}
+				return;
+			}
 			if (!document.fullscreenElement) {
 				if (playerFrame.requestFullscreen) {
 					playerFrame.requestFullscreen().catch(() => {});
@@ -99,6 +134,95 @@ document.addEventListener('DOMContentLoaded', () => {
 			}
 		});
 	}
+
+	if (mobileLaunchBtn) {
+		mobileLaunchBtn.addEventListener('click', enterMobileGameOverlay);
+	}
+	if (exitMobileBtn) {
+		exitMobileBtn.addEventListener('click', exitMobileGameOverlay);
+	}
+	if (restartGameBtn && playerFrame) {
+		restartGameBtn.addEventListener('click', () => {
+			const iframe = playerFrame.querySelector('iframe');
+			if (iframe) {
+				const src = iframe.getAttribute('src');
+				if (src) iframe.setAttribute('src', src);
+			}
+		});
+	}
+
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape' && playerShell && playerShell.classList.contains('mts-mobile-fullscreen')) {
+			exitMobileGameOverlay();
+		}
+	});
+
+	const playNowBtn = document.getElementById('play-game-btn');
+	if (playNowBtn && playerShell) {
+		playNowBtn.addEventListener('click', () => {
+			if (window.innerWidth < 768) {
+				enterMobileGameOverlay();
+			}
+		});
+	}
+
+	// ==========================================
+	// 2B. DESKTOP GENRES DROPDOWN
+	// ==========================================
+	const genreBtn = document.getElementById('genres-menu-btn');
+	const genreMenu = document.getElementById('genres-menu-panel');
+	if (genreBtn && genreMenu) {
+		const closeGenres = () => {
+			genreMenu.classList.add('hidden');
+			genreBtn.setAttribute('aria-expanded', 'false');
+		};
+		genreBtn.addEventListener('click', (e) => {
+			e.stopPropagation();
+			const willOpen = genreMenu.classList.contains('hidden');
+			genreMenu.classList.toggle('hidden', !willOpen);
+			genreBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+		});
+		document.addEventListener('click', (e) => {
+			if (!e.target.closest('#genres-dropdown-wrapper')) closeGenres();
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') closeGenres();
+		});
+	}
+
+	// ==========================================
+	// 2C. EN / हिंदी LANGUAGE TOGGLE
+	// ==========================================
+	const LANG_KEY = 'mts_lang';
+	function applyLanguage(lang) {
+		const isHi = lang === 'hi';
+		document.documentElement.setAttribute('data-mts-lang', isHi ? 'hi' : 'en');
+		document.querySelectorAll('.mts-lang-toggle').forEach((btn) => {
+			btn.textContent = isHi ? 'EN' : 'हिंदी';
+			btn.setAttribute('aria-label', isHi ? 'Switch to English' : 'हिंदी में देखें');
+			btn.setAttribute('aria-pressed', isHi ? 'true' : 'false');
+		});
+		document.querySelectorAll('[data-title-en]').forEach((el) => {
+			const next = isHi ? (el.getAttribute('data-title-hi') || el.getAttribute('data-title-en')) : el.getAttribute('data-title-en');
+			if (next) el.textContent = next;
+		});
+		document.querySelectorAll('[data-desc-en]').forEach((el) => {
+			const next = isHi ? (el.getAttribute('data-desc-hi') || el.getAttribute('data-desc-en')) : el.getAttribute('data-desc-en');
+			if (next) el.textContent = next;
+		});
+	}
+
+	let savedLang = 'en';
+	try { savedLang = localStorage.getItem(LANG_KEY) === 'hi' ? 'hi' : 'en'; } catch (_) {}
+	applyLanguage(savedLang);
+	document.querySelectorAll('.mts-lang-toggle').forEach((btn) => {
+		btn.addEventListener('click', () => {
+			const cur = document.documentElement.getAttribute('data-mts-lang') === 'hi' ? 'hi' : 'en';
+			const next = cur === 'hi' ? 'en' : 'hi';
+			try { localStorage.setItem(LANG_KEY, next); } catch (_) {}
+			applyLanguage(next);
+		});
+	});
 
 	// ==========================================
 	// 3. CENTRALIZED DATA FETCH & ENHANCEMENT

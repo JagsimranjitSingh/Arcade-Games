@@ -4,7 +4,7 @@
 
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-		<title>Hyper Hexagon — FreshPlay Arcade</title>
+		<title>Hyper Hexagon — MyTopScore</title>
 		<style>
 			/* Pure CSS Reset and Layout - No CDN Warnings */
 			*,
@@ -19,7 +19,7 @@
 			body {
 				width: 100%;
 				height: 100%;
-				background: #c4e2f5;
+				background: #0a0e1a;
 				overflow: hidden;
 				touch-action: none;
 				user-select: none;
@@ -37,7 +37,7 @@
 			#loading-screen {
 				position: fixed;
 				inset: 0;
-				background: #c4e2f5;
+				background: #0a0e1a;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
@@ -157,11 +157,11 @@
 				currentLevel: 1,
 				levelComplete: function (cb) {
 					this.currentLevel++;
-					console.log('[FreshPlay] Level Up! Current Level:', this.currentLevel);
+					console.log('[MyTopScore] Level Up! Current Level:', this.currentLevel);
 					if (cb) cb();
 				},
 				gameOver: function (score) {
-					console.log('[FreshPlay] Game Over. Final Score:', score);
+					console.log('[MyTopScore] Game Over. Final Score:', score);
 				},
 				getCurrentPalette: function () {
 					const palettes = [
@@ -175,7 +175,7 @@
 			};
 		</script>
 
-		<script src="../../assets/js/fp-sdk.js" onerror="console.info('[FreshPlay] Local environment detected. Using fallback SDK.')"></script>
+		<script src="../../assets/js/fp-sdk.js" onerror="console.info('[MyTopScore] Local environment detected. Using fallback SDK.')"></script>
 		<script src="game.js"></script>
 
 		<script>

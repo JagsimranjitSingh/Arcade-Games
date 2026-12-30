@@ -1,570 +1,628 @@
 [
-	{
-		"id": "neon-blade-dash",
-		"title": "Neon Blade Dash",
-		"category": "Action",
-		"thumbnail_url": "/assets/images/neon-blade-ci.png",
-		"game_url": "/games/neon-blade-dash/index.html",
-		"description": "Swipe to slice incoming glowing geometric shapes while dodging red glitch blocks. Fast-paced reflex action with shifting cyber-palettes.",
-		"rating": "4.9",
-		"play_count": "1.2M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"action",
-			"slice",
-			"ninja",
-			"cyber",
-			"reflex"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"MOUSE",
-					"TOUCH"
-				],
-				"action": "Swipe to Slice"
-			},
-			{
-				"keys": [
-					"AVOID"
-				],
-				"action": "Red Glitch Blocks"
-			}
-		]
-	},
-	{
-		"id": "orbit-striker",
-		"title": "Orbit Striker",
-		"category": "Action",
-		"thumbnail_url": "/assets/images/orbit-striker-ci.png",
-		"game_url": "/games/orbit-striker/index.html",
-		"description": "Rotate a dual-colored shield around a central core to deflect matching incoming lasers.",
-		"rating": "4.7",
-		"play_count": "850K",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"action",
-			"orbit",
-			"shield",
-			"deflect"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"A",
-					"D",
-					"ARROWS"
-				],
-				"action": "Rotate Shield"
-			}
-		]
-	},
-	{
-		"id": "hyper-hexagon",
-		"title": "Hyper Hexagon",
-		"category": "Action",
-		"thumbnail_url": "/assets/images/hyper-hexagon-ci.png",
-		"game_url": "/games/hyper-hexagon/index.html",
-		"description": "Navigate a constantly shrinking hexagonal maze by rotating your ship through the gaps.",
-		"rating": "4.8",
-		"play_count": "2.1M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"action",
-			"hexagon",
-			"maze",
-			"survival"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"LEFT",
-					"RIGHT"
-				],
-				"action": "Rotate Ship"
-			}
-		]
-	},
-	{
-		"id": "glitch-jumper",
-		"title": "Glitch Jumper",
-		"category": "Action",
-		"thumbnail_url": "/assets/images/glitch-jumper-ci.png",
-		"game_url": "/games/glitch-jumper/index.html",
-		"description": "Leap across platforms that flicker in and out of existence based on the background music rhythm.",
-		"rating": "4.6",
-		"play_count": "500K",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"action",
-			"platformer",
-			"rhythm",
-			"jump"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"SPACE",
-					"TAP"
-				],
-				"action": "Jump"
-			}
-		]
-	},
-	{
-		"id": "hexa-merge",
-		"title": "Hexa Merge",
-		"category": "Puzzle",
-		"thumbnail_url": "/assets/images/hexa-merge-ci.png",
-		"game_url": "/games/hexa-merge/index.html",
-		"description": "Place hexagonal tiles on a board; connecting three of the same number merges them into a higher value.",
-		"rating": "4.5",
-		"play_count": "320K",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"puzzle",
-			"merge",
-			"hexagon",
-			"math",
-			"tiles"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"TAP"
-				],
-				"action": "Place Tiles"
-			}
-		]
-	},
-	{
-		"id": "light-linker",
-		"title": "Light Linker",
-		"category": "Puzzle",
-		"thumbnail_url": "/assets/images/light-linker-ci.png",
-		"game_url": "/games/light-linker/index.html",
-		"description": "Draw paths to connect matching neon nodes without crossing other colored light streams.",
-		"rating": "4.8",
-		"play_count": "900K",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"puzzle",
-			"connect",
-			"path",
-			"logic",
-			"neon"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"DRAG",
-					"SWIPE"
-				],
-				"action": "Draw Path"
-			}
-		]
-	},
-	{
-		"id": "block-unblock",
-		"title": "Block Unblock",
-		"category": "Puzzle",
-		"thumbnail_url": "/assets/images/block-unblock-ci.png",
-		"game_url": "/games/block-unblock/index.html",
-		"description": "Slide interlocking neon blocks out of the way to free the glowing master block.",
-		"rating": "4.7",
-		"play_count": "600K",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"puzzle",
-			"slide",
-			"blocks",
-			"logic",
-			"escape"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"DRAG",
-					"SWIPE"
-				],
-				"action": "Slide Blocks"
-			}
-		]
-	},
-	{
-		"id": "chroma-sort",
-		"title": "Chroma Sort",
-		"category": "Puzzle",
-		"thumbnail_url": "/assets/images/chroma-sort-ci.png",
-		"game_url": "/games/chroma-sort/index.html",
-		"description": "Pour mixed neon liquids between test tubes until each tube contains only one solid color.",
-		"rating": "4.9",
-		"play_count": "1.5M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"puzzle",
-			"sort",
-			"color",
-			"logic",
-			"liquid"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"CLICK",
-					"TAP"
-				],
-				"action": "Pour Liquid"
-			}
-		]
-	},
-	{
-		"id": "neon-rider",
-		"title": "Neon Rider",
-		"category": "Endless Runner",
-		"thumbnail_url": "/assets/images/neon-rider-ci.png",
-		"game_url": "/games/neon-rider/index.html",
-		"description": "Ride a glowing light cycle on a procedurally generated track, Jump ramps to cross gaps.",
-		"rating": "4.8",
-		"play_count": "1.1M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"runner",
-			"bike",
-			"neon",
-			"survival"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"SPACE"
-				],
-				"action": "Jump"
-			}
-		]
-	},
-	{
-		"id": "space-scavenger",
-		"title": "Space Scavenger",
-		"category": "Survival",
-		"thumbnail_url": "/assets/images/space-ci.png",
-		"game_url": "/games/space-scavenger/index.html",
-		"description": "Fly a ship through an asteroid field, collecting scrap to upgrade your shields on the fly.",
-		"rating": "4.6",
-		"play_count": "850K",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"survival",
-			"space",
-			"asteroid",
-			"upgrade",
-			"ship"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"ARROWS",
-					"TOUCH"
-				],
-				"action": "Steer Ship"
-			}
-		]
-	},
-	{
-		"id": "rooftop-cyber-punk",
-		"title": "Rooftop Cyber Punk",
-		"category": "Endless Runner",
-		"thumbnail_url": "/assets/images/rooftop-ci.png",
-		"game_url": "/games/rooftop-cyber-punk/index.html",
-		"description": "Parkour across futuristic rooftops, sliding under vents and vaulting over neon signs.",
-		"rating": "4.7",
-		"play_count": "2.3M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"runner",
-			"parkour",
-			"cyberpunk",
-			"jump",
-			"slide"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"UP",
-					"SWIPE UP"
-				],
-				"action": "Jump / Vault"
-			},
-			{
-				"keys": [
-					"DOWN",
-					"SWIPE DOWN"
-				],
-				"action": "Slide"
-			}
-		]
-	},
-	{
-		"id": "deep-dive",
-		"title": "Deep Dive",
-		"category": "Survival",
-		"thumbnail_url": "/assets/images/deep-dive-ci.png",
-		"game_url": "/games/deep-dive/index.html",
-		"description": "Control a submarine descending into the abyss, managing oxygen and dodging sea monsters.",
-		"rating": "4.9",
-		"play_count": "1.8M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"survival",
-			"submarine",
-			"ocean",
-			"avoid",
-			"abyss"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"ARROWS",
-					"DRAG"
-				],
-				"action": "Navigate"
-			},
-			{
-				"keys": [
-					"SPACE",
-					"TAP"
-				],
-				"action": "Boost / Sonar"
-			}
-		]
-	},
-	{
-		"id": "neon-pinball",
-		"title": "Neon Pinball",
-		"category": "Physics & Skill",
-		"thumbnail_url": "/assets/images/neon-pinball-ci.png",
-		"game_url": "/games/neon-pinball/index.html",
-		"description": "A sleek, physics-based pinball table with glowing bumpers and multi-ball triggers.",
-		"rating": "4.8",
-		"play_count": "1.4M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"pinball",
-			"physics",
-			"neon",
-			"arcade",
-			"skill"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"LEFT/RIGHT",
-					"TAP SIDES"
-				],
-				"action": "Flippers"
-			},
-			{
-				"keys": [
-					"DOWN",
-					"SWIPE DOWN"
-				],
-				"action": "Launch Ball"
-			}
-		]
-	},
-	{
-		"id": "sling-drift",
-		"title": "Sling Drift",
-		"category": "Physics & Skill",
-		"thumbnail_url": "/assets/images/sling-drift-ci.png",
-		"game_url": "/games/sling-drift/index.html",
-		"description": "Tap and hold to attach a rope to a pillar and sling your car around a tight corner.",
-		"rating": "4.7",
-		"play_count": "2.2M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"drift",
-			"car",
-			"sling",
-			"physics",
-			"timing"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"SPACE",
-					"HOLD TOUCH"
-				],
-				"action": "Attach & Drift"
-			}
-		]
-	},
-	{
-		"id": "stack-builder",
-		"title": "Stack Builder",
-		"category": "Physics & Skill",
-		"thumbnail_url": "/assets/images/stack-builder-ci.png",
-		"game_url": "/games/stack-builder/index.html",
-		"description": "Drop swaying blocks directly on top of each other to build the highest tower possible.",
-		"rating": "4.6",
-		"play_count": "900K",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"stack",
-			"tower",
-			"build",
-			"timing",
-			"physics"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"SPACE",
-					"TAP"
-				],
-				"action": "Drop Block"
-			}
-		]
-	},
-	{
-		"id": "cannon-basketball",
-		"title": "Cannon Basketball",
-		"category": "Physics & Skill",
-		"thumbnail_url": "/assets/images/cannon-ball-ci.png",
-		"game_url": "/games/cannon-basketball/index.html",
-		"description": "Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop.",
-		"rating": "4.9",
-		"play_count": "1.7M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"basketball",
-			"cannon",
-			"physics",
-			"bounce",
-			"puzzle"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"DRAG",
-					"MOUSE"
-				],
-				"action": "Aim"
-			},
-			{
-				"keys": [
-					"RELEASE"
-				],
-				"action": "Shoot"
-			}
-		]
-	},
-	{
-		"id": "idle-arcade-tycoon",
-		"title": "Idle Arcade Tycoon",
-		"category": "Strategy & Idle",
-		"thumbnail_url": "/assets/images/idle-arcade-ci.png",
-		"game_url": "/games/idle-arcade-tycoon/index.html",
-		"description": "Start with one cabinet and slowly upgrade to a massive, neon-lit gaming empire.",
-		"rating": "4.8",
-		"play_count": "2.5M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"idle",
-			"tycoon",
-			"arcade",
-			"upgrade",
-			"strategy"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"CLICK",
-					"TAP"
-				],
-				"action": "Buy & Upgrade"
-			}
-		]
-	},
-	{
-		"id": "merge-weapons",
-		"title": "Merge Weapons",
-		"category": "Strategy & Idle",
-		"thumbnail_url": "/assets/images/merge-wepons-ci.png",
-		"game_url": "/games/merge-weapons/index.html",
-		"description": "Buy basic swords, merge two identical ones to create a stronger one, and equip heroes to fight auto-battles.",
-		"rating": "4.7",
-		"play_count": "1.9M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"merge",
-			"weapons",
-			"idle",
-			"auto-battler",
-			"strategy"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"DRAG",
-					"TOUCH"
-				],
-				"action": "Merge Items"
-			}
-		]
-	},
-	{
-		"id": "tower-defense-minimal",
-		"title": "Tower Defense Minimal",
-		"category": "Strategy & Idle",
-		"thumbnail_url": "/assets/images/tower-defense-ci.png",
-		"game_url": "/games/tower-defense-minimal/index.html",
-		"description": "Place geometric towers that shoot lasers to stop waves of incoming virus particles.",
-		"rating": "4.9",
-		"play_count": "1.1M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"tower defense",
-			"strategy",
-			"minimal",
-			"laser",
-			"tactics"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"CLICK",
-					"TAP"
-				],
-				"action": "Place Towers"
-			}
-		]
-	},
-	{
-		"id": "clicker-miner",
-		"title": "Clicker Miner",
-		"category": "Strategy & Idle",
-		"thumbnail_url": "/assets/images/clicker-miner-ci.png",
-		"game_url": "/games/clicker-miner/index.html",
-		"description": "Tap the screen to mine digital currency, then buy automated bots to mine for you while away.",
-		"rating": "4.6",
-		"play_count": "1.5M",
-		"author": "FreshPlay Studios",
-		"seo_keywords": [
-			"clicker",
-			"idle",
-			"mine",
-			"upgrade",
-			"incremental"
-		],
-		"how_to_play": [
-			{
-				"keys": [
-					"TAP",
-					"CLICK"
-				],
-				"action": "Mine Currency"
-			}
-		]
-	}
+  {
+    "id": "quick-cricket",
+    "title": "Quick Cricket",
+    "title_hi": "क्विक क्रिकेट (Quick Cricket)",
+    "seo_title": "Quick Cricket: Free 1-Over Cricket Game | MyTopScore",
+    "category": "Action",
+    "thumbnail_url": "/assets/images/quick-cricket-ci.jpg",
+    "game_url": "/games/quick-cricket/index.html",
+    "description": "Fast 1-over arcade cricket batting game. Time your swing against fast, spin, and bouncer deliveries to smash fours and sixes before your 6 balls run out.",
+    "description_hi": "1 ओवर (6 गेंदें) में सबसे बड़ा स्कोर बनाएं! सही समय पर टैप या क्लिक करके चौके और छक्के लगाएं और दोस्तों को चुनौती दें।",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "cricket game",
+      "online cricket",
+      "quick cricket",
+      "1 over cricket",
+      "batting game",
+      "free cricket game india",
+      "action"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "TAP",
+          "CLICK"
+        ],
+        "action": "Swing the Bat"
+      },
+      {
+        "keys": [
+          "SPACE"
+        ],
+        "action": "Time Your Shot"
+      }
+    ]
+  },
+  {
+    "id": "neon-blade-dash",
+    "title": "Neon Blade Dash",
+    "seo_title": "Neon Blade Dash: Shape Slicer Action Game | MyTopScore",
+    "category": "Action",
+    "thumbnail_url": "/assets/images/neon-blade-ci.png",
+    "game_url": "/games/neon-blade-dash/index.html",
+    "description": "Swipe to slice incoming glowing geometric shapes while dodging red glitch blocks. Fast-paced reflex action with shifting cyber-palettes.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "action",
+      "slice",
+      "ninja",
+      "cyber",
+      "reflex"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "MOUSE",
+          "TOUCH"
+        ],
+        "action": "Swipe to Slice"
+      },
+      {
+        "keys": [
+          "AVOID"
+        ],
+        "action": "Red Glitch Blocks"
+      }
+    ],
+    "title_hi": "निऑन ब्लेड डैश",
+    "description_hi": "लाल ग्लिच ब्लॉक से बचते हुए चमकती ज्यामितीय आकृतियों को स्वाइप करके काटें।"
+  },
+  {
+    "id": "orbit-striker",
+    "title": "Orbit Striker",
+    "seo_title": "Orbit Striker: Shield Deflect Arcade Game | MyTopScore",
+    "category": "Action",
+    "thumbnail_url": "/assets/images/orbit-striker-ci.png",
+    "game_url": "/games/orbit-striker/index.html",
+    "description": "Rotate a dual-colored shield around a central core to deflect matching incoming lasers.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "action",
+      "orbit",
+      "shield",
+      "deflect"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "A",
+          "D",
+          "ARROWS"
+        ],
+        "action": "Rotate Shield"
+      }
+    ]
+  },
+  {
+    "id": "hyper-hexagon",
+    "title": "Hyper Hexagon",
+    "seo_title": "Hyper Hexagon: Maze Dodge Reflex Game | MyTopScore",
+    "category": "Action",
+    "thumbnail_url": "/assets/images/hyper-hexagon-ci.png",
+    "game_url": "/games/hyper-hexagon/index.html",
+    "description": "Navigate a constantly shrinking hexagonal maze by rotating your ship through the gaps.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "action",
+      "hexagon",
+      "maze",
+      "survival"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "LEFT",
+          "RIGHT"
+        ],
+        "action": "Rotate Ship"
+      }
+    ]
+  },
+  {
+    "id": "glitch-jumper",
+    "title": "Glitch Jumper",
+    "seo_title": "Glitch Jumper: Rhythm Platformer Game | MyTopScore",
+    "category": "Action",
+    "thumbnail_url": "/assets/images/glitch-jumper-ci.png",
+    "game_url": "/games/glitch-jumper/index.html",
+    "description": "Leap across platforms that flicker in and out of existence based on the background music rhythm.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "action",
+      "platformer",
+      "rhythm",
+      "jump"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "SPACE",
+          "TAP"
+        ],
+        "action": "Jump"
+      }
+    ]
+  },
+  {
+    "id": "hexa-merge",
+    "title": "Hexa Merge",
+    "seo_title": "Hexa Merge: Hexagon Tile Puzzle, Play Free | MyTopScore",
+    "category": "Puzzle",
+    "thumbnail_url": "/assets/images/hexa-merge-ci.png",
+    "game_url": "/games/hexa-merge/index.html",
+    "description": "Place hexagonal tiles on a board; connecting three of the same number merges them into a higher value.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "puzzle",
+      "merge",
+      "hexagon",
+      "math",
+      "tiles",
+      "hexa merge",
+      "hexagon puzzle",
+      "number merge game"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "TAP"
+        ],
+        "action": "Place Tiles"
+      }
+    ],
+    "title_hi": "हेक्सा मर्ज: टाइल पज़ल",
+    "description_hi": "हेक्सागन टाइलों को बोर्ड पर रखें और एक जैसे तीन नंबर मिलाकर बड़ा नंबर बनाएं।"
+  },
+  {
+    "id": "light-linker",
+    "title": "Light Linker",
+    "seo_title": "Light Linker: Connect the Dots Logic Puzzle | MyTopScore",
+    "category": "Puzzle",
+    "thumbnail_url": "/assets/images/light-linker-ci.png",
+    "game_url": "/games/light-linker/index.html",
+    "description": "Draw paths to connect matching neon nodes without crossing other colored light streams.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "puzzle",
+      "connect",
+      "path",
+      "logic",
+      "neon",
+      "connect dots",
+      "pipe puzzle",
+      "flow puzzle"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "DRAG",
+          "SWIPE"
+        ],
+        "action": "Draw Path"
+      }
+    ]
+  },
+  {
+    "id": "block-unblock",
+    "title": "Block Unblock",
+    "seo_title": "Block Unblock: Unblock Me Slide Puzzle | MyTopScore",
+    "category": "Puzzle",
+    "thumbnail_url": "/assets/images/block-unblock-ci.png",
+    "game_url": "/games/block-unblock/index.html",
+    "description": "Slide interlocking neon blocks out of the way to free the glowing master block.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "puzzle",
+      "slide",
+      "blocks",
+      "logic",
+      "escape",
+      "unblock me",
+      "sliding block puzzle",
+      "escape puzzle"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "DRAG",
+          "SWIPE"
+        ],
+        "action": "Slide Blocks"
+      }
+    ],
+    "title_hi": "ब्लॉक अनब्लॉक: स्लाइड पज़ल",
+    "description_hi": "रास्ता खाली करने के लिए ब्लॉक्स को सरकाएं और मुख्य चमकते ब्लॉक को बाहर निकालें।"
+  },
+  {
+    "id": "chroma-sort",
+    "title": "Chroma Sort",
+    "seo_title": "Chroma Sort: Water Sort Puzzle, Play Free | MyTopScore",
+    "category": "Puzzle",
+    "thumbnail_url": "/assets/images/chroma-sort-ci.png",
+    "game_url": "/games/chroma-sort/index.html",
+    "description": "Pour mixed neon liquids between test tubes until each tube contains only one solid color.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "puzzle",
+      "sort",
+      "color",
+      "logic",
+      "liquid",
+      "water sort puzzle",
+      "color sort game",
+      "tube puzzle"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "CLICK",
+          "TAP"
+        ],
+        "action": "Pour Liquid"
+      }
+    ],
+    "title_hi": "क्रोमा सॉर्ट: वॉटर सॉर्ट पज़ल",
+    "description_hi": "रंगीन तरल को टेस्ट ट्यूब के बीच तब तक डालें जब तक हर ट्यूब में केवल एक ही रंग न रह जाए।"
+  },
+  {
+    "id": "neon-rider",
+    "title": "Neon Rider",
+    "seo_title": "Neon Rider: Bike Ramp Endless Runner | MyTopScore",
+    "category": "Endless Runner",
+    "thumbnail_url": "/assets/images/neon-rider-ci.png",
+    "game_url": "/games/neon-rider/index.html",
+    "description": "Ride a glowing light cycle on a procedurally generated track, Jump ramps to cross gaps.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "runner",
+      "bike",
+      "neon",
+      "survival"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "SPACE"
+        ],
+        "action": "Jump"
+      }
+    ]
+  },
+  {
+    "id": "space-scavenger",
+    "title": "Space Scavenger",
+    "seo_title": "Space Scavenger: Asteroid Survival Game | MyTopScore",
+    "category": "Survival",
+    "thumbnail_url": "/assets/images/space-ci.png",
+    "game_url": "/games/space-scavenger/index.html",
+    "description": "Fly a ship through an asteroid field, collecting scrap to upgrade your shields on the fly.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "survival",
+      "space",
+      "asteroid",
+      "upgrade",
+      "ship"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "ARROWS",
+          "TOUCH"
+        ],
+        "action": "Steer Ship"
+      }
+    ]
+  },
+  {
+    "id": "rooftop-cyber-punk",
+    "title": "Rooftop Cyber Punk",
+    "seo_title": "Rooftop Cyber Punk: Parkour Runner Game | MyTopScore",
+    "category": "Endless Runner",
+    "thumbnail_url": "/assets/images/rooftop-ci.png",
+    "game_url": "/games/rooftop-cyber-punk/index.html",
+    "description": "Parkour across futuristic rooftops, sliding under vents and vaulting over neon signs.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "runner",
+      "parkour",
+      "cyberpunk",
+      "jump",
+      "slide"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "UP",
+          "SWIPE UP"
+        ],
+        "action": "Jump / Vault"
+      },
+      {
+        "keys": [
+          "DOWN",
+          "SWIPE DOWN"
+        ],
+        "action": "Slide"
+      }
+    ]
+  },
+  {
+    "id": "deep-dive",
+    "title": "Deep Dive",
+    "seo_title": "Deep Dive: Submarine Ocean Survival Game | MyTopScore",
+    "category": "Survival",
+    "thumbnail_url": "/assets/images/deep-dive-ci.png",
+    "game_url": "/games/deep-dive/index.html",
+    "description": "Control a submarine descending into the abyss, managing oxygen and dodging sea monsters.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "survival",
+      "submarine",
+      "ocean",
+      "avoid",
+      "abyss"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "ARROWS",
+          "DRAG"
+        ],
+        "action": "Navigate"
+      },
+      {
+        "keys": [
+          "SPACE",
+          "TAP"
+        ],
+        "action": "Boost / Sonar"
+      }
+    ],
+    "title_hi": "डीप डाइव: सबमरीन सर्वाइवल",
+    "description_hi": "समुद्र की गहराई में पनडुब्बी चलाएं, ऑक्सीजन संभालें और खतरों से बचकर स्कोर बनाएं।"
+  },
+  {
+    "id": "neon-pinball",
+    "title": "Neon Pinball",
+    "seo_title": "Neon Pinball: Arcade Physics Pinball Game | MyTopScore",
+    "category": "Physics & Skill",
+    "thumbnail_url": "/assets/images/neon-pinball-ci.png",
+    "game_url": "/games/neon-pinball/index.html",
+    "description": "A sleek, physics-based pinball table with glowing bumpers and multi-ball triggers.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "pinball",
+      "physics",
+      "neon",
+      "arcade",
+      "skill",
+      "pinball online",
+      "free pinball game"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "LEFT/RIGHT",
+          "TAP SIDES"
+        ],
+        "action": "Flippers"
+      },
+      {
+        "keys": [
+          "DOWN",
+          "SWIPE DOWN"
+        ],
+        "action": "Launch Ball"
+      }
+    ]
+  },
+  {
+    "id": "sling-drift",
+    "title": "Sling Drift",
+    "seo_title": "Sling Drift: One-Tap Car Drift Game | MyTopScore",
+    "category": "Physics & Skill",
+    "thumbnail_url": "/assets/images/sling-drift-ci.png",
+    "game_url": "/games/sling-drift/index.html",
+    "description": "Tap and hold to attach a rope to a pillar and sling your car around a tight corner.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "drift",
+      "car",
+      "sling",
+      "physics",
+      "timing",
+      "car drift game",
+      "one tap drift"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "SPACE",
+          "HOLD TOUCH"
+        ],
+        "action": "Attach & Drift"
+      }
+    ],
+    "title_hi": "स्लिंग ड्रिफ्ट: कार रेसिंग",
+    "description_hi": "तीखे मोड़ों पर कार को ड्रिफ्ट करने के लिए सही समय पर टैप करके होल्ड करें।"
+  },
+  {
+    "id": "stack-builder",
+    "title": "Stack Builder",
+    "seo_title": "Stack Builder: Tower Stacking Timing Game | MyTopScore",
+    "category": "Physics & Skill",
+    "thumbnail_url": "/assets/images/stack-builder-ci.png",
+    "game_url": "/games/stack-builder/index.html",
+    "description": "Drop swaying blocks directly on top of each other to build the highest tower possible.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "stack",
+      "tower",
+      "build",
+      "timing",
+      "physics",
+      "tower stacker",
+      "block stack game"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "SPACE",
+          "TAP"
+        ],
+        "action": "Drop Block"
+      }
+    ]
+  },
+  {
+    "id": "cannon-basketball",
+    "title": "Cannon Basketball",
+    "seo_title": "Cannon Basketball: Physics Hoop Puzzle | MyTopScore",
+    "category": "Physics & Skill",
+    "thumbnail_url": "/assets/images/cannon-ball-ci.png",
+    "game_url": "/games/cannon-basketball/index.html",
+    "description": "Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "basketball",
+      "cannon",
+      "physics",
+      "bounce",
+      "puzzle",
+      "basketball game",
+      "hoop shot puzzle"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "DRAG",
+          "MOUSE"
+        ],
+        "action": "Aim"
+      },
+      {
+        "keys": [
+          "RELEASE"
+        ],
+        "action": "Shoot"
+      }
+    ],
+    "title_hi": "कैनन बास्केटबॉल",
+    "description_hi": "तोप से बास्केटबॉल दागें, दीवारों से टकराएं और गेंद को सीधे बास्केट में डालें।"
+  },
+  {
+    "id": "idle-arcade-tycoon",
+    "title": "Idle Arcade Tycoon",
+    "seo_title": "Idle Arcade Tycoon: Retro Arcade Idle Game | MyTopScore",
+    "category": "Strategy & Idle",
+    "thumbnail_url": "/assets/images/idle-arcade-ci.png",
+    "game_url": "/games/idle-arcade-tycoon/index.html",
+    "description": "Start with one cabinet and slowly upgrade to a massive, neon-lit gaming empire.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "idle",
+      "tycoon",
+      "arcade",
+      "upgrade",
+      "strategy"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "CLICK",
+          "TAP"
+        ],
+        "action": "Buy & Upgrade"
+      }
+    ],
+    "title_hi": "आइडल आर्केड टाइकून",
+    "description_hi": "एक आर्केड मशीन से शुरुआत करें और अपग्रेड करके बड़ा गेमिंग हब बनाएं।"
+  },
+  {
+    "id": "merge-weapons",
+    "title": "Merge Weapons",
+    "seo_title": "Merge Weapons: Sword Merge Auto-Battler | MyTopScore",
+    "category": "Strategy & Idle",
+    "thumbnail_url": "/assets/images/merge-wepons-ci.png",
+    "game_url": "/games/merge-weapons/index.html",
+    "description": "Buy basic swords, merge two identical ones to create a stronger one, and equip heroes to fight auto-battles.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "merge",
+      "weapons",
+      "idle",
+      "auto-battler",
+      "strategy"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "DRAG",
+          "TOUCH"
+        ],
+        "action": "Merge Items"
+      }
+    ]
+  },
+  {
+    "id": "tower-defense-minimal",
+    "title": "Tower Defense Minimal",
+    "seo_title": "Tower Defense Minimal: Strategy Game Free | MyTopScore",
+    "category": "Strategy & Idle",
+    "thumbnail_url": "/assets/images/tower-defense-ci.png",
+    "game_url": "/games/tower-defense-minimal/index.html",
+    "description": "Place geometric towers that shoot lasers to stop waves of incoming virus particles.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "tower defense",
+      "strategy",
+      "minimal",
+      "laser",
+      "tactics",
+      "free tower defense game",
+      "td strategy"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "CLICK",
+          "TAP"
+        ],
+        "action": "Place Towers"
+      }
+    ],
+    "title_hi": "टावर डिफेंस मिनिमल",
+    "description_hi": "आने वाले वायरस वेव्स को रोकने के लिए लेज़र टावर सही जगह पर लगाएं।"
+  },
+  {
+    "id": "clicker-miner",
+    "title": "Clicker Miner",
+    "seo_title": "Clicker Miner: Mining Incremental Game | MyTopScore",
+    "category": "Strategy & Idle",
+    "thumbnail_url": "/assets/images/clicker-miner-ci.png",
+    "game_url": "/games/clicker-miner/index.html",
+    "description": "Tap the screen to mine digital currency, then buy automated bots to mine for you while away.",
+    "author": "MyTopScore",
+    "seo_keywords": [
+      "clicker",
+      "idle",
+      "mine",
+      "upgrade",
+      "incremental",
+      "clicker game",
+      "mining idle game"
+    ],
+    "how_to_play": [
+      {
+        "keys": [
+          "TAP",
+          "CLICK"
+        ],
+        "action": "Mine Currency"
+      }
+    ]
+  }
 ]

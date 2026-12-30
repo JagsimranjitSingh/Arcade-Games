@@ -5,35 +5,40 @@
 (() => {
 	"use strict";
 
-	//  PALETTE DEFAULTS  (overridden by FreshPlay)
+	//  PALETTE DEFAULTS
 	const DEFAULT_PALETTE = {
-		background: '#0a0e1a',
-		playerCore: '#00e5ff',
-		hostile: "#ff2d55",
-		fxAccent: "#ffe600",
-		interface: '#1e293b',
+		background: "#0a0e1a",
+		playerCore: "#00e5ff",
+		hostile: "#ff3b6b",
+		fxAccent: "#facc15",
+		interface: "#1e3152",
+		success: "#34d399",
 	};
 
 	function getPalette() {
 		try {
 			const p = window.FreshPlay?.getCurrentPalette?.();
-			return p && typeof p === "object" ? { ...DEFAULT_PALETTE, ...p } : { ...DEFAULT_PALETTE };
-		} catch (_) { return { ...DEFAULT_PALETTE }; }
+			if (p && typeof p === "object") {
+				return { ...DEFAULT_PALETTE, ...p };
+			}
+			return { ...DEFAULT_PALETTE };
+		} catch (_) {
+			return { ...DEFAULT_PALETTE };
+		}
 	}
 
-	// hex → 0xRRGGBB number
 	function hex(str) {
-		return parseInt(str.replace("#", ""), 16);
+		return parseInt(String(str || "#000000").replace("#", ""), 16);
 	}
 
 	//  GRID & PATH CONSTANTS
-	const CELL = 48;          // grid cell size
+	const CELL = 48;
 	const COLS = 18;
 	const ROWS = 13;
 	const W = COLS * CELL; // 864
 	const H = ROWS * CELL; // 624
+	const HUD_H = 44;
 
-	// Path defined as grid column,row waypoints
 	const PATH_WAYPOINTS = [
 		{ col: 0, row: 2 },
 		{ col: 4, row: 2 },
@@ -44,14 +49,13 @@
 		{ col: 12, row: 10 },
 		{ col: 16, row: 10 },
 		{ col: 16, row: 6 },
-		{ col: 17, row: 6 },   // exit → core
+		{ col: 17, row: 6 },
 	];
 
 	function wpPx(wp) {
 		return { x: wp.col * CELL + CELL / 2, y: wp.row * CELL + CELL / 2 };
 	}
 
-	// Cells that are ON the path (blocked from tower placement)
 	function buildPathSet() {
 		const s = new Set();
 		for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
@@ -68,77 +72,111 @@
 	}
 	const PATH_SET = buildPathSet();
 
-	//  AUDIO SYNTHESIS  (Web Audio API)
+	//  AUDIO SYNTHESIS (Web Audio API)
 	let audioCtx = null;
+	let isAudioMuted = false;
+	try {
+		isAudioMuted = localStorage.getItem("tdm_muted") === "1";
+	} catch (_) {}
+
 	function getAudioCtx() {
 		if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 		return audioCtx;
 	}
 
 	function playLaser() {
+		if (isAudioMuted) return;
 		try {
 			const ctx = getAudioCtx();
+			if (ctx.state === "suspended") ctx.resume();
 			const o = ctx.createOscillator();
 			const g = ctx.createGain();
 			o.connect(g); g.connect(ctx.destination);
-			o.type = "square";
-			o.frequency.setValueAtTime(1200, ctx.currentTime);
-			o.frequency.exponentialRampToValueAtTime(400, ctx.currentTime + 0.08);
-			g.gain.setValueAtTime(0.18, ctx.currentTime);
-			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+			o.type = "triangle";
+			o.frequency.setValueAtTime(980, ctx.currentTime);
+			o.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.065);
+			g.gain.setValueAtTime(0.08, ctx.currentTime);
+			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.075);
 			o.start(ctx.currentTime);
-			o.stop(ctx.currentTime + 0.1);
-		} catch (_) { }
+			o.stop(ctx.currentTime + 0.08);
+		} catch (_) {}
 	}
 
 	function playExplosion() {
+		if (isAudioMuted) return;
 		try {
 			const ctx = getAudioCtx();
-			const buf = ctx.createBuffer(1, ctx.sampleRate * 0.25, ctx.sampleRate);
+			if (ctx.state === "suspended") ctx.resume();
+			const len = Math.floor(ctx.sampleRate * 0.16);
+			const buf = ctx.createBuffer(1, len, ctx.sampleRate);
 			const data = buf.getChannelData(0);
-			for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2);
+			for (let i = 0; i < data.length; i++) {
+				data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / data.length, 2.2);
+			}
 			const src = ctx.createBufferSource();
 			src.buffer = buf;
 			const f = ctx.createBiquadFilter();
-			f.type = "lowpass"; f.frequency.value = 400;
+			f.type = "lowpass"; f.frequency.value = 520;
 			const g = ctx.createGain();
-			g.gain.setValueAtTime(0.6, ctx.currentTime);
-			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+			g.gain.setValueAtTime(0.24, ctx.currentTime);
+			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
 			src.connect(f); f.connect(g); g.connect(ctx.destination);
 			src.start();
-		} catch (_) { }
+		} catch (_) {}
 	}
 
 	function playFail() {
+		if (isAudioMuted) return;
 		try {
 			const ctx = getAudioCtx();
+			if (ctx.state === "suspended") ctx.resume();
 			const o = ctx.createOscillator();
 			const g = ctx.createGain();
 			o.connect(g); g.connect(ctx.destination);
 			o.type = "sawtooth";
-			o.frequency.setValueAtTime(180, ctx.currentTime);
-			o.frequency.linearRampToValueAtTime(60, ctx.currentTime + 0.5);
-			g.gain.setValueAtTime(0.5, ctx.currentTime);
-			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.55);
+			o.frequency.setValueAtTime(190, ctx.currentTime);
+			o.frequency.linearRampToValueAtTime(62, ctx.currentTime + 0.36);
+			g.gain.setValueAtTime(0.25, ctx.currentTime);
+			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
 			o.start(ctx.currentTime);
-			o.stop(ctx.currentTime + 0.6);
-		} catch (_) { }
+			o.stop(ctx.currentTime + 0.42);
+		} catch (_) {}
 	}
 
 	function playPlace() {
+		if (isAudioMuted) return;
 		try {
 			const ctx = getAudioCtx();
+			if (ctx.state === "suspended") ctx.resume();
 			const o = ctx.createOscillator();
 			const g = ctx.createGain();
 			o.connect(g); g.connect(ctx.destination);
 			o.type = "sine";
-			o.frequency.setValueAtTime(600, ctx.currentTime);
-			o.frequency.exponentialRampToValueAtTime(900, ctx.currentTime + 0.06);
-			g.gain.setValueAtTime(0.2, ctx.currentTime);
+			o.frequency.setValueAtTime(520, ctx.currentTime);
+			o.frequency.exponentialRampToValueAtTime(840, ctx.currentTime + 0.06);
+			g.gain.setValueAtTime(0.12, ctx.currentTime);
+			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+			o.start(ctx.currentTime);
+			o.stop(ctx.currentTime + 0.095);
+		} catch (_) {}
+	}
+
+	function playSell() {
+		if (isAudioMuted) return;
+		try {
+			const ctx = getAudioCtx();
+			if (ctx.state === "suspended") ctx.resume();
+			const o = ctx.createOscillator();
+			const g = ctx.createGain();
+			o.connect(g); g.connect(ctx.destination);
+			o.type = "sine";
+			o.frequency.setValueAtTime(740, ctx.currentTime);
+			o.frequency.exponentialRampToValueAtTime(420, ctx.currentTime + 0.08);
+			g.gain.setValueAtTime(0.12, ctx.currentTime);
 			g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
 			o.start(ctx.currentTime);
-			o.stop(ctx.currentTime + 0.1);
-		} catch (_) { }
+			o.stop(ctx.currentTime + 0.11);
+		} catch (_) {}
 	}
 
 	//  WAVE CONFIGURATION
@@ -148,7 +186,7 @@
 			hp: 30 + level * 20,
 			speed: 55 + level * 8,
 			reward: 12 + level * 3,
-			delay: Math.max(300, 900 - level * 40),   // ms between spawns
+			delay: Math.max(280, 900 - level * 42),
 		};
 	}
 
@@ -156,12 +194,12 @@
 	class GameScene extends Phaser.Scene {
 		constructor() { super({ key: "GameScene" }); }
 
-		// init
 		init() {
 			this.pal = getPalette();
 			this.level = 1;
 			this.energy = 80;
 			this.score = 0;
+			this.totalKills = 0;
 			this.coreHp = 20;
 			this.maxCoreHp = 20;
 			this.towers = [];
@@ -176,66 +214,123 @@
 			this.waveKills = 0;
 			this.waveTotal = 0;
 			this.gameEnded = false;
+			this.gameSpeed = 1;
+			this.isPaused = false;
+			this.isMuted = isAudioMuted;
+			this.simTime = 0;
+			this.corePulse = 0;
 		}
 
-		// preload
-		preload() { }
-
-		// create
 		create() {
 			this.pal = getPalette();
 			this._buildGraphics();
 			this._buildHUD();
 			this._buildUpgradePanel();
+			this._buildPauseOverlay();
 			this._startWave();
 
 			this.input.on("pointerdown", this._onPointerDown, this);
+			this.input.on("pointermove", this._onPointerMove, this);
+			this.input.on("pointerout", () => this.previewGfx.clear());
 
-			// Refresh palette every 5 levels (handled in _clearLevel)
+			// Keyboard shortcuts
+			if (this.input.keyboard) {
+				this.input.keyboard.on("keydown-P", () => this.togglePause());
+				this.input.keyboard.on("keydown-F", () => this.toggleSpeed());
+				this.input.keyboard.on("keydown-M", () => this.toggleMute());
+				this.input.keyboard.on("keydown-ESC", () => {
+					if (this.upgradePanel.visible) this._closeUpgrade();
+				});
+			}
 		}
 
-		// _buildGraphics
+		// Public controls (used by HTML toolbar)
+		toggleSpeed() {
+			if (this.gameEnded) return;
+			this.gameSpeed = this.gameSpeed === 1 ? 2 : 1;
+			this._flashHUD(this.gameSpeed === 2 ? "2× SPEED" : "1× SPEED", "#facc15");
+		}
+
+		togglePause() {
+			if (this.gameEnded) return;
+			this.isPaused = !this.isPaused;
+			this.pauseOverlay.setVisible(this.isPaused);
+		}
+
+		toggleMute() {
+			this.isMuted = !this.isMuted;
+			isAudioMuted = this.isMuted;
+			try { localStorage.setItem("tdm_muted", this.isMuted ? "1" : "0"); } catch (_) {}
+		}
+
+		restartGame() {
+			this.scene.restart();
+		}
+
+		// ── GRAPHICS ──
 		_buildGraphics() {
 			const pal = this.pal;
 
-			// Background
-			this.add.rectangle(W / 2, H / 2, W, H, hex(pal.background)).setDepth(0);
+			// Base background
+			this.bgRect = this.add.rectangle(W / 2, H / 2, W, H, hex(pal.background)).setDepth(0);
 
-			// Ambient gradient
+			// Tactical grid lines for effortless placement
 			const gridGfx = this.add.graphics().setDepth(1);
-			gridGfx.fillGradientStyle(0x00e5ff, 0x00e5ff, 0x000000, 0x000000, 0.05, 0.05, 0, 0);
-			gridGfx.fillRect(0, 0, W, H * 0.3);
-			gridGfx.fillGradientStyle(0x000000, 0x000000, 0x000000, 0x000000, 0, 0, 0.2, 0.2);
-			gridGfx.fillRect(0, H * 0.7, W, H * 0.3);
+			gridGfx.lineStyle(1, 0x1a2845, 0.45);
+			for (let c = 1; c < COLS; c++) {
+				gridGfx.beginPath();
+				gridGfx.moveTo(c * CELL, 0);
+				gridGfx.lineTo(c * CELL, H - HUD_H);
+				gridGfx.strokePath();
+			}
+			for (let r = 1; r < ROWS; r++) {
+				const y = r * CELL;
+				if (y >= H - HUD_H) break;
+				gridGfx.beginPath();
+				gridGfx.moveTo(0, y);
+				gridGfx.lineTo(W, y);
+				gridGfx.strokePath();
+			}
 
-			// Path
+			// Subtle top glow & corner dots on buildable cells
+			gridGfx.fillStyle(0x38bdf8, 0.14);
+			for (let c = 0; c < COLS; c++) {
+				for (let r = 0; r < ROWS - 1; r++) {
+					if (PATH_SET.has(`${c},${r}`)) continue;
+					gridGfx.fillCircle(c * CELL + CELL / 2, r * CELL + CELL / 2, 1.4);
+				}
+			}
+
+			// Path layer
 			this.pathGfx = this.add.graphics().setDepth(2);
 			this._drawPath();
 
-			// Core base (last waypoint area)
+			// Core base
 			const coreWP = PATH_WAYPOINTS[PATH_WAYPOINTS.length - 1];
-			const cpx = coreWP.col * CELL + CELL / 2;
-			const cpy = coreWP.row * CELL + CELL / 2;
+			this.corePx = coreWP.col * CELL + CELL / 2;
+			this.corePy = coreWP.row * CELL + CELL / 2;
 			this.coreGfx = this.add.graphics().setDepth(3);
-			this._drawCore(cpx, cpy);
-			this.corePx = cpx; this.corePy = cpy;
+			this._drawCore(this.corePx, this.corePy);
 
-			// Tower preview (follows mouse when not over path)
-			this.previewGfx = this.add.graphics().setDepth(8);
+			// Spawn badge
+			const startWP = wpPx(PATH_WAYPOINTS[0]);
+			const spawnGfx = this.add.graphics().setDepth(3);
+			spawnGfx.fillStyle(hex(pal.fxAccent), 0.18);
+			spawnGfx.fillCircle(startWP.x, startWP.y, 18);
+			spawnGfx.lineStyle(2, hex(pal.fxAccent), 0.8);
+			spawnGfx.strokeCircle(startWP.x, startWP.y, 14);
+			spawnGfx.fillStyle(hex(pal.fxAccent), 0.95);
+			spawnGfx.fillTriangle(
+				startWP.x - 4, startWP.y - 6,
+				startWP.x - 4, startWP.y + 6,
+				startWP.x + 7, startWP.y
+			);
 
-			// Lasers layer
-			this.laserGfx = this.add.graphics().setDepth(9);
-
-			// Particles layer
-			this.particleGfx = this.add.graphics().setDepth(10);
-
-			// Tower graphics container
 			this.towerContainer = this.add.container(0, 0).setDepth(4);
-
-			// Virus container
 			this.virusContainer = this.add.container(0, 0).setDepth(5);
-
-			this.input.on("pointermove", this._onPointerMove, this);
+			this.previewGfx = this.add.graphics().setDepth(8);
+			this.laserGfx = this.add.graphics().setDepth(9);
+			this.particleGfx = this.add.graphics().setDepth(10);
 		}
 
 		_drawPath() {
@@ -243,75 +338,114 @@
 			const g = this.pathGfx;
 			g.clear();
 
-			// Path fill
-			g.lineStyle(CELL - 4, hex(pal.interface), 0.45);
-			g.beginPath();
-			const first = wpPx(PATH_WAYPOINTS[0]);
-			g.moveTo(first.x, first.y);
-			for (let i = 1; i < PATH_WAYPOINTS.length; i++) {
-				const p = wpPx(PATH_WAYPOINTS[i]);
-				g.lineTo(p.x, p.y);
-			}
-			g.strokePath();
+			const trace = () => {
+				const first = wpPx(PATH_WAYPOINTS[0]);
+				g.beginPath();
+				g.moveTo(first.x, first.y);
+				for (let i = 1; i < PATH_WAYPOINTS.length; i++) {
+					const p = wpPx(PATH_WAYPOINTS[i]);
+					g.lineTo(p.x, p.y);
+				}
+				g.strokePath();
+			};
 
-			// Path center line (neon)
-			g.lineStyle(2, hex(pal.playerCore), 0.25);
-			g.beginPath();
-			g.moveTo(first.x, first.y);
-			for (let i = 1; i < PATH_WAYPOINTS.length; i++) {
-				const p = wpPx(PATH_WAYPOINTS[i]);
-				g.lineTo(p.x, p.y);
-			}
-			g.strokePath();
+			// Outer lane border
+			g.lineStyle(CELL - 2, 0x243b63, 0.72);
+			trace();
 
-			// Waypoint diamonds
-			g.fillStyle(hex(pal.playerCore), 0.5);
+			// Dark lane inner floor
+			g.lineStyle(CELL - 8, 0x0f1a2e, 0.95);
+			trace();
+
+			// Soft center guide line
+			g.lineStyle(2, hex(pal.playerCore), 0.28);
+			trace();
+
+			// Directional chevrons along each segment
+			g.lineStyle(1.8, hex(pal.playerCore), 0.35);
+			for (let i = 0; i < PATH_WAYPOINTS.length - 1; i++) {
+				const a = wpPx(PATH_WAYPOINTS[i]);
+				const b = wpPx(PATH_WAYPOINTS[i + 1]);
+				const dx = b.x - a.x, dy = b.y - a.y;
+				const len = Math.hypot(dx, dy);
+				if (len < CELL * 1.5) continue;
+				const ang = Math.atan2(dy, dx);
+				const mx = a.x + dx * 0.5, my = a.y + dy * 0.5;
+				const sz = 6;
+				g.beginPath();
+				g.moveTo(mx + Math.cos(ang + 2.5) * sz, my + Math.sin(ang + 2.5) * sz);
+				g.lineTo(mx + Math.cos(ang) * sz * 0.7, my + Math.sin(ang) * sz * 0.7);
+				g.lineTo(mx + Math.cos(ang - 2.5) * sz, my + Math.sin(ang - 2.5) * sz);
+				g.strokePath();
+			}
+
+			// Corner waypoint nodes
+			g.fillStyle(hex(pal.playerCore), 0.45);
 			for (let i = 1; i < PATH_WAYPOINTS.length - 1; i++) {
 				const p = wpPx(PATH_WAYPOINTS[i]);
-				g.fillRect(p.x - 3, p.y - 3, 6, 6);
+				g.fillCircle(p.x, p.y, 3);
 			}
 		}
 
 		_drawCore(cx, cy) {
 			const g = this.coreGfx;
 			g.clear();
-			const c = hex(this.pal.playerCore);
-			// Outer ring glow
-			g.lineStyle(2, c, 0.3);
-			g.strokeCircle(cx, cy, 28);
-			g.lineStyle(1, c, 0.15);
-			g.strokeCircle(cx, cy, 36);
-			// Hexagon core
-			g.fillStyle(hex(this.pal.background), 1);
+			const ratio = Math.max(0, this.coreHp / this.maxCoreHp);
+			const hpCol = ratio > 0.5 ? 0x00e5ff : ratio > 0.25 ? 0xfacc15 : 0xff3b6b;
+			const pulse = 1 + Math.sin(this.corePulse) * 0.05;
+
+			// Soft outer halo
+			g.fillStyle(hpCol, 0.10);
+			g.fillCircle(cx, cy, 34 * pulse);
+			g.lineStyle(1.5, hpCol, 0.25);
+			g.strokeCircle(cx, cy, 30);
+
+			// Core base plate
+			g.fillStyle(0x0b1324, 1);
 			g.fillCircle(cx, cy, 22);
-			g.lineStyle(2, c, 0.9);
+			g.lineStyle(2, hpCol, 0.85);
 			g.strokeCircle(cx, cy, 22);
-			// Inner pulse dot
-			g.fillStyle(c, 0.8);
-			g.fillCircle(cx, cy, 8);
-			// HP arc
-			const ratio = this.coreHp / this.maxCoreHp;
-			g.lineStyle(4, c, 0.9);
-			g.beginPath();
-			g.arc(cx, cy, 26, -Math.PI / 2, -Math.PI / 2 + ratio * Math.PI * 2, false);
-			g.strokePath();
+
+			// Inner diamond/core
+			g.fillStyle(hpCol, 0.9);
+			g.fillCircle(cx, cy, 8 * pulse);
+			g.fillStyle(0xffffff, 0.65);
+			g.fillCircle(cx - 2, cy - 2, 2.5);
+
+			// HP arc track
+			g.lineStyle(4, 0x1e293b, 0.9);
+			g.strokeCircle(cx, cy, 25);
+
+			// HP arc fill
+			if (ratio > 0) {
+				g.lineStyle(4, hpCol, 0.95);
+				g.beginPath();
+				g.arc(cx, cy, 25, -Math.PI / 2, -Math.PI / 2 + ratio * Math.PI * 2, false);
+				g.strokePath();
+			}
 		}
 
-		// HUD
+		// ── IN-GAME BOTTOM HUD BAR (HIGH CONTRAST) ──
 		_buildHUD() {
-			const pal = this.pal;
-			// HUD bar background
-			this.hudBg = this.add.rectangle(W / 2, H - 20, W, 40, hex(pal.background), 0.95).setDepth(20);
-			this.add.rectangle(W / 2, H - 39, W, 1, hex(pal.playerCore), 0.4).setDepth(21);
+			this.hudBg = this.add.rectangle(W / 2, H - HUD_H / 2, W, HUD_H, 0x080d1a, 0.96).setDepth(20);
+			this.add.rectangle(W / 2, H - HUD_H, W, 1.5, hex(this.pal.playerCore), 0.45).setDepth(21);
 
-			const style = { fontFamily: "'Courier New', monospace", fontSize: "16px", color: "#" + pal.interface.replace("#", ""), stroke: "#000", strokeThickness: 2 };
+			const baseFont = "'JetBrains Mono', 'Courier New', monospace";
+			this.hudEnergy = this.add.text(16, H - HUD_H / 2, "⚡ 80", {
+				fontFamily: baseFont, fontSize: "15px", fontStyle: "bold", color: "#34d399",
+			}).setOrigin(0, 0.5).setDepth(22);
 
-			this.hudEnergy = this.add.text(14, H - 32, "⚡ 80", style).setOrigin(0, 0).setDepth(22);
-			this.hudLevel = this.add.text(W / 2, H - 32, "WAVE 1", { ...style, fontSize: "16px" }).setOrigin(0.5, 0).setDepth(22);
-			this.hudScore = this.add.text(W - 14, H - 32, "0 pts", { ...style }).setOrigin(1, 0).setDepth(22);
+			this.hudLevel = this.add.text(W / 2, H - HUD_H / 2 - 7, "WAVE 1", {
+				fontFamily: baseFont, fontSize: "14px", fontStyle: "bold", color: "#00e5ff",
+			}).setOrigin(0.5, 0.5).setDepth(22);
 
-			const legendStyle = { fontFamily: "'Courier New', monospace", fontSize: "12px", color: "#" + pal.interface.replace("#", "aa"), stroke: "#000", strokeThickness: 1 };
-			this.add.text(W / 2, H - 10, "TAP GRID: Place Tower (30⚡)  |  TAP TOWER: Upgrade (20⚡)", legendStyle).setOrigin(0.5, 1).setDepth(22);
+			this.hudHint = this.add.text(W / 2, H - HUD_H / 2 + 10, "Tap empty tile to build (30⚡) · Tap tower to upgrade", {
+				fontFamily: baseFont, fontSize: "10.5px", color: "#94a3b8",
+			}).setOrigin(0.5, 0.5).setDepth(22);
+
+			this.hudScore = this.add.text(W - 16, H - HUD_H / 2, "0 pts", {
+				fontFamily: baseFont, fontSize: "15px", fontStyle: "bold", color: "#facc15",
+			}).setOrigin(1, 0.5).setDepth(22);
 
 			this._refreshHUD();
 		}
@@ -319,74 +453,196 @@
 		_refreshHUD() {
 			this.hudEnergy.setText(`⚡ ${this.energy}`);
 			this.hudLevel.setText(`WAVE ${this.level}`);
-			this.hudScore.setText(`${this.score} pts`);
+			this.hudScore.setText(`${this.score.toLocaleString()} pts`);
+			if (this.upgradePanel && this.upgradePanel.visible && this.selectedTower) {
+				this._syncUpgradePanel();
+			}
 		}
 
-		// UPGRADE PANEL
+		// ── PAUSE OVERLAY ──
+		_buildPauseOverlay() {
+			this.pauseOverlay = this.add.container(W / 2, H / 2).setDepth(45).setVisible(false);
+			const scrim = this.add.rectangle(0, 0, W, H, 0x04070e, 0.72).setInteractive();
+			const card = this.add.rectangle(0, 0, 260, 148, 0x0c1424, 0.98)
+				.setStrokeStyle(1.5, 0x00e5ff, 0.7);
+			const title = this.add.text(0, -34, "PAUSED", {
+				fontFamily: "'Chakra Petch', sans-serif", fontSize: "26px", fontStyle: "bold", color: "#e2e8f0",
+			}).setOrigin(0.5);
+			const btnBg = this.add.rectangle(0, 26, 160, 42, 0x00e5ff, 0.16)
+				.setStrokeStyle(1.5, 0x00e5ff, 0.9)
+				.setInteractive({ useHandCursor: true });
+			const btnTxt = this.add.text(0, 26, "RESUME", {
+				fontFamily: "'JetBrains Mono', monospace", fontSize: "14px", fontStyle: "bold", color: "#00e5ff",
+			}).setOrigin(0.5);
+			btnBg.on("pointerdown", () => this.togglePause());
+			btnBg.on("pointerover", () => btnBg.setFillStyle(0x00e5ff, 0.28));
+			btnBg.on("pointerout", () => btnBg.setFillStyle(0x00e5ff, 0.16));
+			this.pauseOverlay.add([scrim, card, title, btnBg, btnTxt]);
+		}
+
+		// ── UPGRADE PANEL (TOUCH-FRIENDLY BUTTON CARDS) ──
 		_buildUpgradePanel() {
-			const pal = this.pal;
-			this.upgradePanel = this.add.container(W / 2, H / 2).setDepth(30).setVisible(false);
+			this.upgradePanel = this.add.container(W / 2, (H - HUD_H) / 2).setDepth(35).setVisible(false);
 
-			const bg = this.add.rectangle(0, 0, 240, 160, hex(pal.background), 0.97);
-			bg.setStrokeStyle(1.5, hex(pal.playerCore), 0.8);
+			const scrim = this.add.rectangle(0, 0, W, H, 0x000000, 0.35);
+			const bg = this.add.rectangle(0, 0, 310, 246, 0x0c1424, 0.98)
+				.setStrokeStyle(1.5, 0x00e5ff, 0.75);
 
-			const titleStyle = { fontFamily: "'Courier New', monospace", fontSize: "13px", color: "#" + pal.playerCore.replace("#", ""), stroke: "#000", strokeThickness: 2 };
-			const btnStyle = { fontFamily: "'Courier New', monospace", fontSize: "12px", color: "#" + pal.fxAccent.replace("#", ""), stroke: "#000", strokeThickness: 2 };
+			const fMono = "'JetBrains Mono', 'Courier New', monospace";
+			this.upgTitle = this.add.text(-134, -98, "TOWER LVL 1", {
+				fontFamily: "'Chakra Petch', sans-serif", fontSize: "17px", fontStyle: "bold", color: "#e2e8f0",
+			}).setOrigin(0, 0.5);
 
-			this.upgTitle = this.add.text(0, -55, "TOWER LVL 1", titleStyle).setOrigin(0.5, 0.5);
-			this.upgRangeBtn = this.add.text(0, -18, "[+] RANGE  (20⚡)", btnStyle).setOrigin(0.5, 0.5).setInteractive({ useHandCursor: true });
-			this.upgRateBtn = this.add.text(0, 18, "[+] FIRE RATE (20⚡)", btnStyle).setOrigin(0.5, 0.5).setInteractive({ useHandCursor: true });
-			this.upgClose = this.add.text(0, 60, "[ CLOSE ]", { ...btnStyle, color: "#888888" }).setOrigin(0.5, 0.5).setInteractive({ useHandCursor: true });
+			this.upgStats = this.add.text(-134, -74, "DMG 10 · RNG 110 · 0.70s", {
+				fontFamily: fMono, fontSize: "11px", color: "#94a3b8",
+			}).setOrigin(0, 0.5);
 
-			this.upgRangeBtn.on("pointerdown", () => this._upgradeRange());
-			this.upgRateBtn.on("pointerdown", () => this._upgradeRate());
-			this.upgClose.on("pointerdown", () => this._closeUpgrade());
+			// Close X button (large touch target)
+			this.upgCloseBg = this.add.rectangle(128, -94, 34, 34, 0x162238, 1)
+				.setStrokeStyle(1, 0x334155, 1)
+				.setInteractive({ useHandCursor: true });
+			this.upgCloseTxt = this.add.text(128, -94, "✕", {
+				fontFamily: fMono, fontSize: "14px", fontStyle: "bold", color: "#cbd5e1",
+			}).setOrigin(0.5);
+			this.upgCloseBg.on("pointerdown", () => this._closeUpgrade());
+			this.upgCloseBg.on("pointerover", () => this.upgCloseBg.setFillStyle(0x27354f, 1));
+			this.upgCloseBg.on("pointerout", () => this.upgCloseBg.setFillStyle(0x162238, 1));
 
-			// Hover effects
-			[this.upgRangeBtn, this.upgRateBtn, this.upgClose].forEach(btn => {
-				btn.on("pointerover", () => btn.setAlpha(0.7));
-				btn.on("pointerout", () => btn.setAlpha(1));
-			});
+			// + Range button
+			this.upgRangeBg = this.add.rectangle(0, -28, 268, 44, 0x102238, 1)
+				.setStrokeStyle(1.5, 0x00e5ff, 0.7)
+				.setInteractive({ useHandCursor: true });
+			this.upgRangeTxt = this.add.text(-118, -28, "+ RANGE (+30)", {
+				fontFamily: fMono, fontSize: "13px", fontStyle: "bold", color: "#e2e8f0",
+			}).setOrigin(0, 0.5);
+			this.upgRangeCost = this.add.text(118, -28, "20⚡", {
+				fontFamily: fMono, fontSize: "13px", fontStyle: "bold", color: "#34d399",
+			}).setOrigin(1, 0.5);
+			this.upgRangeBg.on("pointerdown", () => this._upgradeRange());
 
-			this.upgradePanel.add([bg, this.upgTitle, this.upgRangeBtn, this.upgRateBtn, this.upgClose]);
+			// + Fire rate button
+			this.upgRateBg = this.add.rectangle(0, 26, 268, 44, 0x102238, 1)
+				.setStrokeStyle(1.5, 0xfacc15, 0.7)
+				.setInteractive({ useHandCursor: true });
+			this.upgRateTxt = this.add.text(-118, 26, "+ FIRE RATE", {
+				fontFamily: fMono, fontSize: "13px", fontStyle: "bold", color: "#e2e8f0",
+			}).setOrigin(0, 0.5);
+			this.upgRateCost = this.add.text(118, 26, "20⚡", {
+				fontFamily: fMono, fontSize: "13px", fontStyle: "bold", color: "#34d399",
+			}).setOrigin(1, 0.5);
+			this.upgRateBg.on("pointerdown", () => this._upgradeRate());
+
+			// Sell button
+			this.upgSellBg = this.add.rectangle(0, 82, 268, 42, 0x26121d, 1)
+				.setStrokeStyle(1.2, 0xff3b6b, 0.75)
+				.setInteractive({ useHandCursor: true });
+			this.upgSellTxt = this.add.text(0, 82, "SELL TOWER  (+15⚡)", {
+				fontFamily: fMono, fontSize: "12.5px", fontStyle: "bold", color: "#ff7a98",
+			}).setOrigin(0.5);
+			this.upgSellBg.on("pointerdown", () => this._sellSelectedTower());
+
+			this.upgradePanel.add([
+				scrim, bg, this.upgTitle, this.upgStats,
+				this.upgCloseBg, this.upgCloseTxt,
+				this.upgRangeBg, this.upgRangeTxt, this.upgRangeCost,
+				this.upgRateBg, this.upgRateTxt, this.upgRateCost,
+				this.upgSellBg, this.upgSellTxt,
+			]);
+		}
+
+		_syncUpgradePanel() {
+			const t = this.selectedTower;
+			if (!t) return;
+			const dmg = 10 + (t.level - 1) * 5;
+			const rateSec = (t.fireRate / 1000).toFixed(2);
+			const refund = Math.floor((t.invested || 30) * 0.5);
+			const canAfford = this.energy >= 20;
+			const rateMaxed = t.fireRate <= 100;
+
+			this.upgTitle.setText(`TOWER LVL ${t.level}`);
+			this.upgStats.setText(`DMG ${dmg} · RNG ${t.range} · ${rateSec}s/shot`);
+
+			this.upgRangeBg.setFillStyle(canAfford ? 0x10283d : 0x0d1524, 1);
+			this.upgRangeBg.setStrokeStyle(1.5, canAfford ? 0x00e5ff : 0x334155, 0.85);
+			this.upgRangeTxt.setColor(canAfford ? "#e2e8f0" : "#64748b");
+			this.upgRangeCost.setColor(canAfford ? "#34d399" : "#f87171");
+
+			const canRate = canAfford && !rateMaxed;
+			this.upgRateBg.setFillStyle(canRate ? 0x24200c : 0x0d1524, 1);
+			this.upgRateBg.setStrokeStyle(1.5, canRate ? 0xfacc15 : 0x334155, 0.85);
+			this.upgRateTxt.setColor(canRate ? "#e2e8f0" : "#64748b");
+			this.upgRateCost.setText(rateMaxed ? "MAX" : "20⚡");
+			this.upgRateCost.setColor(rateMaxed ? "#94a3b8" : canAfford ? "#34d399" : "#f87171");
+
+			this.upgSellTxt.setText(`SELL TOWER  (+${refund}⚡)`);
 		}
 
 		_openUpgrade(tower) {
+			const prev = this.selectedTower;
 			this.selectedTower = tower;
-			this.upgTitle.setText(`TOWER LVL ${tower.level}  [${tower.upgrades} upgrades]`);
+			if (prev && prev !== tower) this._redrawTower(prev);
+			this._redrawTower(tower);
+			this._syncUpgradePanel();
 			this.upgradePanel.setVisible(true);
 		}
 
 		_closeUpgrade() {
-			this.upgradePanel.setVisible(false);
+			const prev = this.selectedTower;
 			this.selectedTower = null;
+			this.upgradePanel.setVisible(false);
+			if (prev) this._redrawTower(prev);
 		}
 
 		_upgradeRange() {
-			if (!this.selectedTower || this.energy < 20) return;
+			if (!this.selectedTower) return;
+			if (this.energy < 20) {
+				this._flashHUD("Need 20⚡ energy", "#ff3b6b");
+				return;
+			}
 			this.energy -= 20;
 			this.selectedTower.range += 30;
 			this.selectedTower.level += 1;
 			this.selectedTower.upgrades += 1;
+			this.selectedTower.invested = (this.selectedTower.invested || 30) + 20;
 			this._redrawTower(this.selectedTower);
-			this.upgTitle.setText(`TOWER LVL ${this.selectedTower.level}  [${this.selectedTower.upgrades} upgrades]`);
 			this._refreshHUD();
 			playPlace();
 		}
 
 		_upgradeRate() {
-			if (!this.selectedTower || this.energy < 20) return;
+			if (!this.selectedTower) return;
+			if (this.selectedTower.fireRate <= 100) {
+				this._flashHUD("Fire rate maxed", "#facc15");
+				return;
+			}
+			if (this.energy < 20) {
+				this._flashHUD("Need 20⚡ energy", "#ff3b6b");
+				return;
+			}
 			this.energy -= 20;
 			this.selectedTower.fireRate = Math.max(100, this.selectedTower.fireRate - 120);
 			this.selectedTower.level += 1;
 			this.selectedTower.upgrades += 1;
+			this.selectedTower.invested = (this.selectedTower.invested || 30) + 20;
 			this._redrawTower(this.selectedTower);
-			this.upgTitle.setText(`TOWER LVL ${this.selectedTower.level}  [${this.selectedTower.upgrades} upgrades]`);
 			this._refreshHUD();
 			playPlace();
 		}
 
-		// TOWER DRAWING
+		_sellSelectedTower() {
+			const t = this.selectedTower;
+			if (!t) return;
+			const refund = Math.floor((t.invested || 30) * 0.5);
+			this.energy += refund;
+			if (t.gfx) t.gfx.destroy();
+			this.towers = this.towers.filter(item => item !== t);
+			this._closeUpgrade();
+			this._refreshHUD();
+			this._flashHUD(`Sold for +${refund}⚡`, "#34d399");
+			playSell();
+		}
+
+		// ── TOWER DRAWING ──
 		_drawTower(tower) {
 			const g = this.add.graphics();
 			this.towerContainer.add(g);
@@ -396,54 +652,58 @@
 
 		_redrawTower(tower) {
 			const g = tower.gfx;
+			if (!g) return;
 			const { x, y, range, level } = tower;
-			const pal = this.pal;
+			const col = hex(this.pal.playerCore);
+			const lvl = Math.min(level, 6);
 			g.clear();
 
-			const col = hex(pal.playerCore);
-			const lvl = Math.min(level, 6);
-			const glow = 0.12 + lvl * 0.06;
-
-			// Range circle (subtle)
+			// Selected range indicator
 			if (this.selectedTower === tower) {
-				g.lineStyle(1, col, 0.35);
+				g.fillStyle(col, 0.08);
+				g.fillCircle(x, y, range);
+				g.lineStyle(1.5, col, 0.55);
 				g.strokeCircle(x, y, range);
 			}
 
-			// Base platform
-			g.fillStyle(hex(pal.background), 1);
-			g.fillRect(x - 16, y - 16, 32, 32);
-			g.lineStyle(1, col, 0.5);
-			g.strokeRect(x - 16, y - 16, 32, 32);
+			// Base plate shadow & bevel
+			g.fillStyle(0x04070e, 0.7);
+			g.fillRoundedRect(x - 18, y - 16, 36, 36, 7);
+			g.fillStyle(0x101c33, 1);
+			g.fillRoundedRect(x - 17, y - 17, 34, 34, 6);
+			g.lineStyle(1.5, this.selectedTower === tower ? 0xfacc15 : col, 0.75);
+			g.strokeRoundedRect(x - 17, y - 17, 34, 34, 6);
 
-			// Rotating hex shape
-			g.fillStyle(col, glow);
+			// Hex turret halo
+			g.fillStyle(col, 0.14 + lvl * 0.05);
 			const pts = [];
 			for (let i = 0; i < 6; i++) {
 				const a = (i / 6) * Math.PI * 2 - Math.PI / 6;
-				pts.push({ x: x + Math.cos(a) * 14, y: y + Math.sin(a) * 14 });
+				pts.push({ x: x + Math.cos(a) * 13, y: y + Math.sin(a) * 13 });
 			}
 			g.fillPoints(pts, true);
 
-			// Core dot
-			g.fillStyle(col, 0.95);
-			g.fillCircle(x, y, 4 + lvl);
+			// Inner turret core
+			g.fillStyle(col, 0.96);
+			g.fillCircle(x, y, 4.5 + lvl * 0.8);
+			g.fillStyle(0xffffff, 0.7);
+			g.fillCircle(x - 1.5, y - 1.5, 1.8);
 
-			// Level pips
+			// Upgrade pips
 			for (let i = 0; i < Math.min(level - 1, 5); i++) {
 				const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
-				g.fillStyle(hex(pal.fxAccent), 0.9);
-				g.fillCircle(x + Math.cos(a) * 10, y + Math.sin(a) * 10, 2);
+				g.fillStyle(0xfacc15, 0.95);
+				g.fillCircle(x + Math.cos(a) * 11.5, y + Math.sin(a) * 11.5, 2.2);
 			}
 		}
 
-		// WAVE / SPAWNING
+		// ── WAVE / SPAWNING ──
 		_startWave() {
 			const cfg = waveConfig(this.level);
 			this.waveActive = true;
 			this.waveClearing = false;
 			this.spawnQueue = cfg.count;
-			this.spawnTimer = 0;
+			this.spawnTimer = 350;
 			this.spawnDelay = cfg.delay;
 			this.waveKills = 0;
 			this.waveTotal = cfg.count;
@@ -452,9 +712,7 @@
 
 		_spawnVirus() {
 			const cfg = this._waveConfig;
-			const pal = this.pal;
 			const startPx = wpPx(PATH_WAYPOINTS[0]);
-
 			const gfx = this.add.graphics();
 			this.virusContainer.add(gfx);
 
@@ -470,7 +728,7 @@
 				dead: false,
 				reached: false,
 				rot: Math.random() * Math.PI * 2,
-				shape: Phaser.Math.Between(0, 2),  // 0=tri, 1=diamond, 2=hex
+				shape: Phaser.Math.Between(0, 2),
 				pulse: 0,
 			};
 
@@ -480,126 +738,135 @@
 
 		_drawVirus(virus) {
 			const g = virus.gfx;
-			const pal = this.pal;
-			const col = hex(pal.hostile);
+			const col = hex(this.pal.hostile);
 			const { x, y, rot, shape, hp, maxHp } = virus;
 			g.clear();
 
-			const r = 10;
-			const pulse = 1 + 0.12 * Math.sin(virus.pulse);
+			const r = 10.5;
+			const pulse = 1 + 0.1 * Math.sin(virus.pulse);
 
-			g.fillStyle(col, 0.18);
-			g.fillCircle(x, y, r * 1.6 * pulse);
+			// Soft threat aura
+			g.fillStyle(col, 0.2);
+			g.fillCircle(x, y, r * 1.55 * pulse);
 
+			let pts = [];
 			if (shape === 0) {
-				// Triangle
-				g.fillStyle(col, 0.9);
-				const pts = [];
 				for (let i = 0; i < 3; i++) {
 					const a = rot + (i / 3) * Math.PI * 2;
 					pts.push({ x: x + Math.cos(a) * r * pulse, y: y + Math.sin(a) * r * pulse });
 				}
-				g.fillPoints(pts, true);
 			} else if (shape === 1) {
-				// Diamond
-				g.fillStyle(col, 0.9);
-				const pts = [
+				pts = [
 					{ x, y: y - r * pulse },
-					{ x: x + r * 0.7 * pulse, y },
+					{ x: x + r * 0.78 * pulse, y },
 					{ x, y: y + r * pulse },
-					{ x: x - r * 0.7 * pulse, y },
+					{ x: x - r * 0.78 * pulse, y },
 				];
-				g.fillPoints(pts, true);
 			} else {
-				// Hexagon
-				g.fillStyle(col, 0.9);
-				const pts = [];
 				for (let i = 0; i < 6; i++) {
 					const a = rot + (i / 6) * Math.PI * 2;
 					pts.push({ x: x + Math.cos(a) * r * pulse, y: y + Math.sin(a) * r * pulse });
 				}
-				g.fillPoints(pts, true);
 			}
 
-			// HP bar
-			const bw = 20, bh = 3;
-			g.fillStyle(0x333333, 0.8);
-			g.fillRect(x - bw / 2, y - r - 7, bw, bh);
-			g.fillStyle(col, 1);
-			g.fillRect(x - bw / 2, y - r - 7, bw * (hp / maxHp), bh);
+			g.fillStyle(col, 0.96);
+			g.fillPoints(pts, true);
+			g.lineStyle(1.2, 0xffe4ea, 0.6);
+			g.strokePoints(pts, true);
+
+			// HP bar with clear green → yellow → red color coding
+			const bw = 24, bh = 3.5;
+			const ratio = Math.max(0, hp / maxHp);
+			const barCol = ratio > 0.55 ? 0x34d399 : ratio > 0.28 ? 0xfacc15 : 0xff3b6b;
+			g.fillStyle(0x090d16, 0.9);
+			g.fillRect(x - bw / 2 - 1, y - r - 9, bw + 2, bh + 2);
+			g.fillStyle(barCol, 1);
+			g.fillRect(x - bw / 2, y - r - 8, bw * ratio, bh);
 		}
 
-		// TOWER PLACEMENT & UPGRADES
+		// ── INPUT: PREVIEW & PLACEMENT ──
 		_onPointerMove(ptr) {
-			const col = Math.floor(ptr.x / CELL);
-			const row = Math.floor(ptr.y / CELL);
-			const key = `${col},${row}`;
-			const pal = this.pal;
 			const g = this.previewGfx;
 			g.clear();
-
-			if (ptr.y > H - 40) return;
-			if (PATH_SET.has(key)) return;
-
-			const occupied = this.towers.some(t => t.col === col && t.row === row);
-			const canAfford = this.energy >= 30;
-			const alpha = (occupied || !canAfford) ? 0.2 : 0.5;
-
-			g.lineStyle(1, hex(pal.playerCore), alpha);
-			g.strokeRect(col * CELL + 2, row * CELL + 2, CELL - 4, CELL - 4);
-			g.fillStyle(hex(pal.playerCore), alpha * 0.3);
-			g.fillRect(col * CELL + 2, row * CELL + 2, CELL - 4, CELL - 4);
-		}
-
-		_onPointerDown(ptr) {
-			if (this.gameEnded) return;
-
-			// Close upgrade panel if clicking elsewhere
-			if (this.upgradePanel.visible) {
-				const dx = ptr.x - W / 2, dy = ptr.y - H / 2;
-				if (Math.abs(dx) > 130 || Math.abs(dy) > 90) {
-					this._closeUpgrade();
-					return;
-				}
-				return; // let upgrade panel handle its own clicks
-			}
+			if (this.gameEnded || this.isPaused || this.upgradePanel.visible) return;
+			if (ptr.y >= H - HUD_H) return;
 
 			const col = Math.floor(ptr.x / CELL);
 			const row = Math.floor(ptr.y / CELL);
+			if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
 			const key = `${col},${row}`;
+			if (PATH_SET.has(key)) return;
 
-			// HUD area
-			if (ptr.y > H - 40) return;
-
-			// Check if clicking existing tower
 			const existing = this.towers.find(t => t.col === col && t.row === row);
 			if (existing) {
-				this._openUpgrade(existing);
-				this._redrawTower(existing);
+				g.lineStyle(1.5, 0xfacc15, 0.7);
+				g.strokeRoundedRect(col * CELL + 4, row * CELL + 4, CELL - 8, CELL - 8, 6);
 				return;
 			}
 
-			// Blocked by path
+			const canAfford = this.energy >= 30;
+			const c = canAfford ? hex(this.pal.playerCore) : 0xff3b6b;
+			const cx = col * CELL + CELL / 2;
+			const cy = row * CELL + CELL / 2;
+
+			if (canAfford) {
+				g.fillStyle(c, 0.06);
+				g.fillCircle(cx, cy, 110);
+				g.lineStyle(1, c, 0.35);
+				g.strokeCircle(cx, cy, 110);
+			}
+
+			g.lineStyle(1.5, c, canAfford ? 0.8 : 0.6);
+			g.strokeRoundedRect(col * CELL + 4, row * CELL + 4, CELL - 8, CELL - 8, 6);
+			g.fillStyle(c, canAfford ? 0.16 : 0.12);
+			g.fillRoundedRect(col * CELL + 4, row * CELL + 4, CELL - 8, CELL - 8, 6);
+		}
+
+		_onPointerDown(ptr) {
+			if (this.gameEnded || this.isPaused) return;
+
+			// Dismiss upgrade panel when clicking outside card
+			if (this.upgradePanel.visible) {
+				const dx = Math.abs(ptr.x - W / 2);
+				const dy = Math.abs(ptr.y - (H - HUD_H) / 2);
+				if (dx > 160 || dy > 128) {
+					this._closeUpgrade();
+				}
+				return;
+			}
+
+			if (ptr.y >= H - HUD_H) return;
+
+			const col = Math.floor(ptr.x / CELL);
+			const row = Math.floor(ptr.y / CELL);
+			if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+			const key = `${col},${row}`;
+
+			// Check existing tower
+			const existing = this.towers.find(t => t.col === col && t.row === row);
+			if (existing) {
+				this._openUpgrade(existing);
+				return;
+			}
+
 			if (PATH_SET.has(key)) return;
 
-			// Place new tower
 			if (this.energy < 30) {
-				this._flashHUD("⚡ NOT ENOUGH ENERGY");
+				this._flashHUD("Need 30⚡ to build a tower", "#ff3b6b");
 				return;
 			}
 
 			this.energy -= 30;
-			const cx = col * CELL + CELL / 2;
-			const cy = row * CELL + CELL / 2;
-
 			const tower = {
 				col, row,
-				x: cx, y: cy,
+				x: col * CELL + CELL / 2,
+				y: row * CELL + CELL / 2,
 				range: 110,
 				fireRate: 700,
-				lastFire: 0,
+				lastFire: -9999,
 				level: 1,
 				upgrades: 0,
+				invested: 30,
 				gfx: null,
 			};
 
@@ -609,28 +876,36 @@
 			playPlace();
 		}
 
-		// HUD flash
-		_flashHUD(msg) {
-			const style = { fontFamily: "'Courier New', monospace", fontSize: "14px", color: "#ff2d55", stroke: "#000", strokeThickness: 2 };
-			const txt = this.add.text(W / 2, H / 2, msg, style).setOrigin(0.5).setDepth(50).setAlpha(0);
-			this.tweens.add({ targets: txt, alpha: { from: 1, to: 0 }, duration: 900, onComplete: () => txt.destroy() });
+		_flashHUD(msg, color = "#ff3b6b") {
+			const txt = this.add.text(W / 2, H - HUD_H - 26, msg, {
+				fontFamily: "'JetBrains Mono', monospace",
+				fontSize: "13px",
+				fontStyle: "bold",
+				color,
+				backgroundColor: "rgba(8,13,26,0.9)",
+				padding: { x: 10, y: 5 },
+			}).setOrigin(0.5).setDepth(50).setAlpha(0);
+
+			this.tweens.add({
+				targets: txt,
+				alpha: { from: 1, to: 0 },
+				y: txt.y - 16,
+				duration: 950,
+				onComplete: () => txt.destroy(),
+			});
 		}
 
-		// LASER FIRING
-		_fireTower(tower, virus, now) {
-			tower.lastFire = now;
-			const pal = this.pal;
-
-			// damage
+		// ── COMBAT ──
+		_fireTower(tower, virus, simTime) {
+			tower.lastFire = simTime;
 			virus.hp -= 10 + (tower.level - 1) * 5;
 
-			// Laser entry
 			this.lasers.push({
 				x1: tower.x, y1: tower.y,
 				x2: virus.x, y2: virus.y,
-				life: 80,
-				maxLife: 80,
-				col: hex(pal.fxAccent),
+				life: 90,
+				maxLife: 90,
+				col: hex(this.pal.fxAccent),
 			});
 
 			playLaser();
@@ -644,6 +919,7 @@
 			if (virus.dead) return;
 			virus.dead = true;
 			this.score += 10 + this.level * 2;
+			this.totalKills += 1;
 			this.energy += virus.reward;
 			this.waveKills++;
 			this._spawnExplosion(virus.x, virus.y);
@@ -652,35 +928,32 @@
 		}
 
 		_spawnExplosion(x, y) {
-			const pal = this.pal;
-			const count = 12;
-			for (let i = 0; i < count; i++) {
-				const angle = (i / count) * Math.PI * 2;
-				const speed = 60 + Math.random() * 80;
+			const col = hex(this.pal.fxAccent);
+			for (let i = 0; i < 10; i++) {
+				const angle = (i / 10) * Math.PI * 2 + Math.random() * 0.4;
+				const speed = 55 + Math.random() * 85;
 				this.particles.push({
 					x, y,
 					vx: Math.cos(angle) * speed,
 					vy: Math.sin(angle) * speed,
-					life: 1,
-					maxLife: 0.5 + Math.random() * 0.3,
-					col: hex(pal.fxAccent),
-					size: 2 + Math.random() * 3,
+					life: 0.45,
+					maxLife: 0.45,
+					col: i % 3 === 0 ? 0xff3b6b : col,
+					size: 2.2 + Math.random() * 2.5,
 				});
 			}
-			// Screen shake
-			this.cameras.main.shake(120, 0.006);
+			this.cameras.main.shake(90, 0.004);
 		}
 
-		// GAME OVER / LEVEL CLEAR
 		_virusReachedCore(virus) {
 			if (virus.reached) return;
 			virus.reached = true;
 			virus.dead = true;
-			this.coreHp -= 1;
+			this.coreHp = Math.max(0, this.coreHp - 1);
 			this.waveKills++;
 			this._drawCore(this.corePx, this.corePy);
 			playFail();
-			this.cameras.main.shake(200, 0.012);
+			this.cameras.main.shake(170, 0.01);
 
 			if (this.coreHp <= 0) {
 				this._triggerGameOver();
@@ -691,75 +964,61 @@
 			if (this.gameEnded) return;
 			this.gameEnded = true;
 			this.waveActive = false;
+			this.upgradePanel.setVisible(false);
 
-			const pal = this.pal;
-			// Dark overlay
-			this.add.rectangle(W / 2, H / 2, W, H, 0x000000, 0.78).setDepth(60);
+			this.add.rectangle(W / 2, H / 2, W, H, 0x04070e, 0.8).setDepth(60);
 
-			// Panel background
-			const panelW = 320, panelH = 220;
-			const panelBg = this.add.rectangle(W / 2, H / 2, panelW, panelH, 0x0a0e1a, 0.97).setDepth(61);
-			panelBg.setStrokeStyle(1.5, hex(pal.hostile), 0.9);
+			const panelW = 350, panelH = 264;
+			const bg = this.add.rectangle(W / 2, H / 2, panelW, panelH, 0x0c1424, 0.98).setDepth(61);
+			bg.setStrokeStyle(1.8, 0xff3b6b, 0.9);
 
-			// Corner accents
-			const cornerGfx = this.add.graphics().setDepth(62);
-			cornerGfx.lineStyle(2, hex(pal.hostile), 1);
-			const px = W / 2 - panelW / 2, py = H / 2 - panelH / 2;
-			const cs = 18;
-			[[px, py, 1, 1], [px + panelW, py, -1, 1], [px, py + panelH, 1, -1], [px + panelW, py + panelH, -1, -1]]
-				.forEach(([bx, by, sx, sy]) => {
-					cornerGfx.beginPath();
-					cornerGfx.moveTo(bx + sx * cs, by);
-					cornerGfx.lineTo(bx, by);
-					cornerGfx.lineTo(bx, by + sy * cs);
-					cornerGfx.strokePath();
-				});
+			this.add.text(W / 2, H / 2 - 90, "CORE BREACHED", {
+				fontFamily: "'Chakra Petch', sans-serif", fontSize: "26px", fontStyle: "bold", color: "#ff3b6b",
+			}).setOrigin(0.5).setDepth(62);
 
-			// Title
-			const breachStyle = { fontFamily: "'Courier New', monospace", fontSize: "26px", color: "#ff2d55", stroke: "#000", strokeThickness: 3 };
-			this.add.text(W / 2, H / 2 - 72, "SYSTEM BREACH", breachStyle).setOrigin(0.5).setDepth(62);
+			const div = this.add.graphics().setDepth(62);
+			div.lineStyle(1, 0x1e3152, 1);
+			div.beginPath();
+			div.moveTo(W / 2 - 125, H / 2 - 60);
+			div.lineTo(W / 2 + 125, H / 2 - 60);
+			div.strokePath();
 
-			// Divider line
-			const divGfx = this.add.graphics().setDepth(62);
-			divGfx.lineStyle(1, hex(pal.hostile), 0.4);
-			divGfx.beginPath();
-			divGfx.moveTo(W / 2 - 100, H / 2 - 44);
-			divGfx.lineTo(W / 2 + 100, H / 2 - 44);
-			divGfx.strokePath();
+			const fMono = "'JetBrains Mono', monospace";
+			this.add.text(W / 2 - 110, H / 2 - 36, "FINAL SCORE", { fontFamily: fMono, fontSize: "12px", color: "#94a3b8" }).setOrigin(0, 0.5).setDepth(62);
+			this.add.text(W / 2 + 110, H / 2 - 36, this.score.toLocaleString(), { fontFamily: fMono, fontSize: "15px", fontStyle: "bold", color: "#facc15" }).setOrigin(1, 0.5).setDepth(62);
 
-			// Stats
-			const s2 = { fontFamily: "'Courier New', monospace", fontSize: "14px", color: "#" + pal.playerCore.replace("#", ""), stroke: "#000", strokeThickness: 2 };
-			this.add.text(W / 2, H / 2 - 18, "SCORE  " + String(this.score).padStart(6, "0"), s2).setOrigin(0.5).setDepth(62);
-			this.add.text(W / 2, H / 2 + 8,  "WAVE   " + String(this.level).padStart(6, " "), s2).setOrigin(0.5).setDepth(62);
+			this.add.text(W / 2 - 110, H / 2 - 8, "WAVE REACHED", { fontFamily: fMono, fontSize: "12px", color: "#94a3b8" }).setOrigin(0, 0.5).setDepth(62);
+			this.add.text(W / 2 + 110, H / 2 - 8, `${this.level}`, { fontFamily: fMono, fontSize: "15px", fontStyle: "bold", color: "#00e5ff" }).setOrigin(1, 0.5).setDepth(62);
 
-			// Retry button
-			const retryNormal = { fontFamily: "'Courier New', monospace", fontSize: "15px", color: "#ffe600", stroke: "#000", strokeThickness: 2 };
-			const retryBtn = this.add.text(W / 2, H / 2 + 60, "[ RETRY ]", retryNormal)
-				.setOrigin(0.5).setDepth(62).setInteractive({ useHandCursor: true });
-			retryBtn.on("pointerover", () => retryBtn.setAlpha(0.6));
-			retryBtn.on("pointerout",  () => retryBtn.setAlpha(1));
-			retryBtn.on("pointerdown", () => {
-				// Clean up audio context so it re-creates cleanly
-				try { if (audioCtx) { audioCtx.close(); audioCtx = null; } } catch (_) {}
-				this.scene.restart();
-			});
+			this.add.text(W / 2 - 110, H / 2 + 20, "HOSTILES STOPPED", { fontFamily: fMono, fontSize: "12px", color: "#94a3b8" }).setOrigin(0, 0.5).setDepth(62);
+			this.add.text(W / 2 + 110, H / 2 + 20, `${this.totalKills}`, { fontFamily: fMono, fontSize: "15px", fontStyle: "bold", color: "#34d399" }).setOrigin(1, 0.5).setDepth(62);
 
-			// Pulse animation on retry button
+			const btnBg = this.add.rectangle(W / 2, H / 2 + 78, 210, 46, 0x00e5ff, 0.16)
+				.setStrokeStyle(1.5, 0x00e5ff, 0.95)
+				.setDepth(62)
+				.setInteractive({ useHandCursor: true });
+			const btnTxt = this.add.text(W / 2, H / 2 + 78, "PLAY AGAIN", {
+				fontFamily: fMono, fontSize: "14px", fontStyle: "bold", color: "#00e5ff",
+			}).setOrigin(0.5).setDepth(63);
+
+			btnBg.on("pointerover", () => btnBg.setFillStyle(0x00e5ff, 0.3));
+			btnBg.on("pointerout", () => btnBg.setFillStyle(0x00e5ff, 0.16));
+			btnBg.on("pointerdown", () => this.scene.restart());
+
 			this.tweens.add({
-				targets: retryBtn,
-				alpha: { from: 1, to: 0.45 },
+				targets: btnTxt,
+				alpha: { from: 1, to: 0.65 },
 				yoyo: true,
 				repeat: -1,
-				duration: 700,
+				duration: 750,
 				ease: "Sine.easeInOut",
 			});
 
-			try { window.FreshPlay?.gameOver?.(this.score); } catch (_) { }
+			try { window.FreshPlay?.gameOver?.(this.score); } catch (_) {}
 		}
 
 		_checkWaveClear() {
-			if (this.waveClearing) return;
-			if (!this.waveActive) return;
+			if (this.waveClearing || !this.waveActive) return;
 			if (this.spawnQueue > 0) return;
 			if (this.viruses.some(v => !v.dead && !v.reached)) return;
 			if (this.waveKills < this.waveTotal) return;
@@ -767,56 +1026,62 @@
 			this.waveClearing = true;
 			this.waveActive = false;
 
-			this.time.delayedCall(800, () => {
-				if (this.level % 5 === 0) {
-					try {
-						['showAd', 'showVideoAd', 'playAd', 'displayAd'].forEach(fn => {
-							if (typeof window.FreshPlay[fn] === 'function') window.FreshPlay[fn]();
-						});
-					} catch (_) { }
-				}
-				try {
-					window.FreshPlay?.levelComplete?.(() => {
-						this.level++;
-						this._startWave();
-						this._refreshHUD();
-						this._showLevelBanner();
-					});
-				} catch (_) {
+			this.time.delayedCall(650, () => {
+				if (this.gameEnded) return;
+				const next = () => {
+					if (this.gameEnded) return;
 					this.level++;
 					this._startWave();
 					this._refreshHUD();
 					this._showLevelBanner();
+				};
+				if (this.level % 5 === 0) {
+					try {
+						["showAd", "showVideoAd", "playAd", "displayAd"].forEach(fn => {
+							if (typeof window.FreshPlay?.[fn] === "function") window.FreshPlay[fn]();
+						});
+					} catch (_) {}
+				}
+				try {
+					if (typeof window.FreshPlay?.levelComplete === "function") {
+						window.FreshPlay.levelComplete(next);
+					} else {
+						next();
+					}
+				} catch (_) {
+					next();
 				}
 			});
 		}
 
 		_showLevelBanner() {
-			const pal = this.pal;
-			const style = { fontFamily: "'Courier New', monospace", fontSize: "28px", color: "#" + pal.playerCore.replace("#", ""), stroke: "#000", strokeThickness: 3 };
-			const txt = this.add.text(W / 2, H / 2 - 60, `WAVE ${this.level}`, style).setOrigin(0.5).setDepth(50).setAlpha(0);
+			const txt = this.add.text(W / 2, (H - HUD_H) / 2 - 48, `WAVE ${this.level}`, {
+				fontFamily: "'Chakra Petch', sans-serif",
+				fontSize: "34px",
+				fontStyle: "bold",
+				color: "#00e5ff",
+				stroke: "#04070e",
+				strokeThickness: 4,
+			}).setOrigin(0.5).setDepth(50).setAlpha(0);
+
 			this.tweens.add({
 				targets: txt,
 				alpha: { from: 1, to: 0 },
-				y: { from: H / 2 - 60, to: H / 2 - 110 },
-				duration: 1400,
+				y: txt.y - 36,
+				duration: 1350,
 				ease: "Cubic.easeOut",
 				onComplete: () => txt.destroy(),
 			});
 		}
 
-		_refreshPalette() {
-			// Redraw static elements with new palette
-			this._drawPath();
-			this._drawCore(this.corePx, this.corePy);
-			this.towers.forEach(t => this._redrawTower(t));
-		}
-
-		// UPDATE LOOP
-		update(time, delta) {
-		delta = Math.min(delta || 16.6, 33.3);
-			if (this.gameEnded) return;
+		// ── UPDATE LOOP ──
+		update(_, rawDelta) {
+			if (this.gameEnded || this.isPaused) return;
+			const baseDelta = Math.min(rawDelta || 16.6, 33.3);
+			const delta = baseDelta * this.gameSpeed;
 			const dt = delta / 1000;
+			this.simTime += delta;
+			this.corePulse += baseDelta * 0.004;
 
 			// Spawn viruses
 			if (this.waveActive && this.spawnQueue > 0) {
@@ -832,7 +1097,7 @@
 			for (const virus of this.viruses) {
 				if (virus.dead || virus.reached) continue;
 				virus.pulse += delta * 0.006;
-				virus.rot += delta * 0.002;
+				virus.rot += delta * 0.0022;
 
 				const target = PATH_WAYPOINTS[virus.wpIdx];
 				if (!target) { this._virusReachedCore(virus); continue; }
@@ -853,15 +1118,12 @@
 					virus.x += (dx / dist) * spd;
 					virus.y += (dy / dist) * spd;
 				}
-
 				this._drawVirus(virus);
 			}
 
-			// Tower shooting
+			// Tower firing (honors 2x speed via simTime)
 			for (const tower of this.towers) {
-				if (time - tower.lastFire < tower.fireRate) continue;
-
-				// Find nearest virus in range
+				if (this.simTime - tower.lastFire < tower.fireRate) continue;
 				let nearest = null, nearDist = Infinity;
 				for (const virus of this.viruses) {
 					if (virus.dead || virus.reached) continue;
@@ -871,27 +1133,33 @@
 						nearDist = d;
 					}
 				}
-				if (nearest) this._fireTower(tower, nearest, time);
+				if (nearest) this._fireTower(tower, nearest, this.simTime);
 			}
 
-			// Draw lasers
+			// Lasers
 			this.laserGfx.clear();
 			for (let i = this.lasers.length - 1; i >= 0; i--) {
 				const l = this.lasers[i];
 				l.life -= delta;
 				if (l.life <= 0) { this.lasers.splice(i, 1); continue; }
 				const alpha = l.life / l.maxLife;
-				this.laserGfx.lineStyle(2 + alpha * 2, l.col, alpha * 0.9);
+				this.laserGfx.lineStyle(2.5 + alpha * 2.5, l.col, alpha * 0.85);
 				this.laserGfx.beginPath();
 				this.laserGfx.moveTo(l.x1, l.y1);
 				this.laserGfx.lineTo(l.x2, l.y2);
 				this.laserGfx.strokePath();
-				// Core glow dot at impact
-				this.laserGfx.fillStyle(l.col, alpha);
-				this.laserGfx.fillCircle(l.x2, l.y2, 3);
+
+				this.laserGfx.lineStyle(1, 0xffffff, alpha * 0.9);
+				this.laserGfx.beginPath();
+				this.laserGfx.moveTo(l.x1, l.y1);
+				this.laserGfx.lineTo(l.x2, l.y2);
+				this.laserGfx.strokePath();
+
+				this.laserGfx.fillStyle(0xffffff, alpha);
+				this.laserGfx.fillCircle(l.x2, l.y2, 3.2 * alpha + 1);
 			}
 
-			// Draw particles
+			// Particles
 			this.particleGfx.clear();
 			for (let i = this.particles.length - 1; i >= 0; i--) {
 				const p = this.particles[i];
@@ -903,10 +1171,10 @@
 				p.vx *= 0.92;
 				p.vy *= 0.92;
 				this.particleGfx.fillStyle(p.col, alpha);
-				this.particleGfx.fillCircle(p.x, p.y, p.size * alpha);
+				this.particleGfx.fillCircle(p.x, p.y, p.size * alpha + 0.5);
 			}
 
-			// Remove dead viruses
+			// Cleanup dead viruses
 			for (let i = this.viruses.length - 1; i >= 0; i--) {
 				const v = this.viruses[i];
 				if (v.dead || v.reached) {
@@ -915,61 +1183,27 @@
 				}
 			}
 
-			// Tower range ring on selected tower
-			if (this.selectedTower) {
-				this._redrawTower(this.selectedTower);
-			}
-
-			// Check wave clear
+			this._drawCore(this.corePx, this.corePy);
 			this._checkWaveClear();
-
-			// Animate core
-			if (time % 1200 < delta + 16) {
-				this._drawCore(this.corePx, this.corePy);
-			}
 		}
 	}
 
-	//  BOOT SCENE  (first frame palette + launch)
-	
-// ─────────────────────────────────────────────────────────────
-//  LANDSCAPE PROMPT SCENE
-// ─────────────────────────────────────────────────────────────
-class LandscapePrompt extends Phaser.Scene {
-  constructor() { super({ key:'LandscapePrompt' }); }
-  create() {
-    const W=this.scale.width, H=this.scale.height;
-    this.add.rectangle(W/2,H/2,W,H,0x0a0e1a);
-    this.icon = this.add.text(W/2,H/2-28,'📱',{fontSize:'52px'}).setOrigin(0.5);
-    this.add.text(W/2,H/2+34,'ROTATE TO LANDSCAPE',{
-      fontFamily:'"Courier New",monospace', fontSize:'15px',
-      color:'#e2e8f0'
-    }).setOrigin(0.5);
-    this.tweens.add({targets:this.icon, angle:90, duration:700, ease:'Back.easeOut'});
-    this.scale.on('resize',()=>{ if(this.scale.width>this.scale.height) this.scene.start('GameScene'); });
-  }
-}
-
-class BootScene extends Phaser.Scene {
+	//  BOOT SCENE (launches directly in both portrait & landscape)
+	class BootScene extends Phaser.Scene {
 		constructor() { super({ key: "BootScene" }); }
-		  create() {
-    if (this.scale.width < this.scale.height) {
-      this.scene.start('LandscapePrompt');
-    } else {
-      this.scene.start('GameScene');
-    }
-  }
+		create() {
+			this.scene.start("GameScene");
+		}
 	}
 
-	//  PHASER CONFIG
 	const config = {
 		type: Phaser.AUTO,
 		width: W,
 		height: H,
 		backgroundColor: DEFAULT_PALETTE.background,
 		parent: "game-container",
-		scene: [BootScene, GameScene, LandscapePrompt],
-	fps: { target: 60, forceSetTimeOut: true, smoothStep: true },
+		scene: [BootScene, GameScene],
+		fps: { target: 60, forceSetTimeOut: true, smoothStep: true },
 		antialias: true,
 		roundPixels: false,
 		scale: {
@@ -982,11 +1216,9 @@ class BootScene extends Phaser.Scene {
 		},
 	};
 
-	//  LAUNCH
 	window.addEventListener("DOMContentLoaded", () => {
-		// Unlock audio on first interaction
 		document.addEventListener("pointerdown", () => {
-			try { getAudioCtx().resume(); } catch (_) { }
+			try { getAudioCtx().resume(); } catch (_) {}
 		}, { once: true });
 
 		window.__TowerDefenseGame = new Phaser.Game(config);

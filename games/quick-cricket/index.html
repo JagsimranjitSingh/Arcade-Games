@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Quick Cricket — MyTopScore</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #071324;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game" aria-label="Quick Cricket 1-Over Arcade Game"></canvas>
+  <script>
+    window.FreshPlay = window.FreshPlay || {
+      currentLevel: 1,
+      levelComplete: function (cb) { this.currentLevel++; if (cb) cb(); },
+      gameOver: function (score) { console.log('[MyTopScore] Quick Cricket score:', score); }
+    };
+  </script>
+  <script src="../../assets/js/fp-sdk.js" onerror="console.info('[MyTopScore] Running Quick Cricket standalone.')"></script>
+  <script src="game.js?v=3"></script>
+</body>
+</html>

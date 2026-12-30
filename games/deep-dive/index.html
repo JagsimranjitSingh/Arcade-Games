@@ -4,8 +4,8 @@
 
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-		<meta name="description" content="Deep Dive — Control a submarine descending into the abyss. Manage oxygen, dodge sea monsters, and survive the deep. Play free on FreshPlay Arcade." />
-		<title>Deep Dive — FreshPlay Arcade</title>
+		<meta name="description" content="Deep Dive — Control a submarine descending into the abyss. Manage oxygen, dodge sea monsters, and survive the deep. Play free on MyTopScore." />
+		<title>Deep Dive — MyTopScore</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com">
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 		<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
@@ -15,7 +15,7 @@
 
 			html, body {
 				width: 100%; height: 100%;
-				background: #c4e2f5;
+				background: #020810;
 				overflow: hidden;
 				touch-action: none;
 				user-select: none;
@@ -55,9 +55,9 @@
 				font-size: clamp(24px, 6vw, 42px);
 				font-weight: 800;
 				letter-spacing: 0.25em;
-				color: #00234f;
+				color: #00e5ff;
 				text-transform: uppercase;
-				text-shadow: 0 2px 12px rgba(0, 35, 79, 0.3);
+				text-shadow: 0 0 24px rgba(0, 229, 255, 0.55);
 				animation: pulse-glow 1.8s ease-in-out infinite alternate;
 			}
 			.load-sub-text {
@@ -170,7 +170,7 @@
 				currentLevel: 1,
 				getCurrentPalette: function() {
 					return {
-						background: '#f0f4f8',
+						background: '#0a0e1a',
 						playerCore: '#00e5ff',
 						fxAccent:   '#39ff14',
 						hostile:    '#ff3c3c',
@@ -178,10 +178,10 @@
 					};
 				},
 				levelComplete: function(cb) { this.currentLevel++; if (cb) cb(); },
-				gameOver: function(score) { console.log('[FreshPlay] Game Over. Score:', score); },
+				gameOver: function(score) { console.log('[MyTopScore] Game Over. Score:', score); },
 			};
 		</script>
-		<script src="../../assets/js/fp-sdk.js" onerror="console.warn('[FreshPlay] SDK not found, using fallback.')"></script>
+		<script src="../../assets/js/fp-sdk.js" onerror="console.warn('[MyTopScore] SDK not found, using fallback.')"></script>
 
 		<!-- Game -->
 		<script src="game.js"></script>

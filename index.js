@@ -18,6 +18,7 @@ const LEGACY_GAME_REDIRECTS = {
 
 const CLEAN_PAGE_MAP = {
   '/blog': 'blog.html',
+  '/daily': 'daily.html',
   '/about': 'about.html',
   '/contact': 'contact.html',
   '/terms': 'terms.html',
@@ -120,7 +121,7 @@ app.use((req, res) => {
 
 if (require.main === module) {
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`FreshPlay Arcade server running on http://0.0.0.0:${PORT}`);
+    console.log(`MyTopScore server running on http://0.0.0.0:${PORT}`);
   });
 }
 

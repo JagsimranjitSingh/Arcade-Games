@@ -26,7 +26,7 @@ const hexCss = hex => '#' + hex.toString(16).padStart(6, '0');
 // Default palette (used before FreshPlay SDK loads)
 const DEFAULT_PALETTE = {
 	background: 0xf0f4f8,
-	playerCore:  0x3b82f6,
+	playerCore: 0x00e5ff,
 	fxAccent:    0xf97316,
 	interface:   0x334155,
 	hostile:     0xef4444
@@ -806,7 +806,7 @@ class PlayScene extends Phaser.Scene {
 			this.uiGfx.fillPath();
 
 			if (alive) {
-				this.uiGfx.lineStyle(1, 0x3b82f6, 0.5);
+				this.uiGfx.lineStyle(1, 0xffffff, 0.5);
 				this.uiGfx.beginPath();
 				this.uiGfx.moveTo(rx, ly - dSize);
 				this.uiGfx.lineTo(rx + dSize * 0.7, ly);

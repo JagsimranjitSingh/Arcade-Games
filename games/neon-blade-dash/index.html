@@ -4,7 +4,7 @@
 
 		<meta charset="UTF-8">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-		<title>Neon Blade Dash — FreshPlay Arcade</title>
+		<title>Neon Blade Dash — MyTopScore</title>
 		<style>
 			*,
 			*::before,
@@ -18,7 +18,7 @@
 			body {
 				width: 100%;
 				height: 100%;
-				background: #c4e2f5;
+				background: #070b1a;
 				overflow: hidden;
 				touch-action: none;
 				user-select: none;
@@ -38,7 +38,7 @@
 			#loading-screen {
 				position: fixed;
 				inset: 0;
-				background: #c4e2f5;
+				background: #070b1a;
 				display: flex;
 				flex-direction: column;
 				align-items: center;
@@ -58,15 +58,15 @@
 				font-size: 24px;
 				font-weight: bold;
 				letter-spacing: 0.3em;
-				color: #00234f;
+				color: #00e5ff;
 				text-transform: uppercase;
-				text-shadow: 0 2px 12px rgba(0, 35, 79, 0.3);
+				text-shadow: 0 0 18px rgba(0, 229, 255, 0.55);
 				animation: pulse-glow 1.2s ease-in-out infinite alternate;
 			}
 
 			.load-sub {
 				font-size: 11px;
-				color: #64748b;
+				color: #94a3b8;
 				letter-spacing: 0.4em;
 				text-transform: uppercase;
 			}
@@ -74,15 +74,15 @@
 			.load-bar-track {
 				width: 200px;
 				height: 2px;
-				background: #b0d4ea;
+				background: #1e293b;
 				position: relative;
 				overflow: hidden;
 			}
 
 			.load-bar-fill {
 				height: 100%;
-				background: #48d1cc;
-				box-shadow: 0 0 8px #48d1cc;
+				background: #00e5ff;
+				box-shadow: 0 0 10px #00e5ff;
 				animation: load-sweep 1.2s ease-in-out infinite;
 			}
 
@@ -120,7 +120,7 @@
 				transform: translateX(-50%);
 				font-family: 'Courier New', monospace;
 				font-size: 10px;
-				color: #64748b;
+				color: #94a3b8;
 				letter-spacing: 0.3em;
 				text-transform: uppercase;
 				pointer-events: none;
@@ -161,10 +161,10 @@
 			window.FreshPlay = {
 				currentLevel: 1,
 				levelComplete: function (cb) { this.currentLevel++; if (cb) cb(); },
-				gameOver: function (score) { console.log('[FreshPlay] Game Over. Score:', score); }
+				gameOver: function (score) { console.log('[MyTopScore] Game Over. Score:', score); }
 			};
 		</script>
-		<script src="../../assets/js/fp-sdk.js" onerror="console.warn('[FreshPlay] SDK not found, using fallback.')"></script>
+		<script src="../../assets/js/fp-sdk.js" onerror="console.warn('[MyTopScore] SDK not found, using fallback.')"></script>
 		<!-- Game -->
 		<script src="game.js"></script>
 

@@ -1,1144 +1,1202 @@
 <!DOCTYPE html>
 <html lang="en">
-	<head>
-
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>TOWER DEFENSE MINIMAL</title>
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap"
-			rel="stylesheet" />
-
-		<style>
-			/* RESET & BASE */
-			*,
-			*::before,
-			*::after {
-				box-sizing: border-box;
-				margin: 0;
-				padding: 0;
-			}
-
-			:root {
-				--bg: #c4e2f5;
-				--core  : #00e5ff;
-				--hostile: #ff2d55;
-				--accent: #ffe600;
-				--path: #1e2a44;
-				--core-dim: #00ffe720;
-				--accent-dim: #ffe60015;
-				--hostile-dim: #ff2d5520;
-				--gap: 1px;
-			}
-
-			html,
-			body {
-				width: 100%;
-				height: 100%;
-				overflow: hidden;
-				background: var(--bg);
-				color: var(--core);
-				font-family: 'Share Tech Mono', monospace;
-				cursor: crosshair;
-			}
-
-			/* ANIMATED SCANLINES OVERLAY */
-			body::before {
-				content: '';
-				position: fixed;
-				inset: 0;
-				background: repeating-linear-gradient(0deg,
-						transparent,
-						transparent 2px,
-						rgba(0, 0, 0, 0.08) 2px,
-						rgba(0, 0, 0, 0.08) 4px);
-				pointer-events: none;
-				z-index: 9999;
-				animation: scanroll 8s linear infinite;
-			}
-
-			@keyframes scanroll {
-				from {
-					background-position: 0 0;
-				}
-
-				to {
-					background-position: 0 80px;
-				}
-			}
-
-			/* CORNER DECORATIONS */
-			body::after {
-				content: '';
-				position: fixed;
-				inset: 0;
-				background:
-					linear-gradient(135deg, var(--core-dim) 0%, transparent 18%),
-					linear-gradient(315deg, var(--accent-dim) 0%, transparent 18%);
-				pointer-events: none;
-				z-index: 0;
-			}
-
-			/* LUXURY AMBIENT BACKGROUND */
-			.bg-grid {
-				position: fixed;
-				inset: 0;
-				background: radial-gradient(circle at 50% 50%, var(--path) 0%, transparent 80%),
-							linear-gradient(135deg, rgba(0,229,255,0.05) 0%, transparent 100%);
-				z-index: 0;
-				pointer-events: none;
-			}
-
-			/* LAYOUT */
-			.shell {
-				position: relative;
-				z-index: 1;
-				display: grid;
-				grid-template-rows: auto 1fr auto;
-				grid-template-columns: 200px 1fr 200px;
-				grid-template-areas:
-					"header  header  header"
-					"sidebar game    info"
-					"footer  footer  footer";
-				width: 100vw;
-				height: 100vh;
-				padding: 12px;
-				gap: 10px;
-			}
-
-			/* HEADER */
-			header {
-				grid-area: header;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				border-bottom: 1px solid var(--core);
-				padding-bottom: 8px;
-				animation: fadedown 0.6s ease both;
-			}
-
-			@keyframes fadedown {
-				from {
-					opacity: 0;
-					transform: translateY(-12px);
-				}
-
-				to {
-					opacity: 1;
-					transform: translateY(0);
-				}
-			}
-
-			.logo {
-				display: flex;
-				align-items: baseline;
-				gap: 10px;
-			}
-
-			.logo-main {
-				font-family: 'Orbitron', monospace;
-				font-weight: 900;
-				font-size: 20px;
-				letter-spacing: 0.18em;
-				color: var(--core);
-				text-shadow: 0 0 18px var(--core), 0 0 40px var(--core-dim);
-			}
-
-			.logo-sub {
-				font-size: 10px;
-				letter-spacing: 0.3em;
-				color: var(--core);
-				opacity: 0.45;
-			}
-
-			.header-badges {
-				display: flex;
-				gap: 16px;
-				align-items: center;
-			}
-
-			.badge {
-				font-size: 10px;
-				letter-spacing: 0.2em;
-				padding: 3px 10px;
-				border: 1px solid currentColor;
-				opacity: 0.5;
-			}
-
-			.badge.live {
-				color: var(--hostile);
-				border-color: var(--hostile);
-				opacity: 1;
-				animation: pulse-badge 1.4s ease-in-out infinite;
-			}
-
-			@keyframes pulse-badge {
-
-				0%,
-				100% {
-					opacity: 1;
-				}
-
-				50% {
-					opacity: 0.4;
-				}
-			}
-
-			/* SIDEBAR */
-			.sidebar {
-				grid-area: sidebar;
-				display: flex;
-				flex-direction: column;
-				gap: 10px;
-				animation: fadeleft 0.7s ease 0.1s both;
-			}
-
-			@keyframes fadeleft {
-				from {
-					opacity: 0;
-					transform: translateX(-16px);
-				}
-
-				to {
-					opacity: 1;
-					transform: translateX(0);
-				}
-			}
-
-			.panel {
-				border: 1px solid var(--path);
-				padding: 12px;
-				position: relative;
-				background: rgba(10, 14, 26, 0.85);
-			}
-
-			.panel::before {
-				content: '';
-				position: absolute;
-				top: -1px;
-				left: 10px;
-				width: 40px;
-				height: 2px;
-				background: var(--core);
-			}
-
-			.panel-title {
-				font-family: 'Orbitron', monospace;
-				font-size: 9px;
-				letter-spacing: 0.25em;
-				color: var(--core);
-				opacity: 0.6;
-				margin-bottom: 10px;
-			}
-
-			.stat-row {
-				display: flex;
-				justify-content: space-between;
-				align-items: baseline;
-				margin-bottom: 6px;
-			}
-
-			.stat-label {
-				font-size: 9px;
-				letter-spacing: 0.12em;
-				opacity: 0.5;
-			}
-
-			.stat-value {
-				font-family: 'Orbitron', monospace;
-				font-size: 14px;
-				font-weight: 700;
-				color: var(--core);
-				text-shadow: 0 0 10px var(--core);
-			}
-
-			.stat-value.hostile {
-				color: var(--hostile);
-				text-shadow: 0 0 10px var(--hostile);
-			}
-
-			.stat-value.accent {
-				color: var(--accent);
-				text-shadow: 0 0 10px var(--accent);
-			}
-
-			/* MINIMAP PLACEHOLDER */
-			.minimap {
-				width: 100%;
-				aspect-ratio: 864/624;
-				border: 1px solid var(--path);
-				background: var(--core-dim);
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				font-size: 9px;
-				letter-spacing: 0.15em;
-				opacity: 0.4;
-				position: relative;
-				overflow: hidden;
-			}
-
-			.minimap::after {
-				content: '';
-				position: absolute;
-				width: 200%;
-				height: 2px;
-				background: var(--core);
-				opacity: 0.6;
-				animation: mmscan 2.5s linear infinite;
-				top: 0;
-			}
-
-			@keyframes mmscan {
-				from {
-					top: -2px;
-				}
-
-				to {
-					top: 100%;
-				}
-			}
-
-			/* LEGEND */
-			.legend-row {
-				display: flex;
-				align-items: center;
-				gap: 7px;
-				margin-bottom: 7px;
-			}
-
-			.legend-dot {
-				width: 8px;
-				height: 8px;
-				flex-shrink: 0;
-			}
-
-			.legend-dot.core {
-				background: var(--core);
-				box-shadow: 0 0 6px var(--core);
-			}
-
-			.legend-dot.hostile {
-				background: var(--hostile);
-				box-shadow: 0 0 6px var(--hostile);
-			}
-
-			.legend-dot.accent {
-				background: var(--accent);
-				box-shadow: 0 0 6px var(--accent);
-			}
-
-			.legend-dot.path {
-				background: var(--path);
-			}
-
-			.legend-text {
-				font-size: 9px;
-				letter-spacing: 0.1em;
-				opacity: 0.6;
-				line-height: 1.3;
-			}
-
-			/* Key bindings */
-			.keybind {
-				display: flex;
-				align-items: center;
-				gap: 8px;
-				margin-bottom: 6px;
-			}
-
-			.key {
-				font-family: 'Orbitron', monospace;
-				font-size: 8px;
-				padding: 2px 5px;
-				border: 1px solid var(--core);
-				color: var(--core);
-				opacity: 0.7;
-				white-space: nowrap;
-			}
-
-			.key-desc {
-				font-size: 9px;
-				opacity: 0.45;
-				letter-spacing: 0.08em;
-			}
-
-			/* GAME AREA */
-			.game-area {
-				grid-area: game;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				position: relative;
-				min-height: 0;        /* KEY: allows CSS grid 1fr to actually constrain height */
-				overflow: hidden;
-			}
-
-			/* Inner wrapper div must fill game-area for Phaser to measure correctly */
-			.game-area > div {
-				width: 100%;
-				height: 100%;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				overflow: hidden;
-			}
-
-			#game-container {
-				position: relative;
-				box-shadow:
-					0 0 0 1px var(--path),
-					0 0 40px -4px var(--core-dim),
-					0 0 80px -20px var(--core-dim);
-				animation: gamepop 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
-				overflow: hidden;     /* clip canvas during resize transitions */
-				flex-shrink: 0;       /* never squash the container */
-			}
-
-			/* Phaser canvas must never exceed the container */
-			#game-container canvas {
-				display: block;
-				max-width: 100%;
-				max-height: 100%;
-			}
-
-			@keyframes gamepop {
-				from {
-					opacity: 0;
-					transform: scale(0.96);
-				}
-
-				to {
-					opacity: 1;
-					transform: scale(1);
-				}
-			}
-
-			/* Corner brackets on game canvas */
-			#game-container::before,
-			#game-container::after {
-				content: '';
-				position: absolute;
-				width: 20px;
-				height: 20px;
-				z-index: 2;
-				pointer-events: none;
-			}
-
-			#game-container::before {
-				top: -1px;
-				left: -1px;
-				border-top: 2px solid var(--core);
-				border-left: 2px solid var(--core);
-			}
-
-			#game-container::after {
-				bottom: -1px;
-				right: -1px;
-				border-bottom: 2px solid var(--core);
-				border-right: 2px solid var(--core);
-			}
-
-			/* Extra brackets (pseudo on inner div) */
-			.game-bracket-tr,
-			.game-bracket-bl {
-				position: absolute;
-				width: 20px;
-				height: 20px;
-				z-index: 2;
-				pointer-events: none;
-			}
-
-			.game-bracket-tr {
-				top: -1px;
-				right: -1px;
-				border-top: 2px solid var(--core);
-				border-right: 2px solid var(--core);
-			}
-
-			.game-bracket-bl {
-				bottom: -1px;
-				left: -1px;
-				border-bottom: 2px solid var(--core);
-				border-left: 2px solid var(--core);
-			}
-
-			/* INFO PANEL */
-			.info-panel {
-				grid-area: info;
-				display: flex;
-				flex-direction: column;
-				gap: 10px;
-				animation: faderight 0.7s ease 0.1s both;
-			}
-
-			@keyframes faderight {
-				from {
-					opacity: 0;
-					transform: translateX(16px);
-				}
-
-				to {
-					opacity: 1;
-					transform: translateX(0);
-				}
-			}
-
-			/* Tower cost table */
-			.cost-row {
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				padding: 4px 0;
-				border-bottom: 1px solid rgba(30, 42, 68, 0.6);
-				font-size: 9px;
-			}
-
-			.cost-row:last-child {
-				border-bottom: none;
-			}
-
-			.cost-label {
-				opacity: 0.5;
-				letter-spacing: 0.1em;
-			}
-
-			.cost-val {
-				color: var(--accent);
-				font-family: 'Orbitron', monospace;
-				font-size: 11px;
-			}
-
-			/* Wave progress bar */
-			.wave-bar-wrap {
-				margin-top: 4px;
-				height: 4px;
-				background: var(--path);
-				position: relative;
-				overflow: hidden;
-			}
-
-			.wave-bar-fill {
-				height: 100%;
-				background: var(--core);
-				width: 0%;
-				transition: width 0.4s ease;
-				box-shadow: 0 0 8px var(--core);
-			}
-
-			/* Tip box */
-			.tip-box {
-				border-left: 2px solid var(--accent);
-				padding: 8px 10px;
-				background: var(--accent-dim);
-				font-size: 9px;
-				line-height: 1.7;
-				letter-spacing: 0.08em;
-				opacity: 0.75;
-			}
-
-			.tip-box strong {
-				color: var(--accent);
-				font-family: 'Orbitron', monospace;
-				font-size: 8px;
-				letter-spacing: 0.2em;
-				display: block;
-				margin-bottom: 4px;
-			}
-
-			/* FOOTER */
-			footer {
-				grid-area: footer;
-				display: flex;
-				align-items: center;
-				justify-content: space-between;
-				border-top: 1px solid var(--path);
-				padding-top: 7px;
-				font-size: 9px;
-				letter-spacing: 0.15em;
-				opacity: 0.3;
-				animation: fadeup 0.6s ease 0.3s both;
-			}
-
-			@keyframes fadeup {
-				from {
-					opacity: 0;
-					transform: translateY(8px);
-				}
-
-				to {
-					opacity: 0.3;
-					transform: translateY(0);
-				}
-			}
-
-			/* LOADING SCREEN */
-			#loader {
-				position: fixed;
-				inset: 0;
-				background: var(--bg);
-				z-index: 10000;
-				display: flex;
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-				gap: 24px;
-				transition: opacity 0.6s ease, visibility 0.6s ease;
-			}
-
-			#loader.hidden {
-				opacity: 0;
-				visibility: hidden;
-			}
-
-			.loader-title {
-				font-family: 'Orbitron', monospace;
-				font-weight: 900;
-				font-size: clamp(22px, 4vw, 40px);
-				letter-spacing: 0.2em;
-				color: var(--core);
-				text-shadow: 0 0 30px var(--core), 0 0 60px var(--core-dim);
-				animation: flicker 3s ease-in-out infinite;
-			}
-
-			@keyframes flicker {
-				0%,
-				100% {
-					opacity: 1;
-				}
-
-				92% {
-					opacity: 1;
-				}
-
-				93% {
-					opacity: 0.3;
-				}
-
-				94% {
-					opacity: 1;
-				}
-
-				96% {
-					opacity: 0.6;
-				}
-
-				97% {
-					opacity: 1;
-				}
-			}
-
-			.loader-bar-wrap {
-				width: min(320px, 60vw);
-				height: 2px;
-				background: var(--path);
-				position: relative;
-				overflow: hidden;
-			}
-
-			.loader-bar {
-				height: 100%;
-				background: var(--core);
-				box-shadow: 0 0 12px var(--core);
-				animation: loadfill 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-			}
-
-			@keyframes loadfill {
-				0% {
-					width: 0%;
-				}
-
-				60% {
-					width: 75%;
-				}
-
-				100% {
-					width: 100%;
-				}
-			}
-
-			.loader-status {
-				font-size: 10px;
-				letter-spacing: 0.25em;
-				opacity: 0.5;
-				animation: blink 1s step-end infinite;
-			}
-
-			@keyframes blink {
-				0%,
-				100% {
-					opacity: 0.5;
-				}
-
-				50% {
-					opacity: 0.1;
-				}
-			}
-
-			/* RESPONSIVE */
-			@media (max-width: 1100px) {
-				.shell {
-					grid-template-columns: 160px 1fr 160px;
-					padding: 8px;
-					gap: 7px;
-				}
-				.logo-main { font-size: 15px; }
-			}
-
-			/* Tablet / mobile — hide sidebars, game fills width */
-			@media (max-width: 860px) {
-				.shell {
-					grid-template-areas:
-						"header header header"
-						"game   game   game"
-						"footer footer footer";
-					grid-template-columns: 1fr;
-					grid-template-rows: auto 1fr auto;
-					padding: 6px;
-					gap: 5px;
-				}
-				.sidebar,
-				.info-panel { display: none; }
-			}
-
-			/* Small landscape phones — strip all chrome, maximise canvas */
-			@media (max-height: 480px) {
-				.shell {
-					grid-template-areas:
-						"header header"
-						"game   game"
-						"footer footer";
-					grid-template-columns: 1fr;
-					grid-template-rows: auto 1fr auto;
-					padding: 4px;
-					gap: 3px;
-				}
-				.sidebar, .info-panel { display: none; }
-				header { padding-bottom: 3px; }
-				.logo-main { font-size: 12px; }
-				.logo-sub, .header-badges { display: none; }
-				footer { padding-top: 3px; font-size: 8px; }
-			}
-
-			/* ── LANDSCAPE-ONLY OVERLAY ── */
-			#rotate-overlay {
-				display: none;
-				position: fixed;
-				inset: 0;
-				z-index: 99999;          /* above scanlines (9999) and loader (10000) */
-				background: var(--bg);
-				flex-direction: column;
-				align-items: center;
-				justify-content: center;
-				gap: 28px;
-			}
-			#rotate-overlay.show { display: flex; }
-
-			.rotate-icon {
-				width: 80px;
-				height: 80px;
-				animation: rotphone 1.8s ease-in-out infinite alternate;
-			}
-			@keyframes rotphone {
-				0%   { transform: rotate(0deg); }
-				100% { transform: rotate(90deg); }
-			}
-			.rotate-title {
-				font-family: 'Orbitron', monospace;
-				font-size: 18px;
-				letter-spacing: 0.22em;
-				color: var(--core);
-				text-shadow: 0 0 20px var(--core);
-				text-transform: uppercase;
-			}
-			.rotate-sub {
-				font-family: 'Share Tech Mono', monospace;
-				font-size: 12px;
-				letter-spacing: 0.15em;
-				color: var(--accent);
-				opacity: 0.7;
-			}
-
-			/* Hide everything except overlay while in portrait */
-			body.portrait > *:not(#rotate-overlay) { visibility: hidden; }
-		</style>
-	</head>
-
-	<body>
-
-		<!-- ── Landscape-only gate ── -->
-		<div id="rotate-overlay">
-			<svg class="rotate-icon" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<!-- phone body -->
-				<rect x="22" y="8" width="36" height="58" rx="6" stroke="var(--core)" stroke-width="2.5"/>
-				<circle cx="40" cy="57" r="3.5" fill="var(--core)" opacity="0.6"/>
-				<rect x="31" y="14" width="18" height="2" rx="1" fill="var(--core)" opacity="0.3"/>
-				<!-- rotation arrow -->
-				<path d="M58 24 A22 22 0 0 0 22 24" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-				<polyline points="53,17 58,24 51,26" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-			</svg>
-			<div class="rotate-title">Rotate Device</div>
-			<div class="rotate-sub">Tower Defense plays in landscape</div>
-		</div>
-
-		<div id="loader">
-			<div class="loader-title">TOWER DEFENSE MINIMAL</div>
-			<div class="loader-bar-wrap">
-				<div class="loader-bar"></div>
-			</div>
-			<div class="loader-status">INITIALIZING DEFENSE GRID...</div>
-		</div>
-
-		<div class="bg-grid" aria-hidden="true"></div>
-
-		<div class="shell">
-			<header>
-				<div class="logo">
-					<span class="logo-main">TDM</span>
-					<span class="logo-sub">TOWER DEFENSE MINIMAL</span>
-				</div>
-				<div class="header-badges">
-					<span class="badge">v1.0.0</span>
-					<span class="badge">PHASER 3</span>
-					<span class="badge live">● LIVE</span>
-				</div>
-			</header>
-
-			<aside class="sidebar">
-				<div class="panel">
-					<div class="panel-title">SYSTEM STATUS</div>
-					<div class="stat-row">
-						<span class="stat-label">WAVE</span>
-						<span class="stat-value" id="hud-wave">01</span>
-					</div>
-					<div class="stat-row">
-						<span class="stat-label">SCORE</span>
-						<span class="stat-value accent" id="hud-score">0000</span>
-					</div>
-					<div class="stat-row">
-						<span class="stat-label">ENERGY</span>
-						<span class="stat-value" id="hud-energy">80</span>
-					</div>
-					<div class="stat-row">
-						<span class="stat-label">CORE HP</span>
-						<span class="stat-value hostile" id="hud-hp">20</span>
-					</div>
-				</div>
-
-				<div class="panel">
-					<div class="panel-title">WAVE PROGRESS</div>
-					<div style="font-size:9px;opacity:0.4;margin-bottom:6px;letter-spacing:0.1em;">HOSTILES CLEARED</div>
-					<div class="wave-bar-wrap">
-						<div class="wave-bar-fill" id="wave-bar"></div>
-					</div>
-				</div>
-
-				<div class="panel">
-					<div class="panel-title">LEGEND</div>
-					<div class="legend-row">
-						<div class="legend-dot core"></div>
-						<span class="legend-text">TOWERS / CORE BASE</span>
-					</div>
-					<div class="legend-row">
-						<div class="legend-dot hostile"></div>
-						<span class="legend-text">VIRUS PARTICLES</span>
-					</div>
-					<div class="legend-row">
-						<div class="legend-dot accent"></div>
-						<span class="legend-text">LASER / EXPLOSION FX</span>
-					</div>
-					<div class="legend-row">
-						<div class="legend-dot path"></div>
-						<span class="legend-text">HOSTILE PATH</span>
-					</div>
-				</div>
-
-				<div class="panel" style="flex:1;">
-					<div class="panel-title">SCAN</div>
-					<div class="minimap">MINIMAP</div>
-				</div>
-
-			</aside>
-
-			<main class="game-area">
-				<div style="position:relative;">
-					<div id="game-container"></div>
-					<div class="game-bracket-tr" aria-hidden="true"></div>
-					<div class="game-bracket-bl" aria-hidden="true"></div>
-				</div>
-			</main>
-
-			<aside class="info-panel">
-				<div class="panel">
-					<div class="panel-title">CONTROLS</div>
-					<div class="keybind">
-						<span class="key">TAP GRID</span>
-						<span class="key-desc">Place tower</span>
-					</div>
-					<div class="keybind">
-						<span class="key">TAP TOWER</span>
-						<span class="key-desc">Open upgrades</span>
-					</div>
-					<div class="keybind">
-						<span class="key">+RANGE</span>
-						<span class="key-desc">Expand fire arc</span>
-					</div>
-					<div class="keybind">
-						<span class="key">+RATE</span>
-						<span class="key-desc">Faster laser fire</span>
-					</div>
-				</div>
-
-				<div class="panel">
-					<div class="panel-title">ENERGY COSTS</div>
-					<div class="cost-row">
-						<span class="cost-label">PLACE TOWER</span>
-						<span class="cost-val">30⚡</span>
-					</div>
-					<div class="cost-row">
-						<span class="cost-label">UPGRADE RANGE</span>
-						<span class="cost-val">20⚡</span>
-					</div>
-					<div class="cost-row">
-						<span class="cost-label">UPGRADE RATE</span>
-						<span class="cost-val">20⚡</span>
-					</div>
-					<div class="cost-row">
-						<span class="cost-label">KILL REWARD</span>
-						<span class="cost-val">+12⚡</span>
-					</div>
-				</div>
-
-				<div class="panel">
-					<div class="panel-title">WAVE SCALING</div>
-					<div class="cost-row">
-						<span class="cost-label">COUNT</span>
-						<span class="cost-val">+3 / WAVE</span>
-					</div>
-					<div class="cost-row">
-						<span class="cost-label">SPEED</span>
-						<span class="cost-val">+8 / WAVE</span>
-					</div>
-					<div class="cost-row">
-						<span class="cost-label">HP</span>
-						<span class="cost-val">+20 / WAVE</span>
-					</div>
-					<div class="cost-row">
-						<span class="cost-label">PALETTE</span>
-						<span class="cost-val">Ω5 WAVES</span>
-					</div>
-				</div>
-
-				<div class="tip-box">
-					<strong>// TACTICAL TIP</strong>
-					<span id="tip-text">Place towers at path bends — they cover two directions simultaneously.</span>
-				</div>
-
-				<div class="panel" style="margin-top:auto;">
-					<div class="panel-title">THREAT LEVEL</div>
-					<div style="display:flex;gap:3px;margin-top:4px;" id="threat-pips">
-						<!-- filled dynamically -->
-					</div>
-				</div>
-
-			</aside>
-
-			<footer>
-				<span>TOWER DEFENSE MINIMAL · PHASER 3</span>
-				<span>PROTECT THE CORE AT ALL COSTS</span>
-				<span id="footer-time">--:--:--</span>
-			</footer>
-
-		</div>
-
-<script>
-			window.FreshPlay = window.FreshPlay || {
-				getCurrentPalette() {
-					return null; // use game defaults
-				},
-				levelComplete(cb) {
-					setTimeout(cb, 200);
-				},
-				gameOver(score) {
-					console.log("[FreshPlay] Game Over — score:", score);
-				},
-			};
-		</script>
-
-		<script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
-
-		<script src="game.js"></script>
-
-		<script>
-			// Loader dismiss
-			window.addEventListener("load", () => {
-				setTimeout(() => {
-					document.getElementById("loader").classList.add("hidden");
-				}, 1800);
-			});
-
-			// Footer clock
-			function updateClock() {
-				const now = new Date();
-				document.getElementById("footer-time").textContent =
-					now.toTimeString().slice(0, 8);
-			}
-			updateClock();
-			setInterval(updateClock, 1000);
-
-			// Rotating tips
-			const TIPS = [
-				"Place towers at path bends — they cover two directions simultaneously.",
-				"Upgrade fire rate first on early waves, range on later ones.",
-				"Killing hostiles refunds energy — aggression funds expansion.",
-				"Palette shifts every 5 waves. New colors mean a new threat tier.",
-				"Layer overlapping tower ranges for zero-gap kill zones.",
-				"The core has 20 HP. A single breach is a strategic failure.",
-				"Choke-point towers at narrow path segments maximize DPS uptime.",
-			];
-			let tipIdx = 0;
-			setInterval(() => {
-				tipIdx = (tipIdx + 1) % TIPS.length;
-				const el = document.getElementById("tip-text");
-				el.style.opacity = "0";
-				setTimeout(() => {
-					el.textContent = TIPS[tipIdx];
-					el.style.transition = "opacity 0.4s";
-					el.style.opacity = "0.75";
-				}, 300);
-			}, 7000);
-
-			// Threat pips (decorative, scales with wave)
-			function renderThreatPips(level) {
-				const el = document.getElementById("threat-pips");
-				const filled = Math.min(level, 10);
-				el.innerHTML = Array.from({ length: 10 }, (_, i) =>
-					`<div style="
-						flex:1; height:8px;
-						background:${i < filled ? "var(--hostile)" : "var(--path)"};
-						box-shadow:${i < filled ? "0 0 6px var(--hostile)" : "none"};
-						transition:all 0.3s;
-					"></div>`
-				).join("");
-			}
-			renderThreatPips(1);
-
-			// Poll Phaser game state for HUD sync
-			// (lightweight polling since Phaser and DOM are decoupled)
-			setInterval(() => {
-				const game = window.__TowerDefenseGame;
-				if (!game) return;
-				const scene = game.scene.getScene("GameScene");
-				if (!scene || !scene.sys.isActive()) return;
-
-				document.getElementById("hud-wave").textContent = String(scene.level).padStart(2, "0");
-				document.getElementById("hud-score").textContent = String(scene.score).padStart(4, "0");
-				document.getElementById("hud-energy").textContent = scene.energy;
-				document.getElementById("hud-hp").textContent = Math.max(0, scene.coreHp);
-				renderThreatPips(scene.level);
-
-				// Wave progress bar
-				const total = scene.waveTotal || 1;
-				const killed = scene.waveKills || 0;
-				const pct = Math.min(100, (killed / total) * 100);
-				document.getElementById("wave-bar").style.width = pct + "%";
-			}, 200);
-		</script>
-
-		<script>
-			(function () {
-				var overlay = document.getElementById('rotate-overlay');
-
-				function isPortrait() {
-					try {
-						if (screen.orientation && screen.orientation.type)
-							return screen.orientation.type.startsWith('portrait');
-					} catch (e) {}
-					if (typeof window.orientation === 'number')
-						return window.orientation === 0 || window.orientation === 180;
-					return window.innerHeight > window.innerWidth;
-				}
-
-				function applyOrientation() {
-					var portrait = isPortrait();
-					overlay.classList.toggle('show', portrait);
-					document.body.classList.toggle('portrait', portrait);
-
-					/* Pause / resume Phaser */
-					try {
-						var g = window.__TowerDefenseGame;
-						if (g && g.scene) {
-							g.scene.scenes.forEach(function (s) {
-								if (portrait) { if (s.scene.isActive())  s.scene.pause();  }
-								else          { if (s.scene.isPaused()) s.scene.resume(); }
-							});
-						}
-					} catch (e) {}
-				}
-
-				try { screen.orientation && screen.orientation.addEventListener('change', applyOrientation); } catch (e) {}
-				window.addEventListener('orientationchange', applyOrientation);
-				window.addEventListener('resize', applyOrientation);
-
-				applyOrientation();
-				setTimeout(applyOrientation, 300);
-				setTimeout(applyOrientation, 1200);
-			})();
-		</script>
-
-		<script>
-			/* ── Responsive canvas fit ───────────────────────────────────────────
-			   Measures the game-area div, calculates the largest 864:624 rect
-			   that fits inside it, sets #game-container to that size, then asks
-			   Phaser's Scale Manager to refresh — all in one clean pass.
-			─────────────────────────────────────────────────────────────────── */
-			(function () {
-				const GAME_W = 864, GAME_H = 624;
-				const ASPECT = GAME_W / GAME_H;
-
-				function fitCanvas() {
-					const area = document.querySelector('.game-area');
-					const container = document.getElementById('game-container');
-					if (!area || !container) return;
-
-					const aw = area.clientWidth;
-					const ah = area.clientHeight;
-					if (aw <= 0 || ah <= 0) return;
-
-					// Largest rect with 864:624 aspect that fits in available space
-					let cw, ch;
-					if (aw / ah >= ASPECT) {
-						ch = ah;
-						cw = Math.floor(ch * ASPECT);
-					} else {
-						cw = aw;
-						ch = Math.floor(cw / ASPECT);
-					}
-
-					container.style.width  = cw + 'px';
-					container.style.height = ch + 'px';
-
-					// Tell Phaser to re-measure and rescale
-					var game = window.__TowerDefenseGame;
-					if (game && game.scale) {
-						game.scale.refresh();
-					}
-				}
-
-				// Run on every resize / orientation change
-				window.addEventListener('resize', fitCanvas);
-				try {
-					screen.orientation && screen.orientation.addEventListener('change', fitCanvas);
-				} catch(e) {}
-				window.addEventListener('orientationchange', fitCanvas);
-
-				// Initial runs: immediately + after Phaser boots + after fonts load
-				fitCanvas();
-				setTimeout(fitCanvas, 200);
-				setTimeout(fitCanvas, 800);
-				setTimeout(fitCanvas, 2000);
-			})();
-		</script>
-	</body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tower Defense Minimal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg: #070b14;
+      --surface: #0c1424;
+      --surface-alt: #101b30;
+      --border: #1e3152;
+      --border-strong: rgba(0, 229, 255, 0.38);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --core: #00e5ff;
+      --hostile: #ff3b6b;
+      --accent: #facc15;
+      --success: #34d399;
+      --core-soft: rgba(0, 229, 255, 0.14);
+      --hostile-soft: rgba(255, 59, 107, 0.14);
+      --accent-soft: rgba(250, 204, 21, 0.14);
+      --font-display: 'Chakra Petch', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      overscroll-behavior: none;
+    }
+
+    .bg-ambient {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(0, 229, 255, 0.08) 0%, transparent 58%),
+        radial-gradient(circle at 85% 85%, rgba(255, 59, 107, 0.05) 0%, transparent 45%),
+        linear-gradient(180deg, #070b14 0%, #050811 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Subtle dot grid backdrop */
+    .bg-ambient::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    /* ── SHELL LAYOUT ── */
+    .shell {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-columns: 214px 1fr 214px;
+      grid-template-areas:
+        "header  header  header"
+        "compact compact compact"
+        "sidebar game    info"
+        "footer  footer  footer";
+      width: 100%;
+      height: 100dvh;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      grid-area: header;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      background: rgba(12, 20, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: clamp(14px, 2vw, 18px);
+      letter-spacing: 0.06em;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title span {
+      color: var(--core);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 36px;
+      min-width: 40px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--border-strong);
+      background: #162440;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .ctrl-btn.is-paused {
+      border-color: var(--core);
+      background: var(--core-soft);
+      color: var(--core);
+    }
+
+    .ctrl-btn.is-muted {
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    .ctrl-btn:focus-visible {
+      outline: 2px solid var(--core);
+      outline-offset: 2px;
+    }
+
+    /* ── COMPACT MOBILE/TABLET HUD STRIP ── */
+    .compact-hud {
+      grid-area: compact;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 10px;
+      background: rgba(12, 20, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .compact-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .cstat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 4px 6px;
+      border-radius: 7px;
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid rgba(30, 49, 82, 0.7);
+    }
+
+    .cstat-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .cstat-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--core);
+      line-height: 1.25;
+    }
+
+    .cstat-val.score { color: var(--accent); }
+    .cstat-val.hp { color: var(--hostile); }
+    .cstat-val.energy { color: var(--success); }
+
+    .compact-progress {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .compact-progress-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ── SIDEBARS (DESKTOP) ── */
+    .sidebar {
+      grid-area: sidebar;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .info-panel {
+      grid-area: info;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+      overflow-y: auto;
+    }
+
+    .panel {
+      background: rgba(12, 20, 36, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .panel-title {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid rgba(30, 49, 82, 0.7);
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 4px 0;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--core);
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.hostile { color: var(--hostile); }
+    .stat-value.success { color: var(--success); }
+
+    /* Wave bar */
+    .wave-bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wave-bar-wrap {
+      flex: 1;
+      height: 6px;
+      border-radius: 999px;
+      background: #142038;
+      overflow: hidden;
+    }
+
+    .wave-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--core), var(--success));
+      border-radius: 999px;
+      transition: width 260ms ease;
+    }
+
+    /* Live Minimap */
+    .minimap-wrap {
+      width: 100%;
+      aspect-ratio: 864 / 624;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #060a12;
+      overflow: hidden;
+    }
+
+    #td-minimap {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Legend */
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .legend-row:last-child { margin-bottom: 0; }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .legend-dot.core { background: var(--core); }
+    .legend-dot.hostile { background: var(--hostile); border-radius: 50%; }
+    .legend-dot.accent { background: var(--accent); }
+    .legend-dot.path { background: #2d4268; }
+
+    /* Cost & scaling rows */
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(30, 49, 82, 0.55);
+      font-size: 12px;
+    }
+
+    .cost-row:last-child { border-bottom: none; }
+    .cost-label { color: var(--muted); }
+
+    .cost-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .keybind {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
+    .keybind:last-child { margin-bottom: 0; }
+
+    .key {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--core-soft);
+      color: var(--core);
+      white-space: nowrap;
+    }
+
+    .key-desc { color: var(--muted); }
+
+    /* Tip box */
+    .tip-box {
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      background: rgba(250, 204, 21, 0.06);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .tip-box strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    #tip-text {
+      transition: opacity 250ms ease;
+    }
+
+    /* Threat meter */
+    .threat-bars {
+      display: flex;
+      gap: 4px;
+    }
+
+    .threat-pip {
+      flex: 1;
+      height: 8px;
+      border-radius: 2px;
+      background: #142038;
+      transition: background 250ms ease;
+    }
+
+    /* ── GAME AREA ── */
+    .game-area {
+      grid-area: game;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    #game-container {
+      position: relative;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(0, 229, 255, 0.1);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0a0e1a;
+    }
+
+    #game-container canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    /* Subtle corner brackets attached directly to #game-container */
+    .corner {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .corner.tl { top: 0; left: 0; border-top: 2px solid var(--core); border-left: 2px solid var(--core); border-top-left-radius: 10px; }
+    .corner.tr { top: 0; right: 0; border-top: 2px solid var(--core); border-right: 2px solid var(--core); border-top-right-radius: 10px; }
+    .corner.bl { bottom: 0; left: 0; border-bottom: 2px solid var(--core); border-left: 2px solid var(--core); border-bottom-left-radius: 10px; }
+    .corner.br { bottom: 0; right: 0; border-bottom: 2px solid var(--core); border-right: 2px solid var(--core); border-bottom-right-radius: 10px; }
+
+    /* ── FOOTER ── */
+    footer {
+      grid-area: footer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 4px 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* ── LOADER ── */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      transition: opacity 320ms ease, visibility 320ms ease;
+    }
+
+    #loader.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-title {
+      font-weight: 700;
+      font-size: clamp(20px, 4.5vw, 32px);
+      letter-spacing: 0.12em;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .loader-title span { color: var(--core); }
+
+    .loader-bar-wrap {
+      width: min(260px, 65vw);
+      height: 4px;
+      border-radius: 999px;
+      background: #142038;
+      overflow: hidden;
+    }
+
+    .loader-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--core), var(--success));
+      animation: loadfill 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes loadfill {
+      from { width: 10%; }
+      to { width: 100%; }
+    }
+
+    .loader-status {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* ── RESPONSIVE BREAKPOINTS ── */
+    @media (max-width: 1180px) {
+      .shell {
+        grid-template-columns: 186px 1fr 186px;
+        gap: 8px;
+        padding: 8px;
+      }
+      .brand-sub { display: none; }
+    }
+
+    .title-short { display: none; }
+
+    /* Tablet & Portrait/Compact Mobile: collapse sidebars, show compact HUD strip */
+    @media (max-width: 1023px) {
+      .shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr auto;
+        grid-template-areas:
+          "header"
+          "compact"
+          "game"
+          "footer";
+        padding: 8px;
+        gap: 7px;
+      }
+      .sidebar, .info-panel { display: none; }
+      .compact-hud { display: flex; }
+      header { padding: 6px 10px; }
+      .ctrl-btn {
+        min-height: 36px;
+        min-width: 36px;
+        padding: 0 9px;
+        font-size: 11px;
+      }
+      footer {
+        justify-content: center;
+        text-align: center;
+        font-size: 10px;
+      }
+      footer .footer-hide-sm { display: none; }
+    }
+
+    @media (max-width: 480px) {
+      .shell { padding: 6px; gap: 5px; }
+      .brand-title { font-size: 13px; letter-spacing: 0.04em; }
+      .title-full { display: none; }
+      .title-short { display: inline; color: var(--core); }
+      .header-actions { gap: 4px; }
+      .ctrl-btn { padding: 0 7px; font-size: 11px; min-height: 32px; min-width: 32px; }
+      .cstat-val { font-size: 13px; }
+      .compact-hud { padding: 6px 8px; gap: 5px; }
+    }
+
+    /* Short viewports (desktop embedded iframes & mobile landscape): keep slim 1-row stats strip visible */
+    @media (max-height: 600px) {
+      .shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas:
+          "header"
+          "compact"
+          "game";
+        padding: 5px 8px;
+        gap: 5px;
+      }
+      .sidebar, .info-panel, footer { display: none; }
+      .compact-hud {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 5px 10px;
+        border-radius: 8px;
+      }
+      .compact-stats {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: nowrap;
+        min-width: 0;
+      }
+      .cstat {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 5px;
+        padding: 2px 7px;
+      }
+      .cstat-label { font-size: 9px; }
+      .cstat-val { font-size: 12px; }
+      .compact-progress {
+        flex: 1;
+        min-width: 90px;
+        max-width: 240px;
+      }
+      header { padding: 5px 10px; border-radius: 8px; }
+      .brand-title { font-size: 14px; }
+      .ctrl-btn { min-height: 30px; min-width: 32px; padding: 0 9px; font-size: 11px; }
+    }
+
+    @media (max-height: 600px) and (max-width: 560px) {
+      .compact-progress { display: none; }
+      .compact-stats { width: 100%; justify-content: space-between; gap: 4px; }
+      .cstat { flex: 1; justify-content: center; padding: 2px 4px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg-ambient" aria-hidden="true"></div>
+
+  <div id="loader" role="status" aria-label="Loading Tower Defense Minimal">
+    <div class="loader-title">TOWER <span>DEFENSE</span></div>
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    <div class="loader-status">Preparing defense grid…</div>
+  </div>
+
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <div class="brand-title"><span class="title-full">TOWER <span>DEFENSE</span></span><span class="title-short">TDM</span></div>
+        <span class="brand-sub">Minimal Grid Strategy</span>
+      </div>
+      <div class="header-actions" role="toolbar" aria-label="Game controls">
+        <button type="button" class="ctrl-btn" id="btn-speed" title="Toggle speed (F)" aria-pressed="false">1x</button>
+        <button type="button" class="ctrl-btn" id="btn-pause" title="Pause game (P)" aria-pressed="false">Pause</button>
+        <button type="button" class="ctrl-btn" id="btn-mute" title="Toggle sound (M)" aria-pressed="false">Sound</button>
+        <button type="button" class="ctrl-btn" id="btn-restart" title="Restart game">Reset</button>
+      </div>
+    </header>
+
+    <!-- Compact HUD for mobile & tablet (<1024px) -->
+    <section class="compact-hud" aria-label="Live game stats">
+      <div class="compact-stats">
+        <div class="cstat">
+          <span class="cstat-label">Wave</span>
+          <span class="cstat-val" id="m-wave">1</span>
+        </div>
+        <div class="cstat">
+          <span class="cstat-label">Score</span>
+          <span class="cstat-val score" id="m-score">0</span>
+        </div>
+        <div class="cstat">
+          <span class="cstat-label">Energy</span>
+          <span class="cstat-val energy" id="m-energy">80</span>
+        </div>
+        <div class="cstat">
+          <span class="cstat-label">Core HP</span>
+          <span class="cstat-val hp" id="m-hp">20</span>
+        </div>
+      </div>
+      <div class="compact-progress">
+        <span class="compact-progress-label" id="m-progress-txt">0 / 8 cleared</span>
+        <div class="wave-bar-wrap" aria-hidden="true">
+          <div class="wave-bar-fill" id="m-wave-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="sidebar" aria-label="Status sidebar">
+      <div class="panel">
+        <div class="panel-title">Status</div>
+        <div class="stat-row">
+          <span class="stat-label">Wave</span>
+          <span class="stat-value" id="hud-wave">01</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Score</span>
+          <span class="stat-value accent" id="hud-score">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Energy</span>
+          <span class="stat-value success" id="hud-energy">80</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Core HP</span>
+          <span class="stat-value hostile" id="hud-hp">20 / 20</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Wave Progress</div>
+        <div class="wave-bar-meta">
+          <span>Cleared</span>
+          <span id="wave-count">0 / 8</span>
+        </div>
+        <div class="wave-bar-wrap">
+          <div class="wave-bar-fill" id="wave-bar"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Live Radar</div>
+        <div class="minimap-wrap">
+          <canvas id="td-minimap" width="180" height="130" aria-label="Live map overview"></canvas>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Legend</div>
+        <div class="legend-row">
+          <div class="legend-dot core"></div>
+          <span>Towers &amp; Core</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot hostile"></div>
+          <span>Incoming Hostiles</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot accent"></div>
+          <span>Lasers &amp; Bursts</span>
+        </div>
+        <div class="legend-row">
+          <div class="legend-dot path"></div>
+          <span>Enemy Lane</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="game-area">
+      <div id="game-container">
+        <div class="corner tl" aria-hidden="true"></div>
+        <div class="corner tr" aria-hidden="true"></div>
+        <div class="corner bl" aria-hidden="true"></div>
+        <div class="corner br" aria-hidden="true"></div>
+      </div>
+    </main>
+
+    <aside class="info-panel" aria-label="Controls and costs">
+      <div class="panel">
+        <div class="panel-title">Controls</div>
+        <div class="keybind">
+          <span class="key">Tap Tile</span>
+          <span class="key-desc">Place tower</span>
+        </div>
+        <div class="keybind">
+          <span class="key">Tap Tower</span>
+          <span class="key-desc">Upgrade / Sell</span>
+        </div>
+        <div class="keybind">
+          <span class="key">F / P / M</span>
+          <span class="key-desc">Speed / Pause / Mute</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Energy Costs</div>
+        <div class="cost-row">
+          <span class="cost-label">Place tower</span>
+          <span class="cost-val">30⚡</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-label">Upgrade range</span>
+          <span class="cost-val">20⚡</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-label">Upgrade rate</span>
+          <span class="cost-val">20⚡</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-label">Sell refund</span>
+          <span class="cost-val">50%</span>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">Wave Scaling</div>
+        <div class="cost-row">
+          <span class="cost-label">Enemies</span>
+          <span class="cost-val">+3 / wave</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-label">Speed</span>
+          <span class="cost-val">+8 / wave</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-label">Health</span>
+          <span class="cost-val">+20 / wave</span>
+        </div>
+        <div class="cost-row">
+          <span class="cost-label">Kill reward</span>
+          <span class="cost-val">12 + 3×W</span>
+        </div>
+      </div>
+
+      <div class="tip-box">
+        <strong>Strategy Tip</strong>
+        <span id="tip-text">Place towers at path bends so they cover two straight lanes at once.</span>
+      </div>
+
+      <div class="panel" style="margin-top:auto;">
+        <div class="panel-title">Threat Level</div>
+        <div class="threat-bars" id="threat-pips" aria-label="Wave threat level"></div>
+      </div>
+    </aside>
+
+    <footer>
+      <span>Tap empty tile: Build (30⚡) · Tap tower: Upgrade or Sell</span>
+      <span class="footer-hide-sm">Protect the core at the end of the lane</span>
+    </footer>
+  </div>
+
+  <script>
+    window.FreshPlay = window.FreshPlay || {
+      getCurrentPalette() {
+        return null;
+      },
+      levelComplete(cb) {
+        setTimeout(cb, 200);
+      },
+      gameOver(score) {
+        try {
+          window.parent.postMessage({ type: 'FP_GAME_OVER', score }, '*');
+        } catch (_) {}
+      },
+    };
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/phaser/3.60.0/phaser.min.js"></script>
+  <script src="game.js?v=2"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Fast loader dismiss once Phaser canvas mounts
+      function hideLoader() {
+        const loader = document.getElementById('loader');
+        if (!loader || loader.classList.contains('hidden')) return;
+        loader.classList.add('hidden');
+        setTimeout(() => loader.remove(), 360);
+      }
+
+      const containerEl = document.getElementById('game-container');
+      if (containerEl) {
+        const obs = new MutationObserver(() => {
+          if (containerEl.querySelector('canvas')) {
+            obs.disconnect();
+            setTimeout(hideLoader, 160);
+          }
+        });
+        obs.observe(containerEl, { childList: true });
+      }
+      setTimeout(hideLoader, 3500);
+
+      // Rotating tips
+      const TIPS = [
+        'Place towers at path bends so they cover two straight lanes at once.',
+        'Upgrade fire rate early for quick kills, then expand range for wider overlap.',
+        'Every enemy you stop grants extra energy to fund your next turret.',
+        'Selling an outdated tower refunds 50% of the energy spent on it.',
+        'Switch to 2x speed when your kill zone is holding steady.',
+        'Keep Core HP intact — leaks get faster every single wave.',
+      ];
+      let tipIdx = 0;
+      setInterval(() => {
+        const el = document.getElementById('tip-text');
+        if (!el) return;
+        tipIdx = (tipIdx + 1) % TIPS.length;
+        el.style.opacity = '0';
+        setTimeout(() => {
+          el.textContent = TIPS[tipIdx];
+          el.style.opacity = '1';
+        }, 220);
+      }, 8000);
+
+      // Threat pips
+      let lastThreatLevel = -1;
+      function renderThreatPips(level) {
+        if (level === lastThreatLevel) return;
+        lastThreatLevel = level;
+        const el = document.getElementById('threat-pips');
+        if (!el) return;
+        const filled = Math.min(Math.max(1, level), 10);
+        el.innerHTML = Array.from({ length: 10 }, (_, i) => {
+          const active = i < filled;
+          const color = i < 3 ? '#34d399' : i < 6 ? '#facc15' : '#ff3b6b';
+          return `<div class="threat-pip" style="background:${active ? color : '#142038'};"></div>`;
+        }).join('');
+      }
+      renderThreatPips(1);
+
+      // Active scene helper (handles both active and paused Phaser states)
+      function getActiveScene() {
+        const game = window.__TowerDefenseGame;
+        if (!game || !game.scene) return null;
+        const s = game.scene.getScene('GameScene');
+        if (!s || !s.sys) return null;
+        return (s.sys.isActive() || s.sys.isPaused()) ? s : null;
+      }
+
+      // Toolbar button bindings
+      const btnSpeed = document.getElementById('btn-speed');
+      const btnPause = document.getElementById('btn-pause');
+      const btnMute = document.getElementById('btn-mute');
+      const btnRestart = document.getElementById('btn-restart');
+
+      function syncButtons(scene) {
+        if (!scene) return;
+        const fast = scene.gameSpeed === 2;
+        btnSpeed.textContent = fast ? '2x' : '1x';
+        btnSpeed.classList.toggle('active', fast);
+        btnSpeed.setAttribute('aria-pressed', String(fast));
+
+        const paused = !!scene.isPaused;
+        btnPause.textContent = paused ? 'Resume' : 'Pause';
+        btnPause.classList.toggle('is-paused', paused);
+        btnPause.setAttribute('aria-pressed', String(paused));
+
+        const muted = !!scene.isMuted;
+        btnMute.textContent = muted ? 'Muted' : 'Sound';
+        btnMute.classList.toggle('is-muted', muted);
+        btnMute.setAttribute('aria-pressed', String(muted));
+      }
+
+      btnSpeed.addEventListener('click', () => {
+        const s = getActiveScene();
+        if (!s) return;
+        if (typeof s.toggleSpeed === 'function') {
+          s.toggleSpeed();
+        } else {
+          s.gameSpeed = s.gameSpeed === 2 ? 1 : 2;
+        }
+        syncButtons(s);
+      });
+
+      btnPause.addEventListener('click', () => {
+        const s = getActiveScene();
+        if (!s) return;
+        if (typeof s.togglePause === 'function') {
+          s.togglePause();
+        } else if (s.sys.isPaused()) {
+          s.scene.resume();
+          s.isPaused = false;
+        } else {
+          s.scene.pause();
+          s.isPaused = true;
+        }
+        syncButtons(s);
+      });
+
+      btnMute.addEventListener('click', () => {
+        const s = getActiveScene();
+        if (!s) return;
+        if (typeof s.toggleMute === 'function') {
+          s.toggleMute();
+        } else {
+          s.isMuted = !s.isMuted;
+          try { localStorage.setItem('tdm_muted', s.isMuted ? '1' : '0'); } catch (_) {}
+        }
+        syncButtons(s);
+      });
+
+      btnRestart.addEventListener('click', () => {
+        const s = getActiveScene();
+        if (s && typeof s.restartGame === 'function') {
+          s.restartGame();
+          setTimeout(() => syncButtons(getActiveScene()), 80);
+        } else if (s && s.scene && typeof s.scene.restart === 'function') {
+          s.scene.restart();
+          setTimeout(() => syncButtons(getActiveScene()), 80);
+        } else {
+          window.location.reload();
+        }
+      });
+
+      // Live minimap canvas renderer
+      const mmCanvas = document.getElementById('td-minimap');
+      const mmCtx = mmCanvas ? mmCanvas.getContext('2d') : null;
+      const PATH_WP = [
+        [0, 2], [4, 2], [4, 6], [8, 6], [8, 2],
+        [12, 2], [12, 10], [16, 10], [16, 6], [17, 6],
+      ];
+
+      function drawMinimap(scene) {
+        if (!mmCtx || !mmCanvas) return;
+        const w = mmCanvas.width, h = mmCanvas.height;
+        const sx = w / 864, sy = h / 624;
+
+        mmCtx.fillStyle = '#060a12';
+        mmCtx.fillRect(0, 0, w, h);
+
+        // Subtle grid
+        mmCtx.strokeStyle = 'rgba(30, 49, 82, 0.35)';
+        mmCtx.lineWidth = 0.5;
+        for (let c = 1; c < 18; c++) {
+          const x = Math.round(c * 48 * sx) + 0.5;
+          mmCtx.beginPath(); mmCtx.moveTo(x, 0); mmCtx.lineTo(x, h); mmCtx.stroke();
+        }
+        for (let r = 1; r < 13; r++) {
+          const y = Math.round(r * 48 * sy) + 0.5;
+          mmCtx.beginPath(); mmCtx.moveTo(0, y); mmCtx.lineTo(w, y); mmCtx.stroke();
+        }
+
+        // Path lane
+        mmCtx.strokeStyle = '#2b4166';
+        mmCtx.lineWidth = 10;
+        mmCtx.lineCap = 'round';
+        mmCtx.lineJoin = 'round';
+        mmCtx.beginPath();
+        PATH_WP.forEach(([col, row], i) => {
+          const x = (col * 48 + 24) * sx;
+          const y = (row * 48 + 24) * sy;
+          if (i === 0) mmCtx.moveTo(x, y); else mmCtx.lineTo(x, y);
+        });
+        mmCtx.stroke();
+
+        // Spawn indicator
+        const sp = PATH_WP[0];
+        mmCtx.fillStyle = '#facc15';
+        mmCtx.beginPath();
+        mmCtx.arc((sp[0] * 48 + 24) * sx, (sp[1] * 48 + 24) * sy, 3.5, 0, Math.PI * 2);
+        mmCtx.fill();
+
+        // Core indicator
+        const cp = PATH_WP[PATH_WP.length - 1];
+        mmCtx.fillStyle = '#00e5ff';
+        mmCtx.beginPath();
+        mmCtx.arc((cp[0] * 48 + 24) * sx, (cp[1] * 48 + 24) * sy, 4.5, 0, Math.PI * 2);
+        mmCtx.fill();
+
+        if (!scene) return;
+
+        // Towers
+        if (scene.towers) {
+          mmCtx.fillStyle = '#34d399';
+          for (const t of scene.towers) {
+            const x = t.x * sx, y = t.y * sy;
+            mmCtx.fillRect(x - 2.5, y - 2.5, 5, 5);
+          }
+        }
+
+        // Viruses
+        if (scene.viruses) {
+          mmCtx.fillStyle = '#ff3b6b';
+          for (const v of scene.viruses) {
+            if (v.dead || v.reached) continue;
+            mmCtx.beginPath();
+            mmCtx.arc(v.x * sx, v.y * sy, 2.3, 0, Math.PI * 2);
+            mmCtx.fill();
+          }
+        }
+      }
+
+      // Sync DOM HUD & minimap with Phaser scene
+      function syncHUD() {
+        const scene = getActiveScene();
+        if (!scene) {
+          drawMinimap(null);
+          return;
+        }
+        const wave = scene.level || 1;
+        const score = scene.score || 0;
+        const energy = scene.energy || 0;
+        const hp = Math.max(0, scene.coreHp || 0);
+        const maxHp = scene.maxCoreHp || 20;
+        const total = scene.waveTotal || 1;
+        const kills = scene.waveKills || 0;
+        const pct = Math.min(100, Math.round((kills / total) * 100));
+
+        document.getElementById('hud-wave').textContent = String(wave).padStart(2, '0');
+        document.getElementById('hud-score').textContent = score.toLocaleString();
+        document.getElementById('hud-energy').textContent = energy;
+        document.getElementById('hud-hp').textContent = `${hp} / ${maxHp}`;
+        document.getElementById('wave-count').textContent = `${kills} / ${total}`;
+        document.getElementById('wave-bar').style.width = `${pct}%`;
+
+        document.getElementById('m-wave').textContent = wave;
+        document.getElementById('m-score').textContent = score.toLocaleString();
+        document.getElementById('m-energy').textContent = energy;
+        document.getElementById('m-hp').textContent = hp;
+        document.getElementById('m-progress-txt').textContent = `${kills} / ${total} cleared`;
+        document.getElementById('m-wave-bar').style.width = `${pct}%`;
+
+        renderThreatPips(wave);
+        syncButtons(scene);
+        drawMinimap(scene);
+      }
+
+      setInterval(syncHUD, 120);
+
+      // Responsive canvas fitting using ResizeObserver so iframe resizes never lag
+      const GAME_W = 864, GAME_H = 624;
+      const ASPECT = GAME_W / GAME_H;
+
+      function fitCanvas() {
+        const area = document.querySelector('.game-area');
+        const container = document.getElementById('game-container');
+        if (!area || !container) return;
+
+        const aw = area.clientWidth;
+        const ah = area.clientHeight;
+        if (aw <= 0 || ah <= 0) return;
+
+        let cw, ch;
+        if (aw / ah >= ASPECT) {
+          ch = ah;
+          cw = Math.floor(ch * ASPECT);
+        } else {
+          cw = aw;
+          ch = Math.floor(cw / ASPECT);
+        }
+
+        container.style.width = cw + 'px';
+        container.style.height = ch + 'px';
+
+        const game = window.__TowerDefenseGame;
+        if (game && game.scale) {
+          game.scale.refresh();
+        }
+      }
+
+      const gameAreaEl = document.querySelector('.game-area');
+      if (typeof ResizeObserver !== 'undefined' && gameAreaEl) {
+        new ResizeObserver(fitCanvas).observe(gameAreaEl);
+      }
+      window.addEventListener('resize', fitCanvas);
+      window.addEventListener('orientationchange', fitCanvas);
+      try {
+        screen.orientation && screen.orientation.addEventListener('change', fitCanvas);
+      } catch (_) {}
+
+      fitCanvas();
+      setTimeout(fitCanvas, 150);
+      setTimeout(fitCanvas, 600);
+      setTimeout(fitCanvas, 1500);
+    })();
+  </script>
+</body>
 </html>

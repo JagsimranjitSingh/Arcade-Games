@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Daily Challenge — Play One Shared Game Every Day | MyTopScore</title>
+	<meta name="description" content="Take on today's MyTopScore Daily Challenge — the same free HTML5 game and target score for everyone worldwide. Track your local streak with zero sign-ups.">
+	<link rel="canonical" href="https://mytopscore.com/daily">
+	<meta property="og:title" content="Daily Challenge | MyTopScore">
+	<meta property="og:description" content="One shared browser game and target score every day. Build your streak free on MyTopScore.">
+	<meta property="og:type" content="website">
+	<meta property="og:url" content="https://mytopscore.com/daily">
+	<meta property="og:image" content="https://mytopscore.com/assets/images/logo.png">
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:title" content="Daily Challenge | MyTopScore">
+	<meta name="twitter:description" content="One shared browser game and target score every day. Build your streak free on MyTopScore.">
+	<meta name="twitter:image" content="https://mytopscore.com/assets/images/logo.png">
+	<link rel="preconnect" href="https://cdn.tailwindcss.com">
+	<meta http-equiv="Content-Security-Policy" content="
+		default-src 'self'; 
+		script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://*.googlesyndication.com https://*.googleadservices.com https://*.adtrafficquality.google https://*.google.com https://*.doubleclick.net https://fundingchoicesmessages.google.com; 
+		style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; 
+		font-src 'self' https://fonts.gstatic.com data:; 
+		img-src 'self' https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://*.doubleclick.net https://fundingchoicesmessages.google.com data: blob:; 
+		frame-src 'self' https://*.doubleclick.net https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; 
+		connect-src 'self' https://*.googlesyndication.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://cdn.jsdelivr.net https://fundingchoicesmessages.google.com;
+		media-src 'self';
+	">
+	<link rel="stylesheet" href="/assets/css/style.css">
+	<script src="https://cdn.tailwindcss.com"></script>
+	<link rel="icon" href="/assets/images/logo.png" type="image/png">
+	<link rel="manifest" href="/manifest.json">
+	<meta name="theme-color" content="#00234f">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717" crossorigin="anonymous"></script>
+</head>
+<body class="flex flex-col min-h-screen fp-ready">
+	<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
+		<div class="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-3">
+			<a href="/" class="flex items-center shrink-0 group" aria-label="MyTopScore Home">
+				<img src="/assets/images/logo.png" alt="MyTopScore logo" class="h-12 md:h-16 w-auto object-contain py-1">
+			</a>
+			<nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-[11px] xl:text-xs font-semibold tracking-[0.14em] text-[#c4e2f5] uppercase" aria-label="Main Navigation">
+				<a href="/category/all" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">All Games</a>
+				<div id="genres-dropdown-wrapper" class="relative">
+					<button id="genres-menu-btn" type="button" aria-expanded="false" aria-controls="genres-menu-panel" class="flex items-center gap-1 uppercase tracking-[0.14em] whitespace-nowrap cursor-pointer hover:text-[#48d1cc] transition-colors">
+						Genres
+						<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+					</button>
+					<div id="genres-menu-panel" class="hidden absolute left-0 top-full mt-3 w-52 bg-white border border-[#cbd5e1] rounded-lg shadow-xl py-2 z-50 text-[#00234f]">
+						<a href="/category/puzzle" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Puzzle</a>
+						<a href="/category/action" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Action</a>
+						<a href="/category/survival" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Survival</a>
+						<a href="/category/endless-runner" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Endless Runner</a>
+						<a href="/category/physics-skill" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Physics &amp; Skill</a>
+						<a href="/category/strategy-idle" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Strategy &amp; Idle</a>
+					</div>
+				</div>
+				<a href="/daily" class="text-[#48d1cc] transition-colors whitespace-nowrap">Daily</a>
+				<a href="/blog" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Blog</a>
+				<a href="/about" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">About</a>
+				<a href="/contact" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Contact</a>
+			</nav>
+			<div class="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+				<button type="button" class="mts-lang-toggle text-[11px] font-bold px-2.5 py-1.5 rounded border border-[#48d1cc]/50 text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] transition-colors cursor-pointer whitespace-nowrap" aria-label="हिंदी में देखें" aria-pressed="false">हिंदी</button>
+				<button type="button" class="pwa-install-btn hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded bg-[#48d1cc] text-[#00234f] hover:bg-white transition-colors cursor-pointer whitespace-nowrap">Install</button>
+				<div class="search-container group">
+					<input type="text" id="global-search" placeholder="Search games..."
+						class="search-input bg-[#003d7a] text-[#00234f] pl-4 pr-10 py-1.5 rounded outline-none text-xs font-mono border focus:border-[#48d1cc] placeholder:text-[#00234f]/60"
+						aria-label="Search Games">
+					<svg class="search-icon w-5 h-5 text-[#94a3b8] group-hover:text-[#48d1cc]" fill="none" stroke="currentColor"
+						stroke-width="2" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+					</svg>
+					<div id="search-dropdown" class="search-dropdown rounded-b" aria-live="polite"></div>
+				</div>
+			</div>
+			<div class="flex lg:hidden items-center gap-2">
+				<button type="button" class="mts-lang-toggle text-[11px] font-bold px-2 py-1 rounded border border-[#48d1cc]/50 text-[#c4e2f5]" aria-label="हिंदी में देखें" aria-pressed="false">हिंदी</button>
+				<button id="mobile-menu-btn" class="text-[#c4e2f5] p-1" aria-label="Toggle Menu">
+					<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+					</svg>
+				</button>
+			</div>
+		</div>
+	</header>
+	<div id="mobile-menu-backdrop"
+		class="fixed inset-0 bg-white/90 z-[60] hidden opacity-0 transition-opacity duration-300" aria-hidden="true"></div>
+	<nav id="mobile-menu"
+		class="fixed inset-y-0 right-0 w-[300px] max-w-full bg-white border-l border-[#e2e8f0] z-[70] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col pt-5 overflow-y-auto"
+		aria-label="Mobile Navigation">
+		<div class="flex justify-end px-4 mb-2">
+			<button id="mobile-menu-close" class="text-[#64748b] hover:text-[#00234f]" aria-label="Close Menu">
+				<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+					<path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+				</svg>
+			</button>
+		</div>
+		<div class="px-6 mb-6">
+			<form action="/category/all" method="get" class="relative">
+				<input type="text" name="q" placeholder="SEARCH GAMES..."
+					class="w-full bg-transparent border-b border-[#cbd5e1] focus:border-[#48d1cc] pt-2 pb-2 pl-0 pr-10 text-sm font-mono text-[#00234f] placeholder:text-[#00234f]/60 outline-none tracking-widest transition-colors"
+					aria-label="Search Games Mobile">
+				<button type="submit" class="absolute right-0 top-1/2 -translate-y-1/2 text-[#94a3b8] hover:text-[#48d1cc]"
+					aria-label="Submit Search">
+					<svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+					</svg>
+				</button>
+			</form>
+		</div>
+		<div class="flex flex-col gap-1 text-sm font-semibold tracking-widest text-[#64748b] uppercase px-2 pb-6">
+			<a href="/category/all" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">All Games</a>
+			<a href="/daily" class="text-[#0e7490] hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Daily Challenge</a>
+			<a href="/category/puzzle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Puzzle</a>
+			<a href="/category/action" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Action</a>
+			<a href="/category/survival" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Survival</a>
+			<a href="/category/endless-runner" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Endless Runner</a>
+			<a href="/category/physics-skill" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Physics &amp; Skill</a>
+			<a href="/category/strategy-idle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Strategy &amp; Idle</a>
+			<a href="/blog" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Gaming Blog</a>
+			<a href="/about" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">About Us</a>
+			<a href="/contact" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Contact</a>
+			<button type="button" class="pwa-install-btn hidden mx-4 mt-3 bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] px-4 py-2.5 rounded text-xs font-bold uppercase tracking-wider transition-colors">Install App</button>
+		</div>
+	</nav>
+	<main class="flex-grow container mx-auto px-4 py-10 max-w-4xl">
+		<nav class="text-xs text-[#475569] mb-4 font-mono" aria-label="Breadcrumb">
+			<a href="/" class="hover:text-[#00234f]">Home</a>
+			<span class="mx-2">/</span>
+			<span class="text-[#00234f] font-bold">Daily Challenge</span>
+		</nav>
+
+		<div class="bg-white rounded-xl border border-[#e2e8f0] p-4 sm:p-6 md:p-8 mb-8">
+			<p id="daily-date-label" class="text-[11px] font-mono font-bold uppercase tracking-widest text-[#0e7490] mb-2">Today's Shared Challenge</p>
+			<h1 class="text-2xl md:text-3xl font-bold text-[#00234f] uppercase tracking-wider font-liberation mb-2">Daily Challenge</h1>
+			<p class="text-sm text-[#475569] leading-relaxed mb-6">Everyone playing on MyTopScore gets the same game and target score each calendar day. Beat the target to extend your local streak — no login or account required.</p>
+
+			<div id="daily-card" class="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 items-center bg-[#f0f4f8] rounded-xl border border-[#cbd5e1] p-4 sm:p-5">
+				<div class="aspect-video rounded-lg overflow-hidden bg-[#00234f] border border-[#e2e8f0]">
+					<img id="daily-game-img" src="/assets/images/quick-cricket-ci.jpg" alt="Daily Challenge game" class="w-full h-full object-cover">
+				</div>
+				<div class="md:col-span-2 flex flex-col gap-2">
+					<span id="daily-game-cat" class="text-[10px] font-mono font-bold uppercase tracking-widest text-[#0e7490]">Loading...</span>
+					<h2 id="daily-game-title" class="text-xl font-bold text-[#00234f] uppercase font-liberation">Loading Today's Game</h2>
+					<p id="daily-game-desc" class="text-xs text-[#475569] leading-relaxed"></p>
+					<div class="flex flex-wrap items-center gap-3 mt-2">
+						<span class="bg-white border border-[#cbd5e1] px-3 py-1.5 rounded text-xs font-mono text-[#00234f]">Target Score: <strong id="daily-target-score">—</strong></span>
+						<span class="bg-white border border-[#cbd5e1] px-3 py-1.5 rounded text-xs font-mono text-[#00234f]">Streak: <strong id="daily-streak">0</strong> days</span>
+						<span id="daily-status-text" class="text-xs font-bold text-[#047857]"></span>
+					</div>
+					<div class="mt-3">
+						<a id="daily-play-link" href="/game/quick-cricket" class="inline-flex items-center gap-2 bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] font-bold text-xs px-6 py-3 rounded uppercase tracking-wider font-mono transition-colors">Play Today's Challenge →</a>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="bg-white rounded-xl border border-[#e2e8f0] p-6 md:p-8 mb-8">
+			<h2 class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-3">Your Last 30 Days (Saved Locally)</h2>
+			<p class="text-xs text-[#64748b] mb-4">Your streak and completed days stay privately in this browser using <code class="bg-[#f0f4f8] px-1 rounded">localStorage</code>.</p>
+			<div id="daily-calendar" class="grid grid-cols-6 sm:grid-cols-10 gap-2"></div>
+		</div>
+
+		<div class="flex justify-center w-full my-6">
+			<div class="ad-slot ad-leaderboard w-full max-w-3xl" aria-label="Advertisement">
+				<ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-7922397649195717" data-ad-slot="3136452347" data-ad-format="horizontal" data-full-width-responsive="true"></ins>
+				<script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+			</div>
+		</div>
+	</main>
+	<footer class="bg-[#00234f] border-t border-[#003d7a] pt-12 pb-6 mt-auto">
+		<div class="container mx-auto px-4">
+			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-[#c4e2f5] text-sm">
+				<div class="md:col-span-1 flex flex-col items-start gap-4">
+					<a href="/" class="flex items-center group" aria-label="MyTopScore Home">
+						<img src="/assets/images/logo.png" alt="MyTopScore logo" class="h-14 md:h-16 w-auto object-contain py-1">
+					</a>
+					<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore — Free instant HTML5 browser games operated by Golocale Media AI LLP (Mumbai, India). Play across puzzle, action, survival, endless runner, physics, and strategy genres with zero downloads.</p>
+				</div>
+				<div>
+					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Featured Games</h4>
+					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
+						<li><a href="/game/quick-cricket" class="hover:text-[#48d1cc] transition-colors">Quick Cricket</a></li>
+						<li><a href="/game/neon-blade-dash" class="hover:text-[#48d1cc] transition-colors">Neon Blade Dash</a></li>
+						<li><a href="/game/chroma-sort" class="hover:text-[#48d1cc] transition-colors">Chroma Sort</a></li>
+						<li><a href="/game/block-unblock" class="hover:text-[#48d1cc] transition-colors">Block Unblock</a></li>
+						<li><a href="/game/deep-dive" class="hover:text-[#48d1cc] transition-colors">Deep Dive</a></li>
+						<li><a href="/game/tower-defense-minimal" class="hover:text-[#48d1cc] transition-colors">Tower Defense Minimal</a></li>
+					</ul>
+				</div>
+				<div>
+					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Categories &amp; Guides</h4>
+					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
+						<li><a href="/category/all" class="hover:text-[#48d1cc] transition-colors">All Games Library (21)</a></li>
+						<li><a href="/daily" class="hover:text-[#48d1cc] transition-colors">Daily Challenge</a></li>
+						<li><a href="/category/puzzle" class="hover:text-[#48d1cc] transition-colors">Puzzle Games</a></li>
+						<li><a href="/category/action" class="hover:text-[#48d1cc] transition-colors">Action Games</a></li>
+						<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Games</a></li>
+						<li><a href="/category/endless-runner" class="hover:text-[#48d1cc] transition-colors">Endless Runner Games</a></li>
+						<li><a href="/category/physics-skill" class="hover:text-[#48d1cc] transition-colors">Physics &amp; Skill Games</a></li>
+						<li><a href="/category/strategy-idle" class="hover:text-[#48d1cc] transition-colors">Strategy &amp; Idle Games</a></li>
+						<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Strategy Guides (16)</a></li>
+					</ul>
+				</div>
+				<div>
+					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Company &amp; Trust</h4>
+					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
+						<li><a href="/about" class="hover:text-[#48d1cc] transition-colors">About MyTopScore</a></li>
+						<li><a href="/contact" class="hover:text-[#48d1cc] transition-colors">Contact &amp; Support</a></li>
+						<li><a href="/terms" class="hover:text-[#48d1cc] transition-colors">Terms of Service</a></li>
+						<li><a href="/privacy-policy" class="hover:text-[#48d1cc] transition-colors">Privacy Policy</a></li>
+						<li><a href="mailto:support@mytopscore.com" class="hover:text-[#48d1cc] transition-colors">support@mytopscore.com</a></li>
+					</ul>
+				</div>
+			</div>
+			<div class="border-t border-[#003d7a] pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-[#c4e2f5] font-mono tracking-wider">
+				<p>&copy; 2026 MyTopScore · Golocale Media AI LLP (Mumbai, India). All rights reserved.</p>
+				<div class="flex gap-6 mt-4 md:mt-0 items-center text-[11px] text-[#94a3b8]">
+					<a href="/about" class="hover:text-[#48d1cc] transition-colors">Company Info</a>
+					<a href="/blog" class="hover:text-[#48d1cc] transition-colors">Editorial Guides</a>
+					<a href="/contact" class="hover:text-[#48d1cc] transition-colors">Report a Bug</a>
+				</div>
+			</div>
+		</div>
+	</footer>
+	<script>
+		(function () {
+			function hashDate(str) {
+				let h = 2166136261;
+				for (let i = 0; i < str.length; i++) {
+					h ^= str.charCodeAt(i);
+					h = Math.imul(h, 16777619);
+				}
+				return h >>> 0;
+			}
+			function getTarget(gameId, seed) {
+				if (gameId === 'quick-cricket') return 12 + (seed % 10);
+				if (gameId === 'chroma-sort') return 1;
+				if (gameId === 'block-unblock') return 1;
+				if (gameId === 'light-linker') return 1;
+				if (gameId === 'cannon-basketball') return 2;
+				return 150 + (seed % 6) * 50;
+			}
+			const now = new Date();
+			const dateKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+			document.getElementById('daily-date-label').textContent = 'Challenge Date: ' + dateKey;
+			const state = (window.MyTopScoreShare && window.MyTopScoreShare.readDailyState)
+				? window.MyTopScoreShare.readDailyState()
+				: { streak: 0, lastCompletedDate: '', history: [] };
+			document.getElementById('daily-streak').textContent = String(state.streak || 0);
+			if (state.lastCompletedDate === dateKey) {
+				document.getElementById('daily-status-text').textContent = 'Cleared today!';
+			}
+			const cal = document.getElementById('daily-calendar');
+			if (cal) {
+				const done = new Set(state.history || []);
+				let cells = '';
+				for (let i = 29; i >= 0; i--) {
+					const d = new Date(now);
+					d.setDate(now.getDate() - i);
+					const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+					const cls = done.has(k)
+						? 'bg-[#0d9488] text-white border-[#0d9488]'
+						: (i === 0 ? 'bg-[#c4e2f5] text-[#00234f] border-[#00234f]' : 'bg-[#f8fafc] text-[#64748b] border-[#e2e8f0]');
+					cells += '<div title="' + k + '" class="h-8 rounded border text-[10px] font-mono font-bold flex items-center justify-center ' + cls + '">' + d.getDate() + '</div>';
+				}
+				cal.innerHTML = cells;
+			}
+			fetch('/data/games.json')
+				.then(function (r) { return r.json(); })
+				.then(function (list) {
+					const pool = list.filter(function (g) { return g.category !== 'Strategy & Idle'; });
+					const seed = hashDate(dateKey);
+					const pick = pool[seed % pool.length] || list[0];
+					const target = getTarget(pick.id, seed);
+					document.getElementById('daily-game-img').src = pick.thumbnail_url;
+					document.getElementById('daily-game-img').alt = pick.title;
+					document.getElementById('daily-game-cat').textContent = pick.category + ' · Shared Daily Pick';
+					document.getElementById('daily-game-title').textContent = pick.title;
+					document.getElementById('daily-game-desc').textContent = pick.description;
+					document.getElementById('daily-target-score').textContent = target.toLocaleString();
+					document.getElementById('daily-play-link').href = '/game/' + pick.id + '?daily=' + encodeURIComponent(dateKey) + '&target=' + target;
+				})
+				.catch(function () {});
+		})();
+	</script>
+	<script src="/assets/js/pwa.js" defer></script>
+	<script src="/assets/js/share-score.js" defer></script>
+	<script src="/assets/js/main.js" defer></script>
+</body>
+</html>

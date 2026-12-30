@@ -1,5 +1,5 @@
 // ============================================================
-//  HYPER HEXAGON — FreshPlay Arcade
+//  HYPER HEXAGON — MyTopScore
 //  Phaser 3.80 • Production v1.0
 // ============================================================
 
@@ -44,12 +44,12 @@ class BootScene extends Phaser.Scene {
 	preload() {
 		this._tex('glow_blob', 64, g => {
 			for (let i = 10; i >= 1; i--) {
-				g.fillStyle(0x3b82f6, i / 10 * 0.85);
+				g.fillStyle(0xffffff, i / 10 * 0.85);
 				g.fillCircle(32, 32, i * 3.2);
 			}
 		});
 		this._tex('hex_shard', 12, g => {
-			g.fillStyle(0x3b82f6, 1);
+			g.fillStyle(0xffffff, 1);
 			g.fillTriangle(6, 0, 12, 10, 0, 10);
 		});
 	}
@@ -705,7 +705,7 @@ class PlayScene extends Phaser.Scene {
 		this.shipGfx.fillPath();
 
 		// Bright core highlight
-		this.shipGfx.fillStyle(0x3b82f6, 0.6);
+		this.shipGfx.fillStyle(0xffffff, 0.6);
 		this.shipGfx.fillCircle(
 			(tip.x + left.x + right.x) / 3,
 			(tip.y + left.y + right.y) / 3,
@@ -729,7 +729,7 @@ class PlayScene extends Phaser.Scene {
 			this.uiGfx.fillStyle(col, 1);
 			this._fillHex(this.uiGfx, rx, ry, r, Math.PI / 6);
 			if (alive) {
-				this.uiGfx.lineStyle(1, 0x3b82f6, 0.35);
+				this.uiGfx.lineStyle(1, 0xffffff, 0.35);
 				this._drawHexOutline(this.uiGfx, rx, ry, r, Math.PI / 6, 0x94a3b8, 0.35, 1);
 			}
 		}

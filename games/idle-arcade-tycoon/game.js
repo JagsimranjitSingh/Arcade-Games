@@ -253,7 +253,7 @@ class BootScene extends Phaser.Scene {
 				g.fillRect(10, sy, t.w - 26, 2);
 			}
 			// Pixel art cross on screen
-			g.fillStyle(0x3b82f6, 0.6);
+			g.fillStyle(0xffffff, 0.6);
 			const sx = 10 + (t.w - 26) / 2, sy2 = 28 + 32 / 2;
 			g.fillRect(sx - 1, sy2 - 6, 2, 12); g.fillRect(sx - 6, sy2 - 1, 12, 2);
 			// Marquee top
@@ -284,7 +284,7 @@ class BootScene extends Phaser.Scene {
 			btns.forEach((bc, bi) => {
 				g.fillStyle(bc, 1);
 				g.fillCircle(t.w / 2 + 8 + bi * 9, t.h - 24, 4);
-				g.fillStyle(0x3b82f6, 0.3);
+				g.fillStyle(0xffffff, 0.3);
 				g.fillCircle(t.w / 2 + 7 + bi * 9, t.h - 25, 1.5);
 			});
 			g.generateTexture(`cabinet_${i}`, t.w + 8, t.h + 6);
@@ -293,14 +293,14 @@ class BootScene extends Phaser.Scene {
 		// Glow blob
 		g.clear();
 		for (let r = 32; r > 0; r -= 4) {
-			g.fillStyle(0x3b82f6, 0.06 * (1 - r / 32) + 0.02);
+			g.fillStyle(0xffffff, 0.06 * (1 - r / 32) + 0.02);
 			g.fillCircle(32, 32, r);
 		}
 		g.generateTexture('glow', 64, 64);
 
 		// Particle dot
 		g.clear();
-		g.fillStyle(0x3b82f6, 1); g.fillCircle(5, 5, 5);
+		g.fillStyle(0xffffff, 1); g.fillCircle(5, 5, 5);
 		g.generateTexture('dot', 10, 10);
 
 		// Star burst (for level-up)
@@ -496,7 +496,7 @@ class GameScene extends Phaser.Scene {
 			// Cabinet sprite
 			const sprite = this.add.image(pos.x, pos.y - t.h * 0.5, 'cabinet_' + cab.typeId)
 				.setDepth(depth).setInteractive({ useHandCursor: true });
-			sprite.on('pointerover', () => { sprite.setTint(0x3b82f6); });
+			sprite.on('pointerover', () => { sprite.setTint(0xffffff); });
 			sprite.on('pointerout', () => { sprite.clearTint(); });
 			sprite.on('pointerdown', () => this._onCabClick(idx));
 

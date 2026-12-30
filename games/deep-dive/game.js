@@ -38,13 +38,13 @@ const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 // Utility
 // ---------------------------------------------------------------------------
 function toHexStr(c) {
-	if (typeof c === 'number') return '#' + (c & 0x0f172a).toString(16).padStart(6, '0');
+	if (typeof c === 'number') return '#' + (c & 0xffffff).toString(16).padStart(6, '0');
 	if (typeof c === 'string' && c.charAt(0) === '#') return c;
 	return '#' + parseInt(String(c), 16).toString(16).padStart(6, '0');
 }
 
 function toHexInt(c) {
-	if (typeof c === 'number') return c & 0x0f172a;
+	if (typeof c === 'number') return c & 0xffffff;
 	return parseInt(String(c).replace('#', ''), 16);
 }
 
@@ -667,13 +667,14 @@ class MenuScene extends Phaser.Scene {
 		}).setOrigin(0.5).setDepth(10);
 
 		// Controls hint
-		const hintText = IS_TOUCH ? 'TOUCH & DRAG TO STEER' : 'ARROW KEYS / A-D TO STEER';
+		const showTouchHint = IS_TOUCH || W < 768;
+		const hintText = showTouchHint ? 'TOUCH & DRAG TO STEER' : 'ARROWS / A-D OR DRAG TO STEER';
 		const hintSize = isSmall ? Math.floor(W * 0.025) : Math.floor(W * 0.018);
 		this.add.text(W / 2, H * 0.42, hintText, {
 			fontFamily: "'Share Tech Mono', monospace",
 			fontSize: hintSize + 'px',
-			color: '#1a6080',
-			alpha: 0.7,
+			color: '#38bdf8',
+			alpha: 0.85,
 		}).setOrigin(0.5).setDepth(10);
 
 		this.add.text(W / 2, H * 0.47, 'COLLECT O₂  •  DODGE MONSTERS  •  DESCEND', {
@@ -728,10 +729,11 @@ class MenuScene extends Phaser.Scene {
 		});
 
 		// Bottom credits
-		this.add.text(W / 2, H * 0.93, 'FRESHPLAY ARCADE', {
+		this.add.text(W / 2, H * 0.93, 'MYTOPSCORE', {
 			fontFamily: "'Share Tech Mono', monospace",
 			fontSize: Math.max(8, isSmall ? 9 : 10) + 'px',
-			color: '#0a2030',
+			color: '#38bdf8',
+			alpha: 0.45,
 			letterSpacing: 4,
 		}).setOrigin(0.5).setDepth(10);
 
@@ -743,12 +745,20 @@ class MenuScene extends Phaser.Scene {
 		startBtn.on('pointerdown', startGame);
 		this.input.keyboard.once('keydown', startGame);
 
+		// Re-layout cleanly on viewport resize / orientation change
+		const onMenuResize = () => {
+			if (this.scene.isActive('MenuScene')) this.scene.restart();
+		};
+		this.scale.on('resize', onMenuResize);
+		this.events.once('shutdown', () => this.scale.off('resize', onMenuResize));
+
 		// Touch anywhere hint for mobile
 		if (IS_TOUCH) {
 			const tapHint = this.add.text(W / 2, H * 0.87, 'TAP ANYWHERE TO START', {
 				fontFamily: "'Share Tech Mono', monospace",
 				fontSize: Math.max(10, isSmall ? 11 : 12) + 'px',
-				color: '#0d4060',
+				color: '#38bdf8',
+				alpha: 0.75,
 			}).setOrigin(0.5).setDepth(10);
 			this.tweens.add({ targets: tapHint, alpha: 0.2, yoyo: true, repeat: -1, duration: 800 });
 
@@ -887,12 +897,47 @@ class GameScene extends Phaser.Scene {
 		vigGfx.fillGradientStyle(0x000810, 0x000810, 0x000810, 0x000810, 0, 0, 0.6, 0.6);
 		vigGfx.fillRect(0, H * 0.88, W, H * 0.12);
 
-		// Touch guide (shows briefly on mobile)
-		if (IS_TOUCH) {
+		// Keep canvas/HUD fitted on window resize or rotation
+		this._onResizeHandler = (gameSize) => {
+			const nW = gameSize.width || window.innerWidth;
+			const nH = gameSize.height || window.innerHeight;
+			if (!nW || !nH) return;
+			this.W = nW;
+			this.H = nH;
+			this._isSmall = nW < 500;
+			this._scale = Math.min(nW, nH) / 600;
+			if (this._bg1) {
+				this._bg1.setPosition(nW / 2, nH / 2).setSize(nW, nH);
+			}
+			if (this.sub) {
+				this.sub.x = Phaser.Math.Clamp(this.sub.x, 30, Math.max(30, nW - 30));
+				this.sub.y = Phaser.Math.Clamp(this.sub.y, nH * 0.1, nH * 0.85);
+			}
+			if (this._scoreHudBg && this._scoreMeta) {
+				const pad = this._isSmall ? 8 : 12;
+				const scoreW = this._scoreMeta.w;
+				const scoreX = nW - scoreW - pad;
+				this._scoreHudBg.clear();
+				this._scoreHudBg.fillStyle(0x0a1e30, 0.88);
+				this._scoreHudBg.fillRoundedRect(scoreX, pad, scoreW, this._scoreMeta.h, 10);
+				this._scoreHudBg.lineStyle(1, toHexInt(this.pal.playerCore), 0.5);
+				this._scoreHudBg.strokeRoundedRect(scoreX, pad, scoreW, this._scoreMeta.h, 10);
+				this._scoreLabel.setPosition(scoreX + 8, pad + 6);
+				this._scoreText.setPosition(scoreX + 8, pad + (this._isSmall ? 18 : 22));
+			}
+		};
+		this.scale.on('resize', this._onResizeHandler);
+		this.events.once('shutdown', () => {
+			this.scale.off('resize', this._onResizeHandler);
+			this.shutdown();
+		});
+
+		// Touch guide (shows briefly on mobile / narrow screens)
+		if (IS_TOUCH || W < 768) {
 			const touchGuide = this.add.text(W / 2, H * 0.85, 'TOUCH & DRAG TO STEER', {
 				fontFamily: "'Share Tech Mono', monospace",
 				fontSize: Math.max(10, Math.floor(W * 0.025)) + 'px',
-				color: '#1a5070',
+				color: '#38bdf8',
 			}).setOrigin(0.5).setDepth(61);
 			this.tweens.add({ targets: touchGuide, alpha: 0, duration: 4000, delay: 2000, onComplete: () => touchGuide.destroy() });
 		}
@@ -988,8 +1033,10 @@ class GameScene extends Phaser.Scene {
 		scoreHudBg.strokeRoundedRect(scoreX, pad, scoreW, scoreH, 10);
 		scoreHudBg.fillStyle(pCol, 0.03);
 		scoreHudBg.fillRoundedRect(scoreX + 1, pad + 1, scoreW - 2, scoreH - 2, 9);
+		this._scoreHudBg = scoreHudBg;
+		this._scoreMeta = { w: scoreW, h: scoreH };
 
-		this.add.text(scoreX + 8, pad + 6, 'SCORE', {
+		this._scoreLabel = this.add.text(scoreX + 8, pad + 6, 'SCORE', {
 			fontFamily: "'Share Tech Mono', monospace",
 			fontSize: labelSize,
 			color: '#00a0c0',
@@ -1227,9 +1274,9 @@ class GameScene extends Phaser.Scene {
 				const doRevive = () => {
 					this.isDead = false;
 					this.o2 = 100;
-					// clear obstacles
-					this.monsters.forEach(m => m.sprite.destroy()); this.monsters = [];
-					this.rocks.forEach(r => r.sprite.destroy()); this.rocks = [];
+					// clear obstacles safely
+					this.monstersGroup.clear(true, true);
+					this.rocksGroup.clear(true, true);
 					// unpause timers
 					this._monsterTimer.paused = false;
 					this._rockTimer.paused = false;

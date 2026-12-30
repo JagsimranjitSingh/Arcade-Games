@@ -20,9 +20,9 @@ const lerpColor = (c1, c2, t) => {
 
 // Palette definitions (one per 5-level bracket)
 const PALETTES = [
-	{ bg: 0xf8fafc, road: 0xf59e0b, target: [0x1e293b, 0x334155, 0x0f172a], hostile: 0xef4444, ui: 0x0f172a, fx: 0xf59e0b, name: 'DAYLIGHT' },
-	{ bg: 0xf1f5f9, road: 0xeab308, target: [0x0f172a, 0x475569, 0x1e293b], hostile: 0xd946ef, ui: 0x0f172a, fx: 0xeab308, name: 'SUNSET' },
-	{ bg: 0xe2e8f0, road: 0xf59e0b, target: [0x1e293b, 0x334155, 0x0f172a], hostile: 0x10b981, ui: 0x0f172a, fx: 0xf59e0b, name: 'MORNING' }
+	{ bg: 0x070b1a, road: 0x00e5ff, target: [0x00e5ff, 0x38f9d7, 0xa855f7], hostile: 0xff1e4d, ui: 0xe2e8f0, fx: 0x00e5ff, name: 'CYBER CYAN' },
+	{ bg: 0x12061c, road: 0xff00c8, target: [0xff00c8, 0x00e5ff, 0xfacc15], hostile: 0xff2a2a, ui: 0xe2e8f0, fx: 0xff00c8, name: 'NEON MAGENTA' },
+	{ bg: 0x120d05, road: 0xfacc15, target: [0xfacc15, 0x38f9d7, 0xf97316], hostile: 0xff1e4d, ui: 0xe2e8f0, fx: 0xfacc15, name: 'SOLAR GOLD' }
 ];
 
 // Boot / Preload Scen
@@ -187,32 +187,32 @@ class PlayScene extends Phaser.Scene {
 		this.levelNum = this.add.text(w / 2, 30, '1', { ...style, fontSize: '28px', color: '#e2e8f0' }).setOrigin(0.5, 0).setDepth(100);
 
 		// Palette name
-		this.paletteName = this.add.text(w / 2, 58, '— MATRIX —', { ...style, fontSize: '9px', color: '#e2e8f0', letterSpacing: 3 }).setOrigin(0.5, 0).setDepth(100);
+		this.paletteName = this.add.text(w / 2, 58, '— CYBER CYAN —', { ...style, fontSize: '9px', color: '#00e5ff', letterSpacing: 3 }).setOrigin(0.5, 0).setDepth(100);
 
 		// Lives
-		this.livesText = this.add.text(w - 20, 18, 'LIVES', { ...style, fontSize: '10px', color: '#e2e8f0', letterSpacing: 4 }).setOrigin(1, 0).setDepth(100);
-		this.livesDiamonds = this.add.text(w - 20, 30, '◆ ◆ ◆', { ...style, fontSize: '20px', color: '#e2e8f0' }).setOrigin(1, 0).setDepth(100);
+		this.livesText = this.add.text(w - 20, 18, 'LIVES', { ...style, fontSize: '10px', color: '#94a3b8', letterSpacing: 4 }).setOrigin(1, 0).setDepth(100);
+		this.livesDiamonds = this.add.text(w - 20, 30, '◆ ◆ ◆', { ...style, fontSize: '20px', color: '#00e5ff' }).setOrigin(1, 0).setDepth(100);
 
 		// Combo
 		this.comboContainer = this.add.container(w / 2, h - 60).setDepth(100).setAlpha(0);
-		const comboBg = this.add.rectangle(0, 0, 200, 44, 0x0f172a, 0.6);
-		this.comboLabel = this.add.text(0, -12, 'COMBO', { ...style, fontSize: '9px', color: '#e2e8f0', letterSpacing: 4 }).setOrigin(0.5);
-		this.comboValueText = this.add.text(0, 4, 'x1', { ...style, fontSize: '28px', color: '#e2e8f0' }).setOrigin(0.5);
+		const comboBg = this.add.rectangle(0, 0, 200, 44, 0x0f172a, 0.85).setStrokeStyle(1, 0x00e5ff, 0.5);
+		this.comboLabel = this.add.text(0, -12, 'COMBO', { ...style, fontSize: '9px', color: '#94a3b8', letterSpacing: 4 }).setOrigin(0.5);
+		this.comboValueText = this.add.text(0, 4, 'x1', { ...style, fontSize: '28px', color: '#00e5ff' }).setOrigin(0.5);
 		this.comboContainer.add([comboBg, this.comboLabel, this.comboValueText]);
 
 		// Combo bar (progress timer)
-		this.comboBarBg = this.add.rectangle(w / 2, h - 30, 200, 4, 0xb0d4ea).setDepth(100).setAlpha(0);
-		this.comboBar = this.add.rectangle(w / 2 - 100, h - 30, 1, 4, 0x0f172a).setOrigin(0, 0.5).setDepth(101).setAlpha(0);
+		this.comboBarBg = this.add.rectangle(w / 2, h - 30, 200, 4, 0x1e293b).setDepth(100).setAlpha(0);
+		this.comboBar = this.add.rectangle(w / 2 - 100, h - 30, 1, 4, 0x00e5ff).setOrigin(0, 0.5).setDepth(101).setAlpha(0);
 
 		// Pause button
 		this.pauseBtn = this.add.text(w - 20, h - 20, '[ II PAUSE ]', { ...style, fontSize: '11px', color: '#e2e8f0' })
 			.setOrigin(1, 1).setDepth(100).setInteractive({ useHandCursor: true })
 			.on('pointerdown', () => this.togglePause())
-			.on('pointerover', () => this.pauseBtn.setColor('#cccccc'))
-			.on('pointerout', () => this.pauseBtn.setColor('#0f172a'));
+			.on('pointerover', () => this.pauseBtn.setColor('#00e5ff'))
+			.on('pointerout', () => this.pauseBtn.setColor('#e2e8f0'));
 
 		// High score
-		this.hiScoreText = this.add.text(20, 68, `HI ${this._getHiScore()}`, { ...style, fontSize: '10px', color: '#e2e8f0', letterSpacing: 2 }).setDepth(100);
+		this.hiScoreText = this.add.text(20, 68, `HI ${this._getHiScore()}`, { ...style, fontSize: '10px', color: '#94a3b8', letterSpacing: 2 }).setDepth(100);
 
 		this.scale.on('resize', this._onResize, this);
 	}
@@ -453,7 +453,7 @@ class PlayScene extends Phaser.Scene {
 				case 'hexagon':
 					entity = this.add.polygon(this.scale.width / 2, -30, [28 * hs, 0, 56 * hs, 15 * hs, 56 * hs, 46 * hs, 28 * hs, 61 * hs, 0, 46 * hs, 0, 15 * hs], color); break;
 				case 'ring':
-					entity = this.add.circle(this.scale.width / 2, -30, cr, 0xc4e2f5);
+					entity = this.add.circle(this.scale.width / 2, -30, cr, pal.bg, 0.25);
 					entity.setStrokeStyle(mob ? 4 : 5, color); break;
 			}
 			entity.setDepth(10);
@@ -563,10 +563,10 @@ class PlayScene extends Phaser.Scene {
 
 		this._spawnSliceEffect(x, y, color);
 		this._spawnRipple(x, y, color);
-		this._spawnPopup(x, y, `+${pts}`, '#0f172a', multiplier > 1 ? 1.4 : 1);
+		this._spawnPopup(x, y, `+${pts}`, '#00e5ff', multiplier > 1 ? 1.4 : 1);
 
 		if (this.combo >= 3) {
-			this._spawnPopup(x, y - 40, `${this.combo}x COMBO!`, '#0f172a', 1.2);
+			this._spawnPopup(x, y - 40, `${this.combo}x COMBO!`, '#facc15', 1.2);
 		}
 
 		target.destroy();
@@ -582,7 +582,7 @@ class PlayScene extends Phaser.Scene {
 		this._updateLivesHUD();
 		this._addScore(-30);
 		this._spawnSliceEffect(x, y, 0xff0044);
-		this._spawnPopup(x, y, '-30', '#0f172a');
+		this._spawnPopup(x, y, '-30', '#ff4d6d');
 		this._shakeCamera(0.025, 400);
 
 		const flash = this.add.rectangle(0, 0, this.scale.width * 3, this.scale.height * 3, 0xff0000, 0.3).setDepth(190);
@@ -742,11 +742,11 @@ class PlayScene extends Phaser.Scene {
 
 		const restartBtn = this.add.text(0, 95, '[ PLAY AGAIN ]', {
 			fontFamily: 'Courier New', fontSize: '16px',
-			color: '#94a3b8', backgroundColor: '#0a0e1a', padding: { x: 18, y: 8 }
+			color: '#070b1a', backgroundColor: '#00e5ff', padding: { x: 18, y: 8 }
 		}).setOrigin(0.5).setInteractive({ useHandCursor: true });
 
-		restartBtn.on('pointerover', () => restartBtn.setColor('#0f172a').setBackgroundColor('#000000'));
-		restartBtn.on('pointerout', () => restartBtn.setColor('#000000').setBackgroundColor('#0f172a'));
+		restartBtn.on('pointerover', () => restartBtn.setColor('#070b1a').setBackgroundColor('#38f9d7'));
+		restartBtn.on('pointerout', () => restartBtn.setColor('#070b1a').setBackgroundColor('#00e5ff'));
 		restartBtn.on('pointerdown', () => this.scene.restart());
 
 		ui.add([panel, goText, scoreLabel, scoreFinal, hiLabel, comboLabel, restartBtn]);
@@ -858,7 +858,7 @@ class PlayScene extends Phaser.Scene {
 			const y1 = p1 * h;
 			const cx = w / 2;
 			const dashAlpha = 0.3 + 0.4 * p0;
-			this.roadGraphics.lineStyle(2, 0x3b82f6, dashAlpha * (0.6 + 0.4 * Math.sin(time * 0.003 + i)));
+			this.roadGraphics.lineStyle(2, roadColor, dashAlpha * (0.6 + 0.4 * Math.sin(time * 0.003 + i)));
 			this.roadGraphics.beginPath();
 			this.roadGraphics.moveTo(cx, y0);
 			this.roadGraphics.lineTo(cx, y1);
@@ -1015,7 +1015,7 @@ const config = {
 		width: '100%',
 		height: '100%',
 	},
-	backgroundColor: '#0a0e1a',
+	backgroundColor: '#070b1a',
 	physics: { default: 'arcade', arcade: { gravity: { y: 0 }, debug: false } },
 	scene: [BootScene, PlayScene],
 	render: {

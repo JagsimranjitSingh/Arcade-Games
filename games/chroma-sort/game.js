@@ -133,8 +133,8 @@ function bezier(a, b, c, t) {
 //  LEVEL CONFIG
 // ============================================================
 function getLevelConfig(level) {
-  const colors = Math.min(2 + Math.floor((level - 1) / 2), 5);
-  const empty  = level >= 5 ? 2 : 1;
+  const colors = Math.min(3 + Math.floor((level - 1) / 2), 6);
+  const empty  = 2;
   return { colors, tubes: colors + empty };
 }
 
@@ -187,16 +187,15 @@ class ChromaSortScene extends Phaser.Scene {
   //  COLOR PALETTE
   // ══════════════════════════════════════════════════════════
   _buildColorPalette() {
-    const p = this.pal;
     this.colorPalette = [
-      p.playerCore,
-      p.hostile,
-      p.fxAccent,
-      shiftHue(p.playerCore,  60),
-      shiftHue(p.hostile,     75),
-      shiftHue(p.fxAccent,   -65),
-      shiftHue(p.playerCore, -105),
-      shiftHue(p.hostile,    -115),
+      '#00e5ff', // cyan
+      '#ff3366', // coral pink
+      '#a855f7', // vivid purple
+      '#22c55e', // emerald green
+      '#facc15', // bright gold
+      '#fb923c', // warm orange
+      '#3b82f6', // cobalt blue
+      '#ec4899', // magenta
     ];
   }
 
@@ -218,14 +217,14 @@ class ChromaSortScene extends Phaser.Scene {
 
     // Dot grid
     const dots = this.add.graphics();
-    dots.fillStyle(0x3b82f6, 0.03);
+    dots.fillStyle(0xffffff, 0.045);
     for (let x = 22; x < W; x += 36)
       for (let y = HEADER_H + 10; y < H - 40; y += 36)
-        dots.fillCircle(x, y, 1);
+        dots.fillCircle(x, y, 1.1);
 
     // Scan lines
     const scan = this.add.graphics();
-    scan.lineStyle(1, 0x3b82f6, 0.016);
+    scan.lineStyle(1, 0xffffff, 0.02);
     for (let y = HEADER_H; y < H; y += 4) scan.lineBetween(0, y, W, y);
   }
 
@@ -406,49 +405,57 @@ class ChromaSortScene extends Phaser.Scene {
       glow.fillRoundedRect(lx - 10, ty - 10, TUBE_W + 20, TUBE_INNER_H + 48, 16);
     }
 
-    // Liquid layers
+    // Glass backdrop so empty tubes look crisp against dark slate
+    g.fillStyle(0x111a2e, 0.55);
+    g.fillRect(lx + wall, ty, innerW, TUBE_INNER_H);
+
+    // Liquid layers (solid high-contrast fill + soft sheen for WebGL & Canvas compatibility)
     for (let li = 0; li < tube.layers.length; li++) {
       const col  = tube.layers[li];
       const lyY  = ty + TUBE_INNER_H - (li + 1) * LAYER_H;
       const clipL = lx + wall;
 
-      g.fillGradientStyle(phColor(lighten(col, 0.28)), phColor(lighten(col, 0.28)), phColor(col), phColor(col), 0.95);
+      g.fillStyle(phColor(col), 1);
       if (li === 0) {
         g.fillRoundedRect(clipL, lyY, innerW, LAYER_H, { bl: br - 2, br: br - 2, tl: 0, tr: 0 });
       } else {
         g.fillRect(clipL, lyY, innerW, LAYER_H);
-        g.lineStyle(1, 0x3b82f6, 0.10);
+        g.lineStyle(1, 0x0a0e1a, 0.25);
         g.lineBetween(clipL, lyY + LAYER_H, clipL + innerW, lyY + LAYER_H);
       }
-      g.fillStyle(0x3b82f6, 0.07);
-      g.fillRect(clipL, lyY, innerW * 0.28, LAYER_H);
+      // Subtle top highlight band
+      g.fillStyle(phColor(lighten(col, 0.35)), 0.45);
+      g.fillRect(clipL, lyY, innerW, 7);
+      // Specular glass streak on left side of liquid
+      g.fillStyle(0xffffff, 0.18);
+      g.fillRect(clipL + 3, lyY + 2, Math.max(4, innerW * 0.18), LAYER_H - 4);
     }
 
     // Glass walls
-    g.fillStyle(phColor(p.interface), 0.62);
+    g.fillStyle(0x334155, 0.55);
     g.fillRect(lx, ty, wall, TUBE_INNER_H + wall);
     g.fillRect(lx + TUBE_W - wall, ty, wall, TUBE_INNER_H + wall);
     g.fillRoundedRect(lx, ty + TUBE_INNER_H, TUBE_W, wall * 3.5, br);
-    g.fillStyle(0x3b82f6, 0.05);
+    g.fillStyle(0xffffff, 0.14);
     g.fillRect(lx + wall, ty, 3, TUBE_INNER_H);
 
     // Border
     const bc  = isSel  ? phColor(p.playerCore)
               : isDone ? phColor(tube.layers[0] || p.playerCore)
               : isValid ? phColor(p.fxAccent)
-              : 0x2a3a4a;
-    const ba  = isSel ? 0.9 : isDone ? 0.85 : isValid ? 0.75 : 0.35;
-    const bw  = isSel || isDone ? 2 : 1.5;
+              : 0x475569;
+    const ba  = isSel ? 0.95 : isDone ? 0.9 : isValid ? 0.85 : 0.6;
+    const bw  = isSel || isDone ? 2.5 : 1.75;
     g.lineStyle(bw, bc, ba);
     g.lineBetween(lx, ty, lx, ty + TUBE_INNER_H + wall);
     g.lineBetween(lx + TUBE_W, ty, lx + TUBE_W, ty + TUBE_INNER_H + wall);
     g.strokeRoundedRect(lx, ty + TUBE_INNER_H - wall / 2, TUBE_W, wall * 4, br);
-    g.lineStyle(bw, bc, ba * 0.5);
+    g.lineStyle(bw, bc, ba * 0.6);
     g.lineBetween(lx, ty, lx + TUBE_W, ty);
 
     // Empty guide dashes
     if (tube.layers.length === 0) {
-      g.lineStyle(1, 0x2a4050, 0.35);
+      g.lineStyle(1, 0x3b5068, 0.45);
       for (let li = 0; li < TUBE_CAPACITY; li++) {
         const lineY = ty + TUBE_INNER_H - (li + 1) * LAYER_H;
         g.lineBetween(lx + wall + 4, lineY + LAYER_H - 1, lx + TUBE_W - wall - 4, lineY + LAYER_H - 1);
@@ -460,7 +467,7 @@ class ChromaSortScene extends Phaser.Scene {
       const by = ty - 20;
       g.fillStyle(phColor(tube.layers[0]), 1);
       g.fillCircle(x, by, 11);
-      g.lineStyle(2, 0x3b82f6, 0.9);
+      g.lineStyle(2.5, 0xffffff, 0.95);
       g.lineBetween(x - 5, by, x - 1, by + 4);
       g.lineBetween(x - 1, by + 4, x + 7, by - 5);
     }
@@ -484,7 +491,7 @@ class ChromaSortScene extends Phaser.Scene {
       const surfaceY  = ty + TUBE_INNER_H - (topIdx + 1) * LAYER_H;
       const col       = lighten(tube.layers[topIdx], 0.55);
 
-      wv.lineStyle(2, phColor(col), 0.5);
+      wv.lineStyle(2, phColor(col), 0.7);
       wv.beginPath();
       const steps = 10;
       for (let s = 0; s <= steps; s++) {
@@ -494,7 +501,7 @@ class ChromaSortScene extends Phaser.Scene {
       }
       wv.strokePath();
 
-      wv.fillStyle(0x3b82f6, 0.28);
+      wv.fillStyle(0xffffff, 0.45);
       wv.fillCircle(
         lx + wall + innerW * 0.28,
         surfaceY + Math.sin(t + 1.5 + i) * WAVE_AMP - 1.5,
@@ -828,8 +835,8 @@ class ChromaSortScene extends Phaser.Scene {
     btnGfx.fillStyle(phColor(p.playerCore), 1);
     btnGfx.fillRoundedRect(btnX, btnY, btnW, btnH, 10);
 
-    const btnTxt = mkText('NEXT LEVEL  →', cx, btnY + btnH / 2, '14px', darken(p.background, -0.5) || '#000000');
-    btnTxt.setStyle({ color: '#94a3b8' });
+    const btnTxt = mkText('NEXT LEVEL  →', cx, btnY + btnH / 2, '14px', '#070b14');
+    btnTxt.setStyle({ color: '#070b14', fontStyle: 'bold' });
 
     const undoTxt = mkText('UNDO  [U]   RESTART  [R]', cx, btnY + btnH + 20, '10px', p.fxAccent);
     undoTxt.setAlpha(0);
@@ -1011,8 +1018,7 @@ function bootChromaSort() {
     parent: 'game-container',
     scene: [ChromaSortScene],
 	fps: { target: 60, forceSetTimeOut: true, smoothStep: true },
-    // FIX: Disabled autoCenter so the index.html Flexbox layout flawlessly centers the canvas
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.NO_CENTER },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     render: { antialias: true, powerPreference: 'high-performance' },
   });
 }

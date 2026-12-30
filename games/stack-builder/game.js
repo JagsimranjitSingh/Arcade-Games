@@ -269,7 +269,7 @@
 			gfx.fillRoundedRect(x - hw, y - hh, w, h, r);
 
 			// Top sheen
-			gfx.fillStyle(0x3b82f6, isBase ? 0.06 : 0.2);
+			gfx.fillStyle(0xffffff, isBase ? 0.06 : 0.2);
 			gfx.fillRoundedRect(x - hw + 2, y - hh + 2, w - 4, 5, 2);
 
 			// Neon border
@@ -277,7 +277,7 @@
 			gfx.strokeRoundedRect(x - hw, y - hh, w, h, r);
 
 			// Inner gleam
-			gfx.lineStyle(1, 0x3b82f6, 0.1);
+			gfx.lineStyle(1, 0xffffff, 0.1);
 			gfx.strokeRoundedRect(x - hw + 2, y - hh + 2, w - 4, h - 4, r - 1);
 		}
 

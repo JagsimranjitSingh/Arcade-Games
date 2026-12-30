@@ -19,7 +19,7 @@
 				width: 100%;
 				height: 100%;
 				overflow: hidden;
-				background: #c4e2f5;
+				background: #0a0e1a;
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -46,11 +46,11 @@
 		<script>
 			window.FreshPlay = {
 				levelComplete(cb) {
-					console.log('%c[FreshPlay] levelComplete', 'color:#00ffd0;font-weight:bold');
+					console.log('%c[MyTopScore] levelComplete', 'color:#00ffd0;font-weight:bold');
 					if (typeof cb === 'function') cb();
 				},
 				gameOver(score) {
-					console.log('%c[FreshPlay] gameOver — score: ' + score, 'color:#ff4757;font-weight:bold');
+					console.log('%c[MyTopScore] gameOver — score: ' + score, 'color:#ff4757;font-weight:bold');
 				},
 				getCurrentPalette() {
 					return {

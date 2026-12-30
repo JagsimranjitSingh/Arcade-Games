@@ -4,16 +4,16 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>MyTopScore (FreshPlay Arcade) — 20 Original HTML5 Browser Games &amp; Strategy Guides</title>
+	<title>MyTopScore — 21 Free Online HTML5 Browser Games &amp; Guides</title>
 	<meta name="description"
-		content="Play 20 original HTML5 browser games built by FreshPlay Studios on MyTopScore. Instant 60 FPS gameplay across Puzzle, Action, Survival, Physics, and Strategy genres plus in-depth playtested guides.">
+		content="Play 21 free HTML5 browser games on MyTopScore, operated by Golocale Media AI LLP (Mumbai, India). Instant play across Puzzle, Action, Survival, Endless Runner, Physics, and Strategy genres plus original guides.">
 	<link rel="canonical" href="https://mytopscore.com/">
-	<meta property="og:title" content="MyTopScore (FreshPlay Arcade) — 20 Original HTML5 Browser Games &amp; Guides">
-	<meta property="og:description" content="Play 20 original HTML5 browser games instantly on MyTopScore. Zero downloads, handcrafted mechanics, and playtested strategy guides.">
+	<meta property="og:title" content="MyTopScore — 21 Free Online HTML5 Browser Games">
+	<meta property="og:description" content="Play 21 free HTML5 browser games instantly on MyTopScore, including Quick Cricket, Chroma Sort, and Neon Blade Dash. Zero downloads or sign-ups.">
 	<meta property="og:image" content="https://mytopscore.com/assets/images/logo.png">
 	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="MyTopScore — Original HTML5 Browser Games &amp; Strategy Guides">
-	<meta name="twitter:description" content="Play 20 original HTML5 games instantly in your browser. Puzzle, Action, Survival, Physics &amp; Strategy.">
+	<meta name="twitter:title" content="MyTopScore — Free Online HTML5 Browser Games">
+	<meta name="twitter:description" content="Play 21 free HTML5 games instantly in your browser. Cricket, Puzzle, Action, Survival, Physics &amp; Strategy.">
 	<meta name="twitter:image" content="https://mytopscore.com/assets/images/logo.png">
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://mytopscore.com/">
@@ -22,31 +22,42 @@
 	<link rel="preconnect" href="https://googleads.g.doubleclick.net">
 	<meta http-equiv="Content-Security-Policy" content="
 		default-src 'self'; 
-		script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://*.googlesyndication.com https://*.googleadservices.com https://*.adtrafficquality.google https://*.google.com https://*.doubleclick.net; 
+		script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://*.googlesyndication.com https://*.googleadservices.com https://*.adtrafficquality.google https://*.google.com https://*.doubleclick.net https://fundingchoicesmessages.google.com; 
 		style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; 
 		font-src 'self' https://fonts.gstatic.com data:; 
-		img-src 'self' https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://*.doubleclick.net data: blob:; 
-		frame-src 'self' https://*.doubleclick.net https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google; 
-		connect-src 'self' https://*.googlesyndication.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://cdn.jsdelivr.net;
+		img-src 'self' https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://*.doubleclick.net https://fundingchoicesmessages.google.com data: blob:; 
+		frame-src 'self' https://*.doubleclick.net https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; 
+		connect-src 'self' https://*.googlesyndication.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://cdn.jsdelivr.net https://fundingchoicesmessages.google.com;
 		media-src 'self';
 	">
 	<link rel="stylesheet" href="/assets/css/style.css">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<link rel="icon" href="/assets/images/logo.png" type="image/png">
+	<link rel="manifest" href="/manifest.json">
+	<meta name="theme-color" content="#00234f">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7922397649195717"
 		crossorigin="anonymous"></script>
 	<script type="application/ld+json">
 	{
 		"@context": "https://schema.org",
 		"@type": "WebSite",
-		"name": "FreshPlay Arcade",
-		"alternateName": "MyTopScore",
+		"name": "MyTopScore",
 		"url": "https://mytopscore.com/",
-		"description": "Play 20 original HTML5 games instantly on MyTopScore (FreshPlay Arcade). Puzzle, Action, Survival, Physics, Endless Runner, and Strategy browser games with zero downloads and original player strategy guides.",
+		"description": "Play 21 free HTML5 games instantly on MyTopScore. Puzzle, Action, Survival, Physics, Endless Runner, and Strategy browser games with zero downloads and original player guides.",
 		"publisher": {
 			"@type": "Organization",
-			"name": "FreshPlay Studios",
-			"url": "https://mytopscore.com/about"
+			"name": "Golocale Media AI LLP",
+			"alternateName": "MyTopScore",
+			"url": "https://mytopscore.com/about",
+			"address": {
+				"@type": "PostalAddress",
+				"addressLocality": "Mumbai",
+				"addressRegion": "Maharashtra",
+				"addressCountry": "IN"
+			}
 		},
 		"potentialAction": {
 			"@type": "SearchAction",
@@ -59,20 +70,34 @@
 
 <body class="flex flex-col min-h-screen fp-ready">
 	<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
-		<div class="container mx-auto px-4 h-20 md:h-20 flex items-center justify-between">
-			<a href="/" class="flex items-center group" aria-label="mytopscore Home">
-				<img src="/assets/images/logo.png" alt="FreshPlay Arcade - MyTopScore logo" class="h-16 md:h-20 w-auto object-contain py-2">
+		<div class="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-3">
+			<a href="/" class="flex items-center shrink-0 group" aria-label="MyTopScore Home">
+				<img src="/assets/images/logo.png" alt="MyTopScore logo" class="h-12 md:h-16 w-auto object-contain py-1">
 			</a>
-			<nav class="hidden md:flex gap-6 lg:gap-8 text-xs font-semibold tracking-[0.2em] text-[#c4e2f5] uppercase" aria-label="Main Navigation">
-				<a href="/category/all" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">All Games</a>
-				<a href="/category/puzzle" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Puzzle</a>
-				<a href="/category/action" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Action</a>
-				<a href="/category/survival" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Survival</a>
-				<a href="/blog" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Blog</a>
-				<a href="/about" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">About</a>
-				<a href="/contact" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Contact</a>
+			<nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-[11px] xl:text-xs font-semibold tracking-[0.14em] text-[#c4e2f5] uppercase" aria-label="Main Navigation">
+				<a href="/category/all" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">All Games</a>
+				<div id="genres-dropdown-wrapper" class="relative">
+					<button id="genres-menu-btn" type="button" aria-expanded="false" aria-controls="genres-menu-panel" class="flex items-center gap-1 uppercase tracking-[0.14em] whitespace-nowrap cursor-pointer hover:text-[#48d1cc] transition-colors">
+						Genres
+						<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+					</button>
+					<div id="genres-menu-panel" class="hidden absolute left-0 top-full mt-3 w-52 bg-white border border-[#cbd5e1] rounded-lg shadow-xl py-2 z-50 text-[#00234f]">
+						<a href="/category/puzzle" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Puzzle</a>
+						<a href="/category/action" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Action</a>
+						<a href="/category/survival" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Survival</a>
+						<a href="/category/endless-runner" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Endless Runner</a>
+						<a href="/category/physics-skill" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Physics &amp; Skill</a>
+						<a href="/category/strategy-idle" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Strategy &amp; Idle</a>
+					</div>
+				</div>
+				<a href="/daily" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Daily</a>
+				<a href="/blog" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Blog</a>
+				<a href="/about" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">About</a>
+				<a href="/contact" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Contact</a>
 			</nav>
-			<div class="hidden md:flex items-center gap-4">
+			<div class="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+				<button type="button" class="mts-lang-toggle text-[11px] font-bold px-2.5 py-1.5 rounded border border-[#48d1cc]/50 text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] transition-colors cursor-pointer whitespace-nowrap" aria-label="हिंदी में देखें" aria-pressed="false">हिंदी</button>
+				<button type="button" class="pwa-install-btn hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded bg-[#48d1cc] text-[#00234f] hover:bg-white transition-colors cursor-pointer whitespace-nowrap">Install</button>
 				<div class="search-container group">
 					<input type="text" id="global-search" placeholder="Search games..."
 						class="search-input bg-[#003d7a] text-[#00234f] pl-4 pr-10 py-1.5 rounded outline-none text-xs font-mono border focus:border-[#48d1cc] placeholder:text-[#00234f]/60"
@@ -84,17 +109,20 @@
 					<div id="search-dropdown" class="search-dropdown rounded-b" aria-live="polite"></div>
 				</div>
 			</div>
-			<button id="mobile-menu-btn" class="md:hidden text-[#c4e2f5]" aria-label="Toggle Menu">
-				<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
-				</svg>
-			</button>
+			<div class="flex lg:hidden items-center gap-2">
+				<button type="button" class="mts-lang-toggle text-[11px] font-bold px-2 py-1 rounded border border-[#48d1cc]/50 text-[#c4e2f5]" aria-label="हिंदी में देखें" aria-pressed="false">हिंदी</button>
+				<button id="mobile-menu-btn" class="text-[#c4e2f5] p-1" aria-label="Toggle Menu">
+					<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+					</svg>
+				</button>
+			</div>
 		</div>
 	</header>
 	<div id="mobile-menu-backdrop"
 		class="fixed inset-0 bg-white/90 z-[60] hidden opacity-0 transition-opacity duration-300" aria-hidden="true"></div>
 	<nav id="mobile-menu"
-		class="fixed inset-y-0 right-0 w-[300px] max-w-full bg-white border-l border-[#e2e8f0] z-[70] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col pt-5"
+		class="fixed inset-y-0 right-0 w-[300px] max-w-full bg-white border-l border-[#e2e8f0] z-[70] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col pt-5 overflow-y-auto"
 		aria-label="Mobile Navigation">
 		<div class="flex justify-end px-4 mb-2">
 			<button id="mobile-menu-close" class="text-[#64748b] hover:text-[#00234f]" aria-label="Close Menu">
@@ -103,7 +131,7 @@
 				</svg>
 			</button>
 		</div>
-		<div class="px-6 mb-8">
+		<div class="px-6 mb-6">
 			<form action="/category/all" method="get" class="relative">
 				<input type="text" name="q" placeholder="SEARCH GAMES..."
 					class="w-full bg-transparent border-b border-[#cbd5e1] focus:border-[#48d1cc] pt-2 pb-2 pl-0 pr-10 text-sm font-mono text-[#00234f] placeholder:text-[#00234f]/60 outline-none tracking-widest transition-colors"
@@ -116,28 +144,32 @@
 				</button>
 			</form>
 		</div>
-		<div class="flex flex-col gap-1 text-sm font-semibold tracking-widest text-[#64748b] uppercase px-2">
-			<a href="/category/all" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">All Games</a>
-			<a href="/category/puzzle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Puzzle</a>
-			<a href="/category/action" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Action</a>
-			<a href="/category/survival" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Survival</a>
-			<a href="/category/physics-skill" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Physics &amp; Skill</a>
-			<a href="/category/strategy-idle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Strategy &amp; Idle</a>
-			<a href="/blog" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Gaming Blog</a>
-			<a href="/about" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">About Us</a>
-			<a href="/contact" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Contact</a>
+		<div class="flex flex-col gap-1 text-sm font-semibold tracking-widest text-[#64748b] uppercase px-2 pb-6">
+			<a href="/category/all" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">All Games</a>
+			<a href="/daily" class="text-[#0e7490] hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Daily Challenge</a>
+			<a href="/category/puzzle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Puzzle</a>
+			<a href="/category/action" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Action</a>
+			<a href="/category/survival" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Survival</a>
+			<a href="/category/endless-runner" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Endless Runner</a>
+			<a href="/category/physics-skill" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Physics &amp; Skill</a>
+			<a href="/category/strategy-idle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Strategy &amp; Idle</a>
+			<a href="/blog" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Gaming Blog</a>
+			<a href="/about" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">About Us</a>
+			<a href="/contact" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Contact</a>
+			<button type="button" class="pwa-install-btn hidden mx-4 mt-3 bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] px-4 py-2.5 rounded text-xs font-bold uppercase tracking-wider transition-colors">Install App</button>
 		</div>
 	</nav>
 	<main class="flex-grow container mx-auto px-4 py-6">
 		<!-- Clean Semantic Page Header (No Heavy Banner) -->
 		<div class="mb-6 pb-4 border-b border-[#93c5fd]/60 flex flex-col md:flex-row md:items-end justify-between gap-3">
 			<div>
-				<h1 class="text-xl md:text-2xl font-bold text-[#00234f] uppercase tracking-wider font-liberation">MyTopScore — Original HTML5 Browser Games &amp; Strategy Guides</h1>
-				<p class="text-xs text-[#334155] mt-1">20 handcrafted browser games by FreshPlay Studios with playtested strategy guides, full controls breakdowns, and zero downloads.</p>
+				<h1 class="text-xl md:text-2xl font-bold text-[#00234f] uppercase tracking-wider font-liberation">MyTopScore — Free Online HTML5 Browser Games &amp; Guides</h1>
+				<p class="text-xs text-[#334155] mt-1">21 instant-play browser games operated by Golocale Media AI LLP (Mumbai, India) — no downloads, no sign-ups, shareable score cards.</p>
 			</div>
-			<div class="flex items-center gap-2.5 shrink-0">
-				<a href="/category/all" class="text-[11px] font-mono font-bold uppercase tracking-wider bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] px-3.5 py-2 rounded transition-colors">All 20 Games</a>
-				<a href="/blog" class="text-[11px] font-mono font-bold uppercase tracking-wider bg-white text-[#00234f] border border-[#cbd5e1] hover:border-[#48d1cc] px-3.5 py-2 rounded transition-colors">16 Strategy Guides</a>
+			<div class="flex flex-wrap items-center gap-2 shrink-0">
+				<a href="/daily" class="text-[11px] font-mono font-bold uppercase tracking-wider bg-[#48d1cc] text-[#00234f] hover:bg-white px-3.5 py-2 rounded transition-colors">Daily Challenge</a>
+				<a href="/category/all" class="text-[11px] font-mono font-bold uppercase tracking-wider bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] px-3.5 py-2 rounded transition-colors">All 21 Games</a>
+				<a href="/blog" class="text-[11px] font-mono font-bold uppercase tracking-wider bg-white text-[#00234f] border border-[#cbd5e1] hover:border-[#48d1cc] px-3.5 py-2 rounded transition-colors">16 Guides</a>
 			</div>
 		</div>
 
@@ -157,22 +189,22 @@
 					</div>
 					<div id="trending-grid" data-static-rendered="true" class="grid grid-cols-1 md:grid-cols-2 gap-4">
 
-						<a href="/game/neon-blade-dash" class="flex bg-white border border-[#e2e8f0] rounded-[12px] overflow-hidden card-glow group transition-all">
-							<img src="/assets/images/neon-blade-ci.png" alt="Neon Blade Dash" class="w-1/3 object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
+						<a href="/game/quick-cricket" class="flex bg-white border border-[#e2e8f0] rounded-[12px] overflow-hidden card-glow group transition-all">
+							<img src="/assets/images/quick-cricket-ci.jpg" alt="Quick Cricket" class="w-1/3 object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 							<div class="w-2/3 p-4 md:p-5 flex flex-col justify-center">
-								<span class="text-[#0e7490] text-[10px] font-mono font-bold uppercase mb-1 tracking-wider">Action · HTML5 60 FPS</span>
-								<h3 class="font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors truncate mb-1.5">Neon Blade Dash</h3>
-								<p class="text-xs text-[#475569] line-clamp-2 mb-2 leading-relaxed">Swipe to slice incoming glowing geometric shapes while dodging red glitch blocks. Fast-paced reflex action with shifting cyber-palettes.</p>
-								<span class="text-[10px] font-mono text-[#64748b]">Controls: Mouse &amp; Touch · Instant Play</span>
+								<span class="text-[#0e7490] text-[10px] font-mono font-bold uppercase mb-1 tracking-wider">Action · Free HTML5</span>
+								<h3 class="font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors truncate mb-1.5" data-title-en="Quick Cricket" data-title-hi="क्विक क्रिकेट (Quick Cricket)">Quick Cricket</h3>
+								<p class="text-xs text-[#475569] line-clamp-2 mb-2 leading-relaxed" data-desc-en="Fast 1-over arcade cricket batting game. Time your swing against fast, spin, and bouncer deliveries to smash fours and sixes before your 6 balls run out." data-desc-hi="1 ओवर (6 गेंदें) में सबसे बड़ा स्कोर बनाएं! सही समय पर टैप या क्लिक करके चौके और छक्के लगाएं और दोस्तों को चुनौती दें।">Fast 1-over arcade cricket batting game. Time your swing against fast, spin, and bouncer deliveries to smash fours and sixes before your 6 balls run out.</p>
+								<span class="text-[10px] font-mono text-[#64748b]">Controls: Keyboard &amp; Touch · Instant Play</span>
 							</div>
 						</a>
 
 						<a href="/game/chroma-sort" class="flex bg-white border border-[#e2e8f0] rounded-[12px] overflow-hidden card-glow group transition-all">
 							<img src="/assets/images/chroma-sort-ci.png" alt="Chroma Sort" class="w-1/3 object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 							<div class="w-2/3 p-4 md:p-5 flex flex-col justify-center">
-								<span class="text-[#0e7490] text-[10px] font-mono font-bold uppercase mb-1 tracking-wider">Puzzle · HTML5 60 FPS</span>
-								<h3 class="font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors truncate mb-1.5">Chroma Sort</h3>
-								<p class="text-xs text-[#475569] line-clamp-2 mb-2 leading-relaxed">Pour mixed neon liquids between test tubes until each tube contains only one solid color.</p>
+								<span class="text-[#0e7490] text-[10px] font-mono font-bold uppercase mb-1 tracking-wider">Puzzle · Free HTML5</span>
+								<h3 class="font-bold text-[#00234f] uppercase group-hover:text-[#48d1cc] transition-colors truncate mb-1.5" data-title-en="Chroma Sort" data-title-hi="क्रोमा सॉर्ट: वॉटर सॉर्ट पज़ल">Chroma Sort</h3>
+								<p class="text-xs text-[#475569] line-clamp-2 mb-2 leading-relaxed" data-desc-en="Pour mixed neon liquids between test tubes until each tube contains only one solid color." data-desc-hi="रंगीन तरल को टेस्ट ट्यूब के बीच तब तक डालें जब तक हर ट्यूब में केवल एक ही रंग न रह जाए।">Pour mixed neon liquids between test tubes until each tube contains only one solid color.</p>
 								<span class="text-[10px] font-mono text-[#64748b]">Controls: Mouse &amp; Touch · Instant Play</span>
 							</div>
 						</a>
@@ -185,9 +217,25 @@
 						<h2 class="text-lg font-bold flex items-center gap-2 uppercase tracking-widest text-[#00234f] font-liberation">
 							All Original Games
 						</h2>
-						<span id="game-count" class="text-[10px] font-mono text-[#475569] uppercase tracking-widest">18 More Titles</span>
+						<span id="game-count" class="text-[10px] font-mono text-[#475569] uppercase tracking-widest">19 More Titles</span>
 					</div>
 					<div id="all-games-grid" data-static-rendered="true" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
+
+						<a href="/game/neon-blade-dash" class="game-card card-glow bg-white rounded-[12px] overflow-hidden flex flex-col border border-[#e2e8f0] transition-all">
+							<div class="aspect-video w-full bg-[#111] relative overflow-hidden group">
+								<img src="/assets/images/neon-blade-ci.png" alt="Neon Blade Dash" class="w-full h-full object-cover opacity-100 group-hover:opacity-100 transition-opacity" loading="lazy">
+								<div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4">
+									<span class="text-[#48d1cc] font-mono text-xs uppercase tracking-widest border border-[#48d1cc] px-2 py-1 bg-black/50 backdrop-blur-sm shadow-[0_0_10px_rgba(72,209,204,0.2)]">Play Now</span>
+								</div>
+							</div>
+							<div class="p-2 pl-3 flex items-center">
+								<div class="flex-1 min-w-0 pr-2">
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Neon Blade Dash" data-title-hi="निऑन ब्लेड डैश">Neon Blade Dash</h3>
+									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Action</p>
+								</div>
+								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+							</div>
+						</a>
 
 						<a href="/game/orbit-striker" class="game-card card-glow bg-white rounded-[12px] overflow-hidden flex flex-col border border-[#e2e8f0] transition-all">
 							<div class="aspect-video w-full bg-[#111] relative overflow-hidden group">
@@ -246,7 +294,7 @@
 							</div>
 							<div class="p-2 pl-3 flex items-center">
 								<div class="flex-1 min-w-0 pr-2">
-									<h3 class="font-bold text-sm text-[#00234f] truncate">Hexa Merge</h3>
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Hexa Merge" data-title-hi="हेक्सा मर्ज: टाइल पज़ल">Hexa Merge</h3>
 									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Puzzle</p>
 								</div>
 								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -278,7 +326,7 @@
 							</div>
 							<div class="p-2 pl-3 flex items-center">
 								<div class="flex-1 min-w-0 pr-2">
-									<h3 class="font-bold text-sm text-[#00234f] truncate">Block Unblock</h3>
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Block Unblock" data-title-hi="ब्लॉक अनब्लॉक: स्लाइड पज़ल">Block Unblock</h3>
 									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Puzzle</p>
 								</div>
 								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -342,7 +390,7 @@
 							</div>
 							<div class="p-2 pl-3 flex items-center">
 								<div class="flex-1 min-w-0 pr-2">
-									<h3 class="font-bold text-sm text-[#00234f] truncate">Deep Dive</h3>
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Deep Dive" data-title-hi="डीप डाइव: सबमरीन सर्वाइवल">Deep Dive</h3>
 									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Survival</p>
 								</div>
 								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -374,7 +422,7 @@
 							</div>
 							<div class="p-2 pl-3 flex items-center">
 								<div class="flex-1 min-w-0 pr-2">
-									<h3 class="font-bold text-sm text-[#00234f] truncate">Sling Drift</h3>
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Sling Drift" data-title-hi="स्लिंग ड्रिफ्ट: कार रेसिंग">Sling Drift</h3>
 									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Physics &amp; Skill</p>
 								</div>
 								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -406,7 +454,7 @@
 							</div>
 							<div class="p-2 pl-3 flex items-center">
 								<div class="flex-1 min-w-0 pr-2">
-									<h3 class="font-bold text-sm text-[#00234f] truncate">Cannon Basketball</h3>
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Cannon Basketball" data-title-hi="कैनन बास्केटबॉल">Cannon Basketball</h3>
 									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Physics &amp; Skill</p>
 								</div>
 								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -422,7 +470,7 @@
 							</div>
 							<div class="p-2 pl-3 flex items-center">
 								<div class="flex-1 min-w-0 pr-2">
-									<h3 class="font-bold text-sm text-[#00234f] truncate">Idle Arcade Tycoon</h3>
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Idle Arcade Tycoon" data-title-hi="आइडल आर्केड टाइकून">Idle Arcade Tycoon</h3>
 									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Strategy &amp; Idle</p>
 								</div>
 								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -454,7 +502,7 @@
 							</div>
 							<div class="p-2 pl-3 flex items-center">
 								<div class="flex-1 min-w-0 pr-2">
-									<h3 class="font-bold text-sm text-[#00234f] truncate">Tower Defense Minimal</h3>
+									<h3 class="font-bold text-sm text-[#00234f] truncate" data-title-en="Tower Defense Minimal" data-title-hi="टावर डिफेंस मिनिमल">Tower Defense Minimal</h3>
 									<p class="text-[10px] text-[#64748b] font-mono mt-0.5 uppercase tracking-wider">Strategy &amp; Idle</p>
 								</div>
 								<div class="w-10 h-10 bg-[#00234f] rounded-lg flex items-center justify-center shrink-0"><svg class="w-5 h-5 text-[#c4e2f5]" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
@@ -501,7 +549,7 @@
 							<li>
 								<a href="/category/action" class="flex justify-between items-center py-2 px-1 rounded hover:bg-[#e0f0fc] text-[#00234f] hover:text-[#00234f] transition-colors">
 									<span class="uppercase">Action</span>
-									<span class="bg-[#00234f] text-[#f0f4f8] px-1.5 py-0.5 rounded text-[10px]">4</span>
+									<span class="bg-[#00234f] text-[#f0f4f8] px-1.5 py-0.5 rounded text-[10px]">5</span>
 								</a>
 							</li>
 
@@ -603,7 +651,7 @@
 					<h2 class="text-xl font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-3">
 						Latest Strategy Guides, Devlogs &amp; Editorial Articles
 					</h2>
-					<p class="text-xs text-[#334155] mt-1 pl-4">Original mechanics breakdowns, high-score strategies, and HTML5 engineering devlogs authored by the FreshPlay Studios team.</p>
+					<p class="text-xs text-[#334155] mt-1 pl-4">Original mechanics breakdowns, high-score strategies, and HTML5 engineering notes authored by the MyTopScore team.</p>
 				</div>
 				<a href="/blog" class="text-xs font-bold text-[#00234f] hover:text-[#0e7490] uppercase tracking-widest font-mono shrink-0">View All 16 Guides →</a>
 			</div>
@@ -614,11 +662,11 @@
 							<img src="/assets/images/glitch-jumper-ci.png" alt="Engineering 20 HTML5 Browser Games at 60 FPS: Object Pooling, Fixed Timesteps &amp; Touch Calibration" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
 						<div class="p-5 flex-1 flex flex-col">
-							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Technology · 2026-11-24 · 7 min read</span>
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Technology · 2026-12-15 · 7 min read</span>
 							<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#0e7490] transition-colors">Engineering 20 HTML5 Browser Games at 60 FPS: Object Pooling, Fixed Timesteps &amp; Touch Calibration</h3>
-							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">A behind-the-scenes engineering devlog from FreshPlay Studios detailing how we keep all 20 HTML5 Canvas and Phaser games running smoothly at 60 FPS across desktop and mobile browsers.</p>
+							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">A behind-the-scenes engineering devlog from MyTopScore detailing how we keep all 20 HTML5 Canvas and Phaser games running smoothly at 60 FPS across desktop and mobile browsers.</p>
 							<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
-								<span class="text-[#64748b]">By FreshPlay Studios</span>
+								<span class="text-[#64748b]">By MyTopScore</span>
 								<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
 							</div>
 						</div>
@@ -629,11 +677,11 @@
 							<img src="/assets/images/cannon-ball-ci.png" alt="Mastering Trajectory Physics &amp; Centripetal Force in Cannon Basketball and Sling Drift" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
 						<div class="p-5 flex-1 flex flex-col">
-							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-11-16 · 6 min read</span>
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-12-14 · 6 min read</span>
 							<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#0e7490] transition-colors">Mastering Trajectory Physics &amp; Centripetal Force in Cannon Basketball and Sling Drift</h3>
 							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">Break down the exact 2D physics rules behind Cannon Basketball bank shots and Sling Drift apex releases so you can turn lucky bounces into repeatable high scores.</p>
 							<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
-								<span class="text-[#64748b]">By FreshPlay Studios</span>
+								<span class="text-[#64748b]">By MyTopScore</span>
 								<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
 							</div>
 						</div>
@@ -644,11 +692,11 @@
 							<img src="/assets/images/tower-defense-ci.png" alt="Tower Defense Minimal: Wave Economy, Choke-Point Geometry &amp; Laser Upgrade Math" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
 						<div class="p-5 flex-1 flex flex-col">
-							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-11-05 · 6 min read</span>
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-12-13 · 6 min read</span>
 							<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#0e7490] transition-colors">Tower Defense Minimal: Wave Economy, Choke-Point Geometry &amp; Laser Upgrade Math</h3>
 							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">Stop placing towers randomly along straight lanes. Learn the geometric coverage math, upgrade priority, and gold management tactics that carry you deep into Tower Defense Minimal.</p>
 							<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
-								<span class="text-[#64748b]">By FreshPlay Studios</span>
+								<span class="text-[#64748b]">By MyTopScore</span>
 								<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
 							</div>
 						</div>
@@ -659,11 +707,11 @@
 							<img src="/assets/images/neon-pinball-ci.png" alt="Neon Pinball Strategy Guide: Flipper Timing, Dead Passes &amp; Multi-Ball Triggers" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
 						<div class="p-5 flex-1 flex flex-col">
-							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-10-22 · 5 min read</span>
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-12-12 · 5 min read</span>
 							<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#0e7490] transition-colors">Neon Pinball Strategy Guide: Flipper Timing, Dead Passes &amp; Multi-Ball Triggers</h3>
 							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">Stop frantic double-flipping. Learn real arcade pinball techniques — cradling, tip-aiming, and bumper-loop control — adapted specifically for Neon Pinball.</p>
 							<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
-								<span class="text-[#64748b]">By FreshPlay Studios</span>
+								<span class="text-[#64748b]">By MyTopScore</span>
 								<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
 							</div>
 						</div>
@@ -674,11 +722,11 @@
 							<img src="/assets/images/chroma-sort-ci.png" alt="How to Solve Hard Chroma Sort Levels Every Time: Buffer Tube Theory &amp; Lookahead Heuristics" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
 						<div class="p-5 flex-1 flex flex-col">
-							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-10-09 · 6 min read</span>
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-12-11 · 6 min read</span>
 							<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#0e7490] transition-colors">How to Solve Hard Chroma Sort Levels Every Time: Buffer Tube Theory &amp; Lookahead Heuristics</h3>
 							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">Master late-game Chroma Sort puzzles using a repeatable four-step solving heuristic inspired by stack sorting algorithms.</p>
 							<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
-								<span class="text-[#64748b]">By FreshPlay Studios</span>
+								<span class="text-[#64748b]">By MyTopScore</span>
 								<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
 							</div>
 						</div>
@@ -689,11 +737,11 @@
 							<img src="/assets/images/rooftop-ci.png" alt="Designing Zero-Friction Browser Games for Mobile Touchscreens vs. Desktop Keyboards" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy">
 						</div>
 						<div class="p-5 flex-1 flex flex-col">
-							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Industry · 2026-09-24 · 6 min read</span>
+							<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Industry · 2026-12-10 · 6 min read</span>
 							<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-2 mb-2 group-hover:text-[#0e7490] transition-colors">Designing Zero-Friction Browser Games for Mobile Touchscreens vs. Desktop Keyboards</h3>
-							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">Why great browser games feel natural on both a laptop keyboard and a smartphone thumb — and the ergonomic rules we follow at FreshPlay Studios.</p>
+							<p class="text-[#475569] text-xs leading-relaxed line-clamp-3 flex-1">Why great browser games feel natural on both a laptop keyboard and a smartphone thumb — and the ergonomic rules we follow at MyTopScore.</p>
 							<div class="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[10px] font-mono">
-								<span class="text-[#64748b]">By FreshPlay Studios</span>
+								<span class="text-[#64748b]">By MyTopScore</span>
 								<span class="font-bold text-[#00234f] uppercase tracking-wider group-hover:text-[#0e7490]">Read Guide →</span>
 							</div>
 						</div>
@@ -706,8 +754,8 @@
 	<section class="bg-[#f0f4f8] border-t border-[#e2e8f0] py-16 mt-12">
 		<div class="container mx-auto px-4 max-w-5xl">
 			<div class="text-center mb-12">
-				<h2 class="text-2xl md:text-3xl font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-4">About MyTopScore &amp; FreshPlay Arcade</h2>
-				<p class="text-[#475569] text-sm md:text-base max-w-2xl mx-auto leading-relaxed">An independent HTML5 browser gaming portal and strategy publication built by FreshPlay Studios — zero downloads, zero forced sign-ups, and transparent editorial craftsmanship.</p>
+				<h2 class="text-2xl md:text-3xl font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-4">About MyTopScore</h2>
+				<p class="text-[#475569] text-sm md:text-base max-w-2xl mx-auto leading-relaxed">An HTML5 browser gaming portal and strategy publication operated by Golocale Media AI LLP (Mumbai, India) — zero downloads, zero forced sign-ups, and shareable high-score cards.</p>
 			</div>
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
 				<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
@@ -716,8 +764,8 @@
 							<path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
 						</svg>
 					</div>
-					<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">60 FPS Browser Engine</h3>
-					<p class="text-[#475569] text-xs leading-relaxed">Every game on MyTopScore is engineered in-house using HTML5 Canvas, WebGL, and Phaser 3. Play directly on desktop, tablet, or smartphone browsers without installing plugins, downloading apps, or creating accounts.</p>
+					<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Fast Browser Engine</h3>
+					<p class="text-[#475569] text-xs leading-relaxed">Every game on MyTopScore runs directly in HTML5 Canvas or Phaser 3. Play on desktop, tablet, or smartphone browsers without installing plugins, downloading apps, or creating accounts.</p>
 				</div>
 				<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 					<div class="w-10 h-10 bg-[#00234f] rounded flex items-center justify-center mb-4">
@@ -726,7 +774,7 @@
 						</svg>
 					</div>
 					<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Playtested Strategy Guides</h3>
-					<p class="text-[#475569] text-xs leading-relaxed">Alongside our 20 original titles, our <a href="/about" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">editorial &amp; engineering team</a> publishes 16 original strategy breakdowns, physics primers, and engineering devlogs with real controls tips and mechanics tables.</p>
+					<p class="text-[#475569] text-xs leading-relaxed">Alongside our 21 titles, our <a href="/about" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">editorial &amp; engineering team</a> publishes 16 original strategy breakdowns, physics primers, and controls guides.</p>
 				</div>
 				<div class="bg-white rounded-lg border border-[#e2e8f0] p-6">
 					<div class="w-10 h-10 bg-[#00234f] rounded flex items-center justify-center mb-4">
@@ -735,14 +783,14 @@
 						</svg>
 					</div>
 					<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-3 font-liberation">Local Saves &amp; Transparency</h3>
-					<p class="text-[#475569] text-xs leading-relaxed">MyTopScore requires no user accounts or passwords. High scores and upgrade progress stay locally in your browser via <code class="bg-[#f0f4f8] px-1 rounded">localStorage</code>, and our <a href="/privacy-policy" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Privacy Policy</a> clearly documents how ad cookies work.</p>
+					<p class="text-[#475569] text-xs leading-relaxed">MyTopScore requires no user accounts or passwords. High scores and Daily Challenge streaks stay locally in your browser via <code class="bg-[#f0f4f8] px-1 rounded">localStorage</code>, and our <a href="/privacy-policy" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Privacy Policy</a> clearly explains ad cookies and opt-outs.</p>
 				</div>
 			</div>
 			<div class="bg-white rounded-lg border border-[#e2e8f0] p-8">
 				<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest mb-4 font-liberation">Explore Our Six Gameplay Genres</h3>
 				<div class="text-[#475569] text-xs leading-relaxed space-y-4">
-					<p>FreshPlay Arcade (<strong class="text-[#00234f]">MyTopScore.com</strong>) is built and maintained by FreshPlay Studios to give players fast, reliable web games backed by substantive documentation. Every title is playtested across desktop and mobile browsers before release.</p>
-					<p>Our library spans six genres: <a href="/category/puzzle" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Puzzle</a> games that challenge spatial reasoning and logic, <a href="/category/action" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Action</a> titles that reward clean reflex timing, <a href="/category/survival" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Survival</a> adventures focused on hazard navigation and resource management, <a href="/category/endless-runner" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Endless Runner</a> courses for fast-paced runs, <a href="/category/physics-skill" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Physics &amp; Skill</a> challenges built around deterministic trajectories, and <a href="/category/strategy-idle" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Strategy &amp; Idle</a> games for players who enjoy compounding upgrades and wave tactics.</p>
+					<p><strong class="text-[#00234f]">MyTopScore.com</strong> is operated by <strong class="text-[#00234f]">Golocale Media AI LLP (Mumbai, India)</strong> to give players fast, free web games backed by honest, accurate guides.</p>
+					<p>Our library spans six genres: <a href="/category/puzzle" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Puzzle</a> games that challenge spatial reasoning and logic, <a href="/category/action" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Action</a> titles including Quick Cricket that reward clean timing, <a href="/category/survival" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Survival</a> adventures focused on hazard navigation and resource management, <a href="/category/endless-runner" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Endless Runner</a> courses for fast-paced runs, <a href="/category/physics-skill" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Physics &amp; Skill</a> challenges built around trajectories, and <a href="/category/strategy-idle" class="text-[#00234f] font-bold hover:text-[#0e7490] underline">Strategy &amp; Idle</a> games for players who enjoy compounding upgrades and wave tactics.</p>
 				</div>
 			</div>
 		</div>
@@ -751,16 +799,16 @@
 		<div class="container mx-auto px-4">
 			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-[#c4e2f5] text-sm">
 				<div class="md:col-span-1 flex flex-col items-start gap-4">
-					<a href="/" class="flex items-center group" aria-label="mytopscore Home">
-						<img src="/assets/images/logo.png" alt="FreshPlay Arcade - MyTopScore logo" class="h-16 md:h-20 w-auto object-contain py-2">
+					<a href="/" class="flex items-center group" aria-label="MyTopScore Home">
+						<img src="/assets/images/logo.png" alt="MyTopScore logo" class="h-14 md:h-16 w-auto object-contain py-1">
 					</a>
-					<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore / FreshPlay Arcade — Original HTML5 browser gaming portal by FreshPlay Studios. Free instant play across puzzle, action, survival, physics, and strategy genres with zero downloads.</p>
+					<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore — Free instant HTML5 browser games operated by Golocale Media AI LLP (Mumbai, India). Play across puzzle, action, survival, endless runner, physics, and strategy genres with zero downloads.</p>
 				</div>
 				<div>
 					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Featured Games</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
+						<li><a href="/game/quick-cricket" class="hover:text-[#48d1cc] transition-colors">Quick Cricket</a></li>
 						<li><a href="/game/neon-blade-dash" class="hover:text-[#48d1cc] transition-colors">Neon Blade Dash</a></li>
-						<li><a href="/game/orbit-striker" class="hover:text-[#48d1cc] transition-colors">Orbit Striker</a></li>
 						<li><a href="/game/chroma-sort" class="hover:text-[#48d1cc] transition-colors">Chroma Sort</a></li>
 						<li><a href="/game/block-unblock" class="hover:text-[#48d1cc] transition-colors">Block Unblock</a></li>
 						<li><a href="/game/deep-dive" class="hover:text-[#48d1cc] transition-colors">Deep Dive</a></li>
@@ -770,10 +818,12 @@
 				<div>
 					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Categories &amp; Guides</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
-						<li><a href="/category/all" class="hover:text-[#48d1cc] transition-colors">All Games Library (20)</a></li>
-						<li><a href="/category/puzzle" class="hover:text-[#48d1cc] transition-colors">Brain &amp; Puzzle Games</a></li>
-						<li><a href="/category/action" class="hover:text-[#48d1cc] transition-colors">Action &amp; Reflex Games</a></li>
-						<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Adventures</a></li>
+						<li><a href="/category/all" class="hover:text-[#48d1cc] transition-colors">All Games Library (21)</a></li>
+						<li><a href="/daily" class="hover:text-[#48d1cc] transition-colors">Daily Challenge</a></li>
+						<li><a href="/category/puzzle" class="hover:text-[#48d1cc] transition-colors">Puzzle Games</a></li>
+						<li><a href="/category/action" class="hover:text-[#48d1cc] transition-colors">Action Games</a></li>
+						<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Games</a></li>
+						<li><a href="/category/endless-runner" class="hover:text-[#48d1cc] transition-colors">Endless Runner Games</a></li>
 						<li><a href="/category/physics-skill" class="hover:text-[#48d1cc] transition-colors">Physics &amp; Skill Games</a></li>
 						<li><a href="/category/strategy-idle" class="hover:text-[#48d1cc] transition-colors">Strategy &amp; Idle Games</a></li>
 						<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Strategy Guides (16)</a></li>
@@ -782,7 +832,7 @@
 				<div>
 					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Company &amp; Trust</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
-						<li><a href="/about" class="hover:text-[#48d1cc] transition-colors">About FreshPlay Studios</a></li>
+						<li><a href="/about" class="hover:text-[#48d1cc] transition-colors">About MyTopScore</a></li>
 						<li><a href="/contact" class="hover:text-[#48d1cc] transition-colors">Contact &amp; Support</a></li>
 						<li><a href="/terms" class="hover:text-[#48d1cc] transition-colors">Terms of Service</a></li>
 						<li><a href="/privacy-policy" class="hover:text-[#48d1cc] transition-colors">Privacy Policy</a></li>
@@ -791,15 +841,16 @@
 				</div>
 			</div>
 			<div class="border-t border-[#003d7a] pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-[#c4e2f5] font-mono tracking-wider">
-				<p>&copy; 2026 MyTopScore / FreshPlay Arcade (FreshPlay Studios). All rights reserved.</p>
+				<p>&copy; 2026 MyTopScore · Golocale Media AI LLP (Mumbai, India). All rights reserved.</p>
 				<div class="flex gap-6 mt-4 md:mt-0 items-center text-[11px] text-[#94a3b8]">
-					<a href="/about" class="hover:text-[#48d1cc] transition-colors">Studio Info</a>
+					<a href="/about" class="hover:text-[#48d1cc] transition-colors">Company Info</a>
 					<a href="/blog" class="hover:text-[#48d1cc] transition-colors">Editorial Guides</a>
 					<a href="/contact" class="hover:text-[#48d1cc] transition-colors">Report a Bug</a>
 				</div>
 			</div>
 		</div>
 	</footer>
+	<script src="/assets/js/pwa.js" defer></script>
 	<script src="/assets/js/main.js" defer></script>
 </body>
 

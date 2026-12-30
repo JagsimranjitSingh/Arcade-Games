@@ -15,7 +15,7 @@
 			}
 
 			body {
-				background: #c4e2f5;
+				background: #0a0e1a;
 				display: flex;
 				align-items: center;
 				justify-content: center;
@@ -70,7 +70,7 @@
 
 			window.FreshPlay = {
 				levelComplete(callback) {
-					console.log(`[FreshPlay] Level complete!`);
+					console.log(`[MyTopScore] Level complete!`);
 					// Brief delay to let any animations settle
 					setTimeout(() => {
 						_level++;
@@ -78,7 +78,7 @@
 					}, 600);
 				},
 				gameOver(score) {
-					console.log(`[FreshPlay] Game Over — Final Score: ${score}`);
+					console.log(`[MyTopScore] Game Over — Final Score: ${score}`);
 					// You could show a custom game-over screen here
 				},
 				getCurrentPalette() {

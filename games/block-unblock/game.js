@@ -51,7 +51,7 @@ function hexToStr(h) {
 	return '#00e5ff';
 }
 
-function lerpColor(c, t, target = 0x0f172a) {
+function lerpColor(c, t, target = 0xffffff) {
 	const r = (c >> 16) & 0xff, g = (c >> 8) & 0xff, b = c & 0xff;
 	const tr = (target >> 16) & 0xff, tg = (target >> 8) & 0xff, tb = target & 0xff;
 	return (Math.round(r + (tr - r) * t) << 16) | (Math.round(g + (tg - g) * t) << 8) | Math.round(b + (tb - b) * t);
@@ -287,12 +287,12 @@ class GameScene extends Phaser.Scene {
 
 		const dots = this.add.graphics();
 		for (let x = 20; x < W; x += 32) for (let y = 20; y < H; y += 32) {
-			dots.fillStyle(0x3b82f6, 0.022); dots.fillCircle(x, y, 1.2);
+			dots.fillStyle(0xffffff, 0.022); dots.fillCircle(x, y, 1.2);
 		}
 
 		const cells = this.add.graphics();
 		for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
-			cells.fillStyle(0x3b82f6, 0.028);
+			cells.fillStyle(0xffffff, 0.028);
 			cells.fillRoundedRect(GX + c * CELL + 2, GY + r * CELL + 2, CELL - 4, CELL - 4, 6);
 		}
 
@@ -308,7 +308,7 @@ class GameScene extends Phaser.Scene {
 		});
 
 		const sc = this.add.graphics();
-		for (let y = GY; y < GY + ROWS * CELL; y += 8) { sc.lineStyle(1, 0x3b82f6, 0.015); sc.lineBetween(GX, y, GX + COLS * CELL, y); }
+		for (let y = GY; y < GY + ROWS * CELL; y += 8) { sc.lineStyle(1, 0xffffff, 0.015); sc.lineBetween(GX, y, GX + COLS * CELL, y); }
 
 		const dv = this.add.graphics();
 		for (let c = 1; c < COLS; c++) { dv.lineStyle(1, ic, 0.10); dv.lineBetween(GX + c * CELL, GY, GX + c * CELL, GY + ROWS * CELL); }
@@ -354,7 +354,7 @@ class GameScene extends Phaser.Scene {
 		const boxY = 75 + Y_OFFSET, boxH = 64, bxW = 120;
 		[{ label: 'LEVEL', x: GX }, { label: 'MOVES', x: W / 2 - bxW / 2 }, { label: 'SCORE', x: GX + COLS * CELL - bxW }].forEach(({ label, x }) => {
 			const bg2 = this.add.graphics();
-			bg2.fillStyle(0x3b82f6, 0.03); bg2.fillRoundedRect(x, boxY, bxW, boxH, 6);
+			bg2.fillStyle(0xffffff, 0.03); bg2.fillRoundedRect(x, boxY, bxW, boxH, 6);
 			bg2.lineStyle(1, icInt, 0.20); bg2.strokeRoundedRect(x, boxY, bxW, boxH, 6);
 			this.add.text(x + 10, boxY + 10, label, { fontSize: '10px', fontFamily: "'Courier New',monospace", color: icStr, letterSpacing: 2 }).setAlpha(0.65);
 		});

@@ -3,19 +3,29 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	<title>Cannon Basketball — Play Free Online Game | FreshPlay Arcade</title>
-	<meta name="description" content="Play Cannon Basketball free in your browser on FreshPlay Arcade (MyTopScore). Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop. No downloads or accounts required.">
+	<title>Cannon Basketball: Physics Hoop Puzzle | MyTopScore</title>
+	<meta name="description" content="Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop.">
 	<link rel="canonical" href="https://mytopscore.com/game/cannon-basketball">
-	<meta property="og:title" content="Cannon Basketball — Free Online HTML5 Game">
-	<meta property="og:description" content="Play Cannon Basketball instantly on FreshPlay Arcade. Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop.">
+	<meta property="og:title" content="Cannon Basketball: Physics Hoop Puzzle | MyTopScore">
+	<meta property="og:description" content="Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop.">
 	<meta property="og:image" content="https://mytopscore.com/assets/images/cannon-ball-ci.png">
 	<meta property="og:type" content="game">
 	<meta property="og:url" content="https://mytopscore.com/game/cannon-basketball">
 	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="Cannon Basketball — Free Online HTML5 Game">
+	<meta name="twitter:title" content="Cannon Basketball: Physics Hoop Puzzle | MyTopScore">
 	<meta name="twitter:description" content="Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop.">
 	<meta name="twitter:image" content="https://mytopscore.com/assets/images/cannon-ball-ci.png">
 	<link rel="preconnect" href="https://cdn.tailwindcss.com">
+	<meta http-equiv="Content-Security-Policy" content="
+		default-src 'self'; 
+		script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdn.jsdelivr.net https://*.googlesyndication.com https://*.googleadservices.com https://*.adtrafficquality.google https://*.google.com https://*.doubleclick.net https://fundingchoicesmessages.google.com; 
+		style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; 
+		font-src 'self' https://fonts.gstatic.com data:; 
+		img-src 'self' https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://*.doubleclick.net https://fundingchoicesmessages.google.com data: blob:; 
+		frame-src 'self' https://*.doubleclick.net https://*.googlesyndication.com https://*.google.com https://*.adtrafficquality.google https://fundingchoicesmessages.google.com; 
+		connect-src 'self' https://*.googlesyndication.com https://*.adtrafficquality.google https://*.doubleclick.net https://*.google.com https://cdn.jsdelivr.net https://fundingchoicesmessages.google.com;
+		media-src 'self';
+	">
 	<link rel="stylesheet" href="/assets/css/style.css">
 	<script src="https://cdn.tailwindcss.com"></script>
 	<link rel="icon" href="/assets/images/logo.png" type="image/png">
@@ -37,12 +47,13 @@
     "operatingSystem": "Any modern web browser (Windows, macOS, Linux, Android, iOS)",
     "author": {
       "@type": "Organization",
-      "name": "FreshPlay Studios",
+      "name": "Golocale Media AI LLP",
+      "alternateName": "MyTopScore",
       "url": "https://mytopscore.com/about"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "FreshPlay Arcade",
+      "name": "MyTopScore",
       "url": "https://mytopscore.com/"
     },
     "url": "https://mytopscore.com/game/cannon-basketball",
@@ -68,50 +79,69 @@
       },
       {
         "@type": "Question",
-        "name": "What determines the star rating on each level?",
+        "name": "How are new levels created in Cannon Basketball?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Star ratings are based on shot count: 1 shot earns 3 stars, 2 shots earns 2 stars, and 3+ shots earns 1 star. Most levels can be completed in multiple shots easily, but finding the single-shot solution requires understanding the level's intended geometry path — adding significant replay value to every puzzle."
+          "text": "Every stage is procedurally generated with the cannon in the lower-left area, the hoop in the upper-right section, static neon rebound walls, and moving red hazard bars that scale up as your level increases."
         }
       },
       {
         "@type": "Question",
-        "name": "Are there user-created levels?",
+        "name": "Does Cannon Basketball include a level editor?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes — Cannon Basketball includes a level editor where you can design custom puzzles with walls, barriers, moving elements, and hoop placement. You can share custom levels with other players, and the community regularly produces creative designs that extend the game's content far beyond the 120+ built-in levels."
+          "text": "No. The game focuses on instant endless single-player courts with no editor or account required, so you can jump straight into firing trick shots from any browser."
         }
       },
       {
         "@type": "Question",
-        "name": "How do moving elements affect my strategy?",
+        "name": "How do moving obstacles affect my shot timing?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Moving barriers and platforms in Chapters 3-5 follow predictable timing cycles. The key strategy is watching the full cycle before shooting, then calculating backward: determine when your target path clears, estimate ball travel time, and fire that many seconds early. Patience with timing is more valuable than precise aim on moving-element levels."
+          "text": "Moving obstacles slide along fixed horizontal or vertical paths at increasing speed on higher levels. Watch one cycle first and launch your ball just before the gap opens so it passes through cleanly."
         }
       }
     ]
   }
 ]
 	</script>
+	<link rel="manifest" href="/manifest.json">
+	<meta name="theme-color" content="#00234f">
+	<meta name="mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 </head>
 
 <body class="flex flex-col min-h-screen fp-ready">
-				<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
-		<div class="container mx-auto px-4 h-20 md:h-20 flex items-center justify-between">
-			<a href="/" class="flex items-center group" aria-label="mytopscore Home">
-				<img src="/assets/images/logo.png" alt="FreshPlay Arcade - MyTopScore logo" class="h-16 md:h-20 w-auto object-contain py-2">
+														<header class="bg-[#00234f] border-b border-[#003d7a] relative z-50">
+		<div class="container mx-auto px-4 h-16 md:h-20 flex items-center justify-between gap-3">
+			<a href="/" class="flex items-center shrink-0 group" aria-label="MyTopScore Home">
+				<img src="/assets/images/logo.png" alt="MyTopScore logo" class="h-12 md:h-16 w-auto object-contain py-1">
 			</a>
-			<nav class="hidden md:flex gap-6 lg:gap-8 text-xs font-semibold tracking-[0.2em] text-[#c4e2f5] uppercase" aria-label="Main Navigation">
-				<a href="/category/all" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">All Games</a>
-				<a href="/category/puzzle" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Puzzle</a>
-				<a href="/category/action" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Action</a>
-				<a href="/category/survival" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Survival</a>
-				<a href="/blog" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Blog</a>
-				<a href="/about" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">About</a>
-				<a href="/contact" class="hover:text-[#48d1cc] transition-all hover:-translate-y-1">Contact</a>
+			<nav class="hidden lg:flex items-center gap-4 xl:gap-6 text-[11px] xl:text-xs font-semibold tracking-[0.14em] text-[#c4e2f5] uppercase" aria-label="Main Navigation">
+				<a href="/category/all" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">All Games</a>
+				<div id="genres-dropdown-wrapper" class="relative">
+					<button id="genres-menu-btn" type="button" aria-expanded="false" aria-controls="genres-menu-panel" class="flex items-center gap-1 uppercase tracking-[0.14em] whitespace-nowrap cursor-pointer text-[#48d1cc] transition-colors">
+						Genres
+						<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+					</button>
+					<div id="genres-menu-panel" class="hidden absolute left-0 top-full mt-3 w-52 bg-white border border-[#cbd5e1] rounded-lg shadow-xl py-2 z-50 text-[#00234f]">
+						<a href="/category/puzzle" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Puzzle</a>
+						<a href="/category/action" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Action</a>
+						<a href="/category/survival" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Survival</a>
+						<a href="/category/endless-runner" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Endless Runner</a>
+						<a href="/category/physics-skill" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Physics &amp; Skill</a>
+						<a href="/category/strategy-idle" class="block px-4 py-2 text-xs font-semibold tracking-wider hover:bg-[#e0f0fc] transition-colors">Strategy &amp; Idle</a>
+					</div>
+				</div>
+				<a href="/daily" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Daily</a>
+				<a href="/blog" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Blog</a>
+				<a href="/about" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">About</a>
+				<a href="/contact" class="hover:text-[#48d1cc] transition-colors whitespace-nowrap">Contact</a>
 			</nav>
-			<div class="hidden md:flex items-center gap-4">
+			<div class="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
+				<button type="button" class="mts-lang-toggle text-[11px] font-bold px-2.5 py-1.5 rounded border border-[#48d1cc]/50 text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] transition-colors cursor-pointer whitespace-nowrap" aria-label="हिंदी में देखें" aria-pressed="false">हिंदी</button>
+				<button type="button" class="pwa-install-btn hidden text-[11px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded bg-[#48d1cc] text-[#00234f] hover:bg-white transition-colors cursor-pointer whitespace-nowrap">Install</button>
 				<div class="search-container group">
 					<input type="text" id="global-search" placeholder="Search games..."
 						class="search-input bg-[#003d7a] text-[#00234f] pl-4 pr-10 py-1.5 rounded outline-none text-xs font-mono border focus:border-[#48d1cc] placeholder:text-[#00234f]/60"
@@ -123,17 +153,20 @@
 					<div id="search-dropdown" class="search-dropdown rounded-b" aria-live="polite"></div>
 				</div>
 			</div>
-			<button id="mobile-menu-btn" class="md:hidden text-[#c4e2f5]" aria-label="Toggle Menu">
-				<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-					<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
-				</svg>
-			</button>
+			<div class="flex lg:hidden items-center gap-2">
+				<button type="button" class="mts-lang-toggle text-[11px] font-bold px-2 py-1 rounded border border-[#48d1cc]/50 text-[#c4e2f5]" aria-label="हिंदी में देखें" aria-pressed="false">हिंदी</button>
+				<button id="mobile-menu-btn" class="text-[#c4e2f5] p-1" aria-label="Toggle Menu">
+					<svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+						<path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+					</svg>
+				</button>
+			</div>
 		</div>
 	</header>
 	<div id="mobile-menu-backdrop"
 		class="fixed inset-0 bg-white/90 z-[60] hidden opacity-0 transition-opacity duration-300" aria-hidden="true"></div>
 	<nav id="mobile-menu"
-		class="fixed inset-y-0 right-0 w-[300px] max-w-full bg-white border-l border-[#e2e8f0] z-[70] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col pt-5"
+		class="fixed inset-y-0 right-0 w-[300px] max-w-full bg-white border-l border-[#e2e8f0] z-[70] transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col pt-5 overflow-y-auto"
 		aria-label="Mobile Navigation">
 		<div class="flex justify-end px-4 mb-2">
 			<button id="mobile-menu-close" class="text-[#64748b] hover:text-[#00234f]" aria-label="Close Menu">
@@ -142,7 +175,7 @@
 				</svg>
 			</button>
 		</div>
-		<div class="px-6 mb-8">
+		<div class="px-6 mb-6">
 			<form action="/category/all" method="get" class="relative">
 				<input type="text" name="q" placeholder="SEARCH GAMES..."
 					class="w-full bg-transparent border-b border-[#cbd5e1] focus:border-[#48d1cc] pt-2 pb-2 pl-0 pr-10 text-sm font-mono text-[#00234f] placeholder:text-[#00234f]/60 outline-none tracking-widest transition-colors"
@@ -155,16 +188,19 @@
 				</button>
 			</form>
 		</div>
-		<div class="flex flex-col gap-1 text-sm font-semibold tracking-widest text-[#64748b] uppercase px-2">
-			<a href="/category/all" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">All Games</a>
-			<a href="/category/puzzle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Puzzle</a>
-			<a href="/category/action" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Action</a>
-			<a href="/category/survival" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Survival</a>
-			<a href="/category/physics-skill" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Physics &amp; Skill</a>
-			<a href="/category/strategy-idle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Strategy &amp; Idle</a>
-			<a href="/blog" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Gaming Blog</a>
-			<a href="/about" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">About Us</a>
-			<a href="/contact" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-3 rounded transition-colors">Contact</a>
+		<div class="flex flex-col gap-1 text-sm font-semibold tracking-widest text-[#64748b] uppercase px-2 pb-6">
+			<a href="/category/all" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">All Games</a>
+			<a href="/daily" class="text-[#0e7490] hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Daily Challenge</a>
+			<a href="/category/puzzle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Puzzle</a>
+			<a href="/category/action" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Action</a>
+			<a href="/category/survival" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Survival</a>
+			<a href="/category/endless-runner" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Endless Runner</a>
+			<a href="/category/physics-skill" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Physics &amp; Skill</a>
+			<a href="/category/strategy-idle" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Strategy &amp; Idle</a>
+			<a href="/blog" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Gaming Blog</a>
+			<a href="/about" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">About Us</a>
+			<a href="/contact" class="hover:text-[#00234f] hover:bg-[#e0f0fc] px-4 py-2.5 rounded transition-colors">Contact</a>
+			<button type="button" class="pwa-install-btn hidden mx-4 mt-3 bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] px-4 py-2.5 rounded text-xs font-bold uppercase tracking-wider transition-colors">Install App</button>
 		</div>
 	</nav>
 
@@ -179,29 +215,38 @@
 
 		<main class="flex flex-col lg:flex-row gap-8">
 			<div class="w-full lg:w-3/4">
-				<div id="game-player-frame" class="relative aspect-video bg-[#0a0a0a] rounded-lg overflow-hidden border border-[#1a1a2e]">
+				<div id="game-player-root" data-game-id="cannon-basketball" data-game-title="Cannon Basketball" data-game-category="Physics &amp; Skill">
+					<div class="mts-mobile-fullscreen-bar">
+						<button id="mobile-exit-game-btn" type="button" class="text-[11px] font-bold uppercase tracking-wider bg-white/10 text-[#c4e2f5] px-3 py-1.5 rounded">← Exit</button>
+						<span class="text-xs font-bold text-white uppercase tracking-wider truncate">Cannon Basketball</span>
+						<button id="mobile-restart-game-btn" type="button" class="text-[11px] font-bold uppercase tracking-wider bg-[#48d1cc] text-[#00234f] px-3 py-1.5 rounded">Restart</button>
+					</div>
+					<div id="game-player-frame" class="relative aspect-video bg-[#0a0a0a] rounded-lg overflow-hidden border border-[#1a1a2e]">
 					<img id="game-hero-img" src="/assets/images/cannon-ball-ci.png" alt="Cannon Basketball game screenshot" class="absolute inset-0 w-full h-full object-cover opacity-60">
-					<div id="game-start-overlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-black/30">
-						<h1 class="text-xl md:text-3xl font-bold text-white uppercase tracking-widest font-liberation drop-shadow-lg">Cannon Basketball</h1>
-						<button id="play-game-btn" class="bg-[#48d1cc] text-[#00234f] font-bold text-sm px-8 py-3 rounded uppercase tracking-wider hover:bg-white transition-colors flex items-center gap-2">
+					<div id="game-start-overlay" class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 sm:gap-4 p-4 sm:p-6 text-center bg-black/35">
+						<h1 class="text-lg sm:text-2xl md:text-3xl font-bold text-white uppercase tracking-wider sm:tracking-widest font-liberation drop-shadow-lg text-center max-w-full break-words leading-tight">Cannon Basketball</h1>
+						<button id="play-game-btn" class="bg-[#48d1cc] text-[#00234f] font-bold text-xs sm:text-sm px-6 sm:px-8 py-2.5 sm:py-3 rounded uppercase tracking-wider hover:bg-white transition-colors flex items-center gap-2 cursor-pointer">
 							<svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
 								<path d="M5 3v18l15-9L5 3z"></path>
 							</svg> Play Now
 						</button>
 					</div>
 					<div id="phaser-game-container" class="absolute inset-0 z-20 hidden bg-black"></div>
+					</div>
 				</div>
 
 				<!-- Game Details Card -->
-				<div class="bg-white rounded-lg border border-[#e2e8f0] p-6 md:p-8 mt-6">
+				<div class="bg-white rounded-lg border border-[#e2e8f0] p-4 sm:p-6 md:p-8 mt-6">
 					<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center border-b border-[#e2e8f0] pb-6 mb-6 gap-4">
 						<div>
-							<h2 class="text-2xl font-bold text-[#00234f] uppercase font-liberation tracking-wider">Cannon Basketball</h2>
-							<p class="text-xs text-[#0e7490] font-mono mt-1 uppercase tracking-widest font-bold">By FreshPlay Studios · Physics &amp; Skill Category · HTML5 / Phaser</p>
+							<h2 class="text-xl sm:text-2xl font-bold text-[#00234f] uppercase font-liberation tracking-wider" data-title-en="Cannon Basketball" data-title-hi="कैनन बास्केटबॉल">Cannon Basketball</h2>
+							<p class="text-xs text-[#0e7490] font-mono mt-1 uppercase tracking-widest font-bold">By MyTopScore · Physics &amp; Skill · Free HTML5</p>
+							<p class="text-xs text-[#475569] mt-2" data-desc-en="Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop." data-desc-hi="तोप से बास्केटबॉल दागें, दीवारों से टकराएं और गेंद को सीधे बास्केट में डालें।">Fire a basketball from a cannon, bouncing it off walls to bypass obstacles and hit the hoop.</p>
 						</div>
 						<div class="flex items-center gap-2 flex-wrap">
 							<span class="bg-[#c4e2f5] text-[#00234f] text-xs font-mono font-bold px-3 py-1.5 rounded">Mouse &amp; Touch</span>
-							<span class="bg-[#e2e8f0] text-[#00234f] text-xs font-mono px-3 py-1.5 rounded">60 FPS · Free</span>
+							<span class="bg-[#f0f4f8] text-[#00234f] text-xs font-mono px-3 py-1.5 rounded">Best: <strong id="mts-personal-best">—</strong></span>
+							<button type="button" class="mts-share-score-btn bg-[#48d1cc] text-[#00234f] hover:bg-[#00234f] hover:text-[#c4e2f5] text-xs font-mono font-bold px-3 py-1.5 rounded transition-colors cursor-pointer">Beat My Score</button>
 							<button id="fullscreen-game-btn" type="button" class="bg-[#00234f] text-[#c4e2f5] hover:bg-[#48d1cc] hover:text-[#00234f] text-xs font-mono font-bold px-3 py-1.5 rounded transition-colors cursor-pointer" aria-label="Toggle Fullscreen">Fullscreen</button>
 						</div>
 					</div>
@@ -213,10 +258,10 @@
 									<path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
 								</svg> Game Overview
 							</h3>
-								<p class="text-[#64748b] text-xs leading-relaxed mb-3">Cannon Basketball is a physics-based puzzle shooter where you fire basketballs from a rotating cannon, bouncing them off walls and past obstacles to hit the target hoop. Each level presents a unique geometric arrangement of walls, barriers, and moving elements, and you must calculate the perfect angle and power to thread the ball through the course. It's part geometry, part physics intuition, and entirely addictive.</p>
-								<p class="text-[#64748b] text-xs leading-relaxed mb-3">The cannon's angle is controlled by tapping/clicking and dragging — a trajectory preview line shows the ball's initial path, but only the first bounce. Beyond that first ricochet, you must mentally predict the ball's path through the remaining geometry. This limited preview system ensures that solving each puzzle requires genuine spatial reasoning rather than simple line tracing.</p>
-								<p class="text-[#64748b] text-xs leading-relaxed mb-3">Level design progresses through five themed chapters. Chapter 1 (Training Court) teaches basic angle and power mechanics with simple wall bounces. Chapter 2 (Bounce House) introduces convex and concave surfaces that redirect the ball in unexpected ways. Chapter 3 (Moving Parts) adds shifting walls, rotating barriers, and platforms that slide along tracks. Chapter 4 (Trick Shots) demands multi-bounce precision through tight corridors and ricochet chains. Chapter 5 (Championship) combines every mechanic with minimal error tolerance — each shot must be perfect.</p>
-								<p class="text-[#64748b] text-xs leading-relaxed mb-3">Star ratings on each level are based on shot count: completing a level in one shot earns 3 stars, two shots earns 2 stars, and three or more earns 1 star. This three-tier rating system adds significant replay value, as levels that seemed challenging to complete at all become new puzzles when you try to solve them in a single masterful shot. The game also features a level editor where you can create and share custom puzzles, extending the content indefinitely. Over 120 hand-crafted levels and a thriving custom level community ensure that Cannon Basketball never runs short of fresh challenges.</p>
+								<p class="text-[#64748b] text-xs leading-relaxed mb-3">Cannon Basketball is a 2D physics trick-shot game where you aim a rotating cannon and fire basketballs off walls and around moving hazards into a glowing hoop. Powered by Matter.js physics in your browser, every wall ricochet, rim bounce, and bank shot obeys consistent gravity and restitution.</p>
+								<p class="text-[#64748b] text-xs leading-relaxed mb-3">Click or touch and drag backward to control shot angle and launch power, using the live trajectory preview arc to line up your opening angle before releasing. Aim cleanly for the net or bank off static neon walls to slip around patrolling hazard bars.</p>
+								<p class="text-[#64748b] text-xs leading-relaxed mb-3">Every cleared stage procedurally generates a fresh court layout with increasing challenge: wall count scales upward from two walls, and up to four moving horizontal or vertical obstacles patrol the arena as your level climbs. Each level is immediately replayable in a few seconds, making it easy to chase cleaner first-shot makes.</p>
+								<p class="text-[#64748b] text-xs leading-relaxed mb-3">Runs directly in desktop and mobile browsers at smooth framerates with zero downloads, zero accounts, and instant restart between shots.</p>
 						</div>
 						<div>
 							<h3 class="flex items-center gap-2 text-[#00234f] font-bold text-sm tracking-widest mb-3 uppercase font-liberation">
@@ -250,16 +295,16 @@
 						<h3 class="text-sm font-bold text-[#00234f] uppercase tracking-widest font-liberation mb-4">Game Mechanics</h3>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
     <div class="bg-[#f0f4f8] rounded-lg p-4 text-center">
-        <div class="text-2xl font-bold text-[#00234f]">120+</div>
-        <div class="text-[10px] text-[#64748b] uppercase tracking-wider font-mono mt-1">Levels</div>
+        <div class="text-2xl font-bold text-[#00234f]">∞</div>
+        <div class="text-[10px] text-[#64748b] uppercase tracking-wider font-mono mt-1">Procedural Courts</div>
     </div>
     <div class="bg-[#f0f4f8] rounded-lg p-4 text-center">
-        <div class="text-2xl font-bold text-[#00234f]">5</div>
-        <div class="text-[10px] text-[#64748b] uppercase tracking-wider font-mono mt-1">Chapter Themes</div>
+        <div class="text-2xl font-bold text-[#00234f]">1–4</div>
+        <div class="text-[10px] text-[#64748b] uppercase tracking-wider font-mono mt-1">Moving Obstacles</div>
     </div>
     <div class="bg-[#f0f4f8] rounded-lg p-4 text-center">
-        <div class="text-2xl font-bold text-[#00234f]">3★</div>
-        <div class="text-[10px] text-[#64748b] uppercase tracking-wider font-mono mt-1">Max Star Rating</div>
+        <div class="text-2xl font-bold text-[#00234f]">2D</div>
+        <div class="text-[10px] text-[#64748b] uppercase tracking-wider font-mono mt-1">Matter.js Physics</div>
     </div>
 </div>
 					</div>
@@ -273,11 +318,11 @@
 <h4 class="font-bold text-[#00234f] mb-2 mt-4 text-xs uppercase tracking-wider">Power Control</h4>
 <p>Drag distance controls shot power. Short drags produce soft, lobbing arcs ideal for precise short-range placements. Long drags create powerful shots that travel fast and far, bouncing with more energy. In tight multi-bounce corridors, reduce power to keep bounces controllable. In long-distance courses, full power preserves energy through multiple wall contacts.</p>
 
-<h4 class="font-bold text-[#00234f] mb-2 mt-4 text-xs uppercase tracking-wider">Moving Element Timing</h4>
-<p>In Chapter 3+, moving barriers and platforms follow predictable cycles. Watch at least one full cycle before shooting. Identify the moment when your desired path is clear, then work backward from that timing — calculate how long the ball takes to reach the moving element, and fire that many seconds before the window opens. Don't rush; patience with timing yields first-shot solutions.</p>
+<h4 class="font-bold text-[#00234f] mb-2 mt-4 text-xs uppercase tracking-wider">Timing Moving Obstacles</h4>
+<p>Moving obstacles oscillate horizontally or vertically along predictable paths. Watch one full cycle before releasing your shot, estimate how long the ball takes to reach that corridor, and fire right as the lane opens up.</p>
 
-<h4 class="font-bold text-[#00234f] mb-2 mt-4 text-xs uppercase tracking-wider">3-Star Single Shot Solutions</h4>
-<p>Most levels have a "designer intended" single-shot solution. Look for the path that uses the fewest bounces — it's almost always the optimal route. Key indicators include surfaces angled toward the hoop, convex walls positioned as "redirectors," and gaps in barriers that align at specific angles. The elegant solution often uses the geometry that seems most prominent in the level layout.</p>
+<h4 class="font-bold text-[#00234f] mb-2 mt-4 text-xs uppercase tracking-wider">Clean Bank-Shot Angles</h4>
+<p>Walls retain strong bounce energy (0.75 restitution), so high side-wall or top-wall bank shots are often safer than threading a low flat shot directly past a patrolling blocker.</p>
 					</div>
 				</div>
 			</div>
@@ -325,14 +370,14 @@
 
 				<div class="bg-[#00234f] rounded-lg p-5 text-white">
 					<h3 class="text-xs font-bold text-[#48d1cc] uppercase tracking-widest mb-2 font-mono">Instant Free Play</h3>
-					<p class="text-[11px] text-[#c4e2f5] leading-relaxed">All games on FreshPlay Arcade run in your web browser with 0 friction. No signups, no plugins, 100% free.</p>
-					<a href="/category/all" class="inline-block mt-3 bg-[#48d1cc] text-[#00234f] font-bold text-xs px-4 py-2 rounded uppercase tracking-wider hover:bg-white transition-colors">Browse 20+ Games</a>
+					<p class="text-[11px] text-[#c4e2f5] leading-relaxed">All games on MyTopScore run in your web browser with 0 friction. No signups, no plugins, 100% free.</p>
+					<a href="/category/all" class="inline-block mt-3 bg-[#48d1cc] text-[#00234f] font-bold text-xs px-4 py-2 rounded uppercase tracking-wider hover:bg-white transition-colors">Browse 21 Games</a>
 				</div>
 			</aside>
 		</main>
 
 		<!-- Frequently Asked Questions -->
-		<section class="bg-white rounded-lg border border-[#e2e8f0] p-8 mb-12 mt-8">
+		<section class="bg-white rounded-lg border border-[#e2e8f0] p-4 sm:p-6 md:p-8 mb-12 mt-8">
 			<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest mb-6 font-liberation border-l-3 border-[#48d1cc] pl-4">Frequently Asked Questions About Cannon Basketball</h2>
 			<div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs leading-relaxed text-[#64748b]">
 
@@ -341,63 +386,63 @@
 					<p>The preview line shows your ball's path up to and including the first wall bounce. Beyond that, you must mentally calculate the remaining trajectory using physics intuition (angle of incidence equals angle of reflection). This partial preview system ensures puzzle-solving requires genuine spatial reasoning.</p>
 				</div>
 				<div>
-					<h3 class="font-bold text-[#00234f] mb-1.5 text-sm">What determines the star rating on each level?</h3>
-					<p>Star ratings are based on shot count: 1 shot earns 3 stars, 2 shots earns 2 stars, and 3+ shots earns 1 star. Most levels can be completed in multiple shots easily, but finding the single-shot solution requires understanding the level's intended geometry path — adding significant replay value to every puzzle.</p>
+					<h3 class="font-bold text-[#00234f] mb-1.5 text-sm">How are new levels created in Cannon Basketball?</h3>
+					<p>Every stage is procedurally generated with the cannon in the lower-left area, the hoop in the upper-right section, static neon rebound walls, and moving red hazard bars that scale up as your level increases.</p>
 				</div>
 				<div>
-					<h3 class="font-bold text-[#00234f] mb-1.5 text-sm">Are there user-created levels?</h3>
-					<p>Yes — Cannon Basketball includes a level editor where you can design custom puzzles with walls, barriers, moving elements, and hoop placement. You can share custom levels with other players, and the community regularly produces creative designs that extend the game's content far beyond the 120+ built-in levels.</p>
+					<h3 class="font-bold text-[#00234f] mb-1.5 text-sm">Does Cannon Basketball include a level editor?</h3>
+					<p>No. The game focuses on instant endless single-player courts with no editor or account required, so you can jump straight into firing trick shots from any browser.</p>
 				</div>
 				<div>
-					<h3 class="font-bold text-[#00234f] mb-1.5 text-sm">How do moving elements affect my strategy?</h3>
-					<p>Moving barriers and platforms in Chapters 3-5 follow predictable timing cycles. The key strategy is watching the full cycle before shooting, then calculating backward: determine when your target path clears, estimate ball travel time, and fire that many seconds early. Patience with timing is more valuable than precise aim on moving-element levels.</p>
+					<h3 class="font-bold text-[#00234f] mb-1.5 text-sm">How do moving obstacles affect my shot timing?</h3>
+					<p>Moving obstacles slide along fixed horizontal or vertical paths at increasing speed on higher levels. Watch one cycle first and launch your ball just before the gap opens so it passes through cleanly.</p>
 				</div>
 			</div>
 		</section>
 		<!-- Related Editorial Guides -->
-		<section class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] p-8 mb-12">
-			<div class="flex items-center justify-between mb-6">
-				<h2 class="text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-4">Related Gaming Guides &amp; Articles</h2>
-				<a href="/blog" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase">All 16 Guides →</a>
+		<section class="bg-[#f0f4f8] rounded-lg border border-[#e2e8f0] p-4 sm:p-6 md:p-8 mb-12">
+			<div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+				<h2 class="text-base sm:text-lg font-bold text-[#00234f] uppercase tracking-widest font-liberation border-l-4 border-[#48d1cc] pl-4">Related Gaming Guides &amp; Articles</h2>
+				<a href="/blog" class="text-xs font-mono font-bold text-[#00234f] hover:text-[#0e7490] uppercase shrink-0">All 16 Guides →</a>
 			</div>
 			<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 				<a href="/blog/physics-trajectory-math-cannon-basketball-sling-drift" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group flex flex-col">
-					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-11-16 · 6 min read</span>
+					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-12-14 · 6 min read</span>
 					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">Mastering Trajectory Physics &amp; Centripetal Force in Cannon Basketball and Sling Drift</h3>
 					<p class="text-[11px] text-[#475569] line-clamp-2 leading-relaxed flex-1">Break down the exact 2D physics rules behind Cannon Basketball bank shots and Sling Drift apex releases so you can turn lucky bounces into repeatable high scores.</p>
-					<span class="text-[10px] font-mono text-[#64748b] mt-3">By FreshPlay Studios</span>
+					<span class="text-[10px] font-mono text-[#64748b] mt-3">By MyTopScore</span>
 				</a>
 				<a href="/blog/neon-pinball-flipper-physics-combo-guide" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group flex flex-col">
-					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-10-22 · 5 min read</span>
+					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Tips · 2026-12-12 · 5 min read</span>
 					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">Neon Pinball Strategy Guide: Flipper Timing, Dead Passes &amp; Multi-Ball Triggers</h3>
 					<p class="text-[11px] text-[#475569] line-clamp-2 leading-relaxed flex-1">Stop frantic double-flipping. Learn real arcade pinball techniques — cradling, tip-aiming, and bumper-loop control — adapted specifically for Neon Pinball.</p>
-					<span class="text-[10px] font-mono text-[#64748b] mt-3">By FreshPlay Studios</span>
+					<span class="text-[10px] font-mono text-[#64748b] mt-3">By MyTopScore</span>
 				</a>
 				<a href="/blog/chroma-sort-algorithmic-solving-guide" class="bg-white rounded-lg border border-[#e2e8f0] p-5 hover:shadow-md transition-all group flex flex-col">
-					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-10-09 · 6 min read</span>
+					<span class="text-[10px] font-bold text-[#0e7490] uppercase tracking-widest font-mono">Guide · 2026-12-11 · 6 min read</span>
 					<h3 class="text-xs font-bold text-[#00234f] uppercase tracking-wider font-liberation mt-1.5 mb-2 group-hover:text-[#0e7490] transition-colors">How to Solve Hard Chroma Sort Levels Every Time: Buffer Tube Theory &amp; Lookahead Heuristics</h3>
 					<p class="text-[11px] text-[#475569] line-clamp-2 leading-relaxed flex-1">Master late-game Chroma Sort puzzles using a repeatable four-step solving heuristic inspired by stack sorting algorithms.</p>
-					<span class="text-[10px] font-mono text-[#64748b] mt-3">By FreshPlay Studios</span>
+					<span class="text-[10px] font-mono text-[#64748b] mt-3">By MyTopScore</span>
 				</a>
 			</div>
 		</section>
 	</div>
 
 	<!-- HTML Sitemap Footer -->
-				<footer class="bg-[#00234f] border-t border-[#003d7a] pt-12 pb-6 mt-auto">
+														<footer class="bg-[#00234f] border-t border-[#003d7a] pt-12 pb-6 mt-auto">
 		<div class="container mx-auto px-4">
 			<div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8 text-[#c4e2f5] text-sm">
 				<div class="md:col-span-1 flex flex-col items-start gap-4">
-					<a href="/" class="flex items-center group" aria-label="mytopscore Home">
-						<img src="/assets/images/logo.png" alt="FreshPlay Arcade - MyTopScore logo" class="h-16 md:h-20 w-auto object-contain py-2">
+					<a href="/" class="flex items-center group" aria-label="MyTopScore Home">
+						<img src="/assets/images/logo.png" alt="MyTopScore logo" class="h-14 md:h-16 w-auto object-contain py-1">
 					</a>
-					<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore / FreshPlay Arcade — Original HTML5 browser gaming portal by FreshPlay Studios. Free instant play across puzzle, action, survival, physics, and strategy genres with zero downloads.</p>
+					<p class="text-xs max-w-sm leading-relaxed text-[#94a3b8]">MyTopScore — Free instant HTML5 browser games operated by Golocale Media AI LLP (Mumbai, India). Play across puzzle, action, survival, endless runner, physics, and strategy genres with zero downloads.</p>
 				</div>
 				<div>
 					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Featured Games</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
+						<li><a href="/game/quick-cricket" class="hover:text-[#48d1cc] transition-colors">Quick Cricket</a></li>
 						<li><a href="/game/neon-blade-dash" class="hover:text-[#48d1cc] transition-colors">Neon Blade Dash</a></li>
-						<li><a href="/game/orbit-striker" class="hover:text-[#48d1cc] transition-colors">Orbit Striker</a></li>
 						<li><a href="/game/chroma-sort" class="hover:text-[#48d1cc] transition-colors">Chroma Sort</a></li>
 						<li><a href="/game/block-unblock" class="hover:text-[#48d1cc] transition-colors">Block Unblock</a></li>
 						<li><a href="/game/deep-dive" class="hover:text-[#48d1cc] transition-colors">Deep Dive</a></li>
@@ -407,10 +452,12 @@
 				<div>
 					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Categories &amp; Guides</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
-						<li><a href="/category/all" class="hover:text-[#48d1cc] transition-colors">All Games Library (20)</a></li>
-						<li><a href="/category/puzzle" class="hover:text-[#48d1cc] transition-colors">Brain &amp; Puzzle Games</a></li>
-						<li><a href="/category/action" class="hover:text-[#48d1cc] transition-colors">Action &amp; Reflex Games</a></li>
-						<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Adventures</a></li>
+						<li><a href="/category/all" class="hover:text-[#48d1cc] transition-colors">All Games Library (21)</a></li>
+						<li><a href="/daily" class="hover:text-[#48d1cc] transition-colors">Daily Challenge</a></li>
+						<li><a href="/category/puzzle" class="hover:text-[#48d1cc] transition-colors">Puzzle Games</a></li>
+						<li><a href="/category/action" class="hover:text-[#48d1cc] transition-colors">Action Games</a></li>
+						<li><a href="/category/survival" class="hover:text-[#48d1cc] transition-colors">Survival Games</a></li>
+						<li><a href="/category/endless-runner" class="hover:text-[#48d1cc] transition-colors">Endless Runner Games</a></li>
 						<li><a href="/category/physics-skill" class="hover:text-[#48d1cc] transition-colors">Physics &amp; Skill Games</a></li>
 						<li><a href="/category/strategy-idle" class="hover:text-[#48d1cc] transition-colors">Strategy &amp; Idle Games</a></li>
 						<li><a href="/blog" class="hover:text-[#48d1cc] transition-colors">Strategy Guides (16)</a></li>
@@ -419,7 +466,7 @@
 				<div>
 					<h4 class="text-[#c4e2f5] font-bold text-xs tracking-widest uppercase mb-4 border-l border-[#48d1cc] pl-2 font-liberation">Company &amp; Trust</h4>
 					<ul class="space-y-1.5 text-xs text-[#94a3b8]">
-						<li><a href="/about" class="hover:text-[#48d1cc] transition-colors">About FreshPlay Studios</a></li>
+						<li><a href="/about" class="hover:text-[#48d1cc] transition-colors">About MyTopScore</a></li>
 						<li><a href="/contact" class="hover:text-[#48d1cc] transition-colors">Contact &amp; Support</a></li>
 						<li><a href="/terms" class="hover:text-[#48d1cc] transition-colors">Terms of Service</a></li>
 						<li><a href="/privacy-policy" class="hover:text-[#48d1cc] transition-colors">Privacy Policy</a></li>
@@ -428,9 +475,9 @@
 				</div>
 			</div>
 			<div class="border-t border-[#003d7a] pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-[#c4e2f5] font-mono tracking-wider">
-				<p>&copy; 2026 MyTopScore / FreshPlay Arcade (FreshPlay Studios). All rights reserved.</p>
+				<p>&copy; 2026 MyTopScore · Golocale Media AI LLP (Mumbai, India). All rights reserved.</p>
 				<div class="flex gap-6 mt-4 md:mt-0 items-center text-[11px] text-[#94a3b8]">
-					<a href="/about" class="hover:text-[#48d1cc] transition-colors">Studio Info</a>
+					<a href="/about" class="hover:text-[#48d1cc] transition-colors">Company Info</a>
 					<a href="/blog" class="hover:text-[#48d1cc] transition-colors">Editorial Guides</a>
 					<a href="/contact" class="hover:text-[#48d1cc] transition-colors">Report a Bug</a>
 				</div>
@@ -448,5 +495,7 @@
 		});
 	</script>
 	<script src="/assets/js/main.js" defer></script>
+	<script src="/assets/js/pwa.js" defer></script>
+	<script src="/assets/js/share-score.js" defer></script>
 </body>
 </html>
